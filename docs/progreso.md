@@ -18,6 +18,12 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 
 ## Registro
 
+**2026-11-26 · Fase 10 · Compartir resultado y pedir reseña (CRE-01, CRE-02)**
+
+- Desbloqueado al cambiar de red. Botón de compartir en la cabecera de Resultado: imagen vertical con el logotipo, la nota, el sello APTO si llega y «Saca tu apto.», sin datos personales; menú del sistema. Comprobado en el emulador (`docs/capturas/fase-10-compartir.png`).
+- Reseña con el aviso oficial tras un logro (al irse el aviso del objetivo de hoy o de un hito, y tras un APTO recién entregado): nunca en la primera semana y como mucho cada 60 días. No se puede comprobar en el emulador (sin Play Store); cubierto con pruebas.
+- Tipos, ESLint y 155 pruebas de la app en verde.
+
 **2026-11-26 · Fase 10 · Ofertas de Premium (PAY-04, PAY-05)**
 
 - El propietario autoriza la fase 10 antes de cerrar la 9: la beta sale con todas las funciones. Plan `docs/planes/fase-10-crecimiento.md` con sus decisiones; requisitos CRE-01–03, PAY-04–05 y ADS-01 añadidos.

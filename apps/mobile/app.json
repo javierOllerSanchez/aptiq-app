@@ -37,7 +37,8 @@
       "./plugins/with-windows-cmake",
       "expo-secure-store",
       "expo-notifications",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

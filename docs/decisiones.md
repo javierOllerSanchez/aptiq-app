@@ -123,6 +123,8 @@
 | 2026-11-26 | Fase 10 (crecimiento y monetización) antes de la beta; la beta sale con todas las funciones | Decisión del propietario |
 | 2026-11-26 | Invitaciones: 1 día de Premium para cada uno (tope 7 al año). Anuncios con recompensa: uno por hora, 3 al día, solo plan gratuito, nunca durante simulacro, práctica o explicación | Decisión del propietario sobre el plan `docs/planes/fase-10-crecimiento.md` |
 
+| 2026-11-26 | Dependencias nuevas de la fase 10: `react-native-view-shot` (imagen del resultado), `expo-sharing` (compartir un archivo en Android, que `Share` de React Native no admite) y `expo-store-review` (aviso oficial de valoración). TypeScript usa los tipos compilados de `react-native-view-shot` (ruta en `apps/mobile/tsconfig.json`) porque su código fuente no pasa nuestra configuración estricta | CRE-01 y CRE-02 |
+
 ## Pendientes (las decide el propietario)
 
 - [x] Logotipo: p marcada (decidido el 2026-11-12)

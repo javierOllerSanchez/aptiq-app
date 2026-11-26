@@ -38,6 +38,7 @@ import { LevelChart, nivelTexto } from '@/screens/level-chart';
 import { Loading } from '@/screens/loading';
 import { TabSpacer } from '@/screens/tab-spacer';
 import { sonar } from '@/sound/sound';
+import { pedirResenaTrasLogro } from '@/share/resena';
 
 const SEMANAS_CALENDARIO = 5;
 
@@ -109,7 +110,11 @@ export function Historial() {
     );
     return () => clearTimeout(t);
   }, [nuevos, reduce, store]);
-  const ocultarAviso = useCallback(() => setAviso(false), []);
+  // Al irse el aviso del hito, se pide la reseña si toca (CRE-02).
+  const ocultarAviso = useCallback(() => {
+    setAviso(false);
+    void pedirResenaTrasLogro(store);
+  }, [store]);
 
   if (!rows || !progreso) return <Loading />;
   const vacio = rows.simulacros.length === 0 && rows.practica.length === 0;

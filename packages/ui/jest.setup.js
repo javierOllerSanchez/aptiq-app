@@ -48,3 +48,17 @@ jest.mock(
   }),
   { virtual: true },
 );
+
+// Compartir y reseñas (fase 10): en Jest no hay módulos nativos.
+jest.mock('react-native-view-shot', () => ({ captureRef: async () => 'file:///tmp/x.png' }), {
+  virtual: true,
+});
+jest.mock('expo-sharing', () => ({ isAvailableAsync: async () => true, shareAsync: async () => {} }), {
+  virtual: true,
+});
+jest.mock(
+  'expo-store-review',
+  () => ({ isAvailableAsync: async () => false, requestReview: async () => {} }),
+  { virtual: true },
+);
+

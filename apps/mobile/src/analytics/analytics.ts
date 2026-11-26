@@ -16,6 +16,7 @@ export const EVENTOS = [
   'muro_visto',
   'compra_hecha',
   'error_reportado',
+  'resultado_compartido',
 ] as const;
 export type Evento = (typeof EVENTOS)[number];
 
@@ -37,7 +38,8 @@ export async function setPermisoAnalitica(store: Store, si: boolean) {
 }
 
 const nuevoId = () =>
-  'a-' + Array.from({ length: 4 }, () => Math.floor(Math.random() * 0x100000000).toString(36)).join('');
+  'a-' +
+  Array.from({ length: 4 }, () => Math.floor(Math.random() * 0x100000000).toString(36)).join('');
 
 /** Envía un evento si hay permiso y clave. Nunca lanza: la analítica no puede romper la app. */
 export async function track(store: Store, evento: Evento) {

@@ -43,6 +43,7 @@ import { nivelTexto } from '@/screens/level-chart';
 import { Loading } from '@/screens/loading';
 import { TabSpacer } from '@/screens/tab-spacer';
 import { sonar } from '@/sound/sound';
+import { pedirResenaTrasLogro } from '@/share/resena';
 
 /** Día en que ya se celebró el objetivo de hoy: la recompensa sale una vez al día. */
 export const AJUSTE_CELEBRADO = 'objetivo_celebrado';
@@ -191,7 +192,11 @@ export function Inicio() {
             ? `${HOY_PREGUNTAS} preguntas · ${progreso.due.length} ${progreso.due.length === 1 ? 'tipo' : 'tipos'} de repaso`
             : `${HOY_PREGUNTAS} preguntas · empieza por lo más flojo`;
   const sesionBloqueada = a !== null && !a.sesionHoy;
-  const ocultarAviso = useCallback(() => setAviso(false), []);
+  // Al irse el aviso del objetivo cumplido, se pide la reseña si toca (CRE-02).
+  const ocultarAviso = useCallback(() => {
+    setAviso(false);
+    void pedirResenaTrasLogro(store);
+  }, [store]);
 
   // Hasta leer el progreso, esqueletos: nada de «0 de 12» ni «Haz el test» que luego cambian.
   if (!progreso) return <Loading text="Cargando inicio" />;

@@ -31,6 +31,8 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useStore } from '@/data/provider';
 import { usePlan } from '@/purchases/provider';
 import { sonar } from '@/sound/sound';
+import { pedirResenaTrasLogro } from '@/share/resena';
+import { CompartirResultado } from '@/share/tarjeta-resultado';
 import { APTITUDE_LABELS, aReforzar, formatNota, isCorrect } from '@/practice/run';
 import { InfoFormato } from '@/screens/info-formato';
 import { Loading } from '@/screens/loading';
@@ -99,8 +101,16 @@ export function Resultado() {
       setSello(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }, tokens.motion.countUp);
-    return () => clearTimeout(t);
-  }, [supera]);
+    // APTO recién entregado: buen momento para pedir la reseña (CRE-02), tras la celebración.
+    const r =
+      nuevo === '1'
+        ? setTimeout(() => void pedirResenaTrasLogro(store), tokens.motion.toast)
+        : null;
+    return () => {
+      clearTimeout(t);
+      if (r) clearTimeout(r);
+    };
+  }, [supera, nuevo, store]);
 
   if (resumen === null) return <Loading />;
   if (resumen === 'no-encontrado')
@@ -126,6 +136,7 @@ export function Resultado() {
         <Text variant="label" color="graphite" style={styles.titulo}>
           Simulacro{numero > 0 ? ` nº ${numero}` : ''} · Guardia Civil
         </Text>
+        <CompartirResultado puntos={nota.puntos} maxima={nota.maxima} supera={nota.supera} />
         <InfoFormato />
       </View>
       <Animated.View entering={entrada(0, reduce)} style={styles.bloque}>
