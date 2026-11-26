@@ -22,7 +22,15 @@ export function createRevenueCat(clave: string): PurchasesApi {
       return paquetes.flatMap((p): Oferta[] => {
         const periodo = PERIODOS[p.packageType];
         return periodo
-          ? [{ id: p.identifier, periodo, precio: p.product.priceString, porMes: periodo === 'mensual' ? null : p.product.pricePerMonthString, prueba: p.product.introPrice?.price === 0 }]
+          ? [
+              {
+                id: p.identifier,
+                periodo,
+                precio: p.product.priceString,
+                porMes: periodo === 'mensual' ? null : p.product.pricePerMonthString,
+                prueba: p.product.introPrice?.price === 0,
+              },
+            ]
           : [];
       });
     },
@@ -40,7 +48,9 @@ export function createRevenueCat(clave: string): PurchasesApi {
     usuario: async (id) => {
       if (id) return planDe((await Purchases.logIn(id)).customerInfo);
       // Sin cuenta: si había una sesión de RevenueCat con usuario, se vuelve al anónimo del móvil.
-      return (await Purchases.isAnonymous()) ? planDe(await Purchases.getCustomerInfo()) : planDe(await Purchases.logOut());
+      return (await Purchases.isAnonymous())
+        ? planDe(await Purchases.getCustomerInfo())
+        : planDe(await Purchases.logOut());
     },
     escuchar: (cb) => {
       const oyente = (info: Parameters<typeof planDe>[0]) => cb(planDe(info));

@@ -16,7 +16,9 @@ jest.mock('expo-router', () => ({
   get router() {
     return mockRouter;
   },
+  useLocalSearchParams: () => mockParams,
 }));
+let mockParams: { plan?: string } = {};
 let mockApi: PurchasesApi = createLocalPurchases();
 jest.mock('@/purchases/provider', () => ({ usePlan: () => ({ api: mockApi }) }));
 const mockStore = createMemoryStore();
@@ -95,11 +97,23 @@ test('al pie enlaza Términos de uso y Privacidad de la web (Apple, norma 3.1.2)
   process.env.EXPO_PUBLIC_WEB_URL = 'https://web.prueba/';
   const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   await pintar();
-  fireEvent.press(await screen.findByRole('link', { name: 'Términos de uso' }));
-  fireEvent.press(screen.getByRole('link', { name: 'Privacidad' }));
+  await fireEvent.press(await screen.findByRole('link', { name: 'Términos de uso' }));
+  await fireEvent.press(screen.getByRole('link', { name: 'Privacidad' }));
   expect(abrir.mock.calls.map((c) => c[0])).toEqual([
     'https://web.prueba/terminos.html',
     'https://web.prueba/privacidad.html',
   ]);
   delete process.env.EXPO_PUBLIC_WEB_URL;
+});
+
+test('desde la oferta de Inicio llega elegido el pase recomendado (PAY-04)', async () => {
+  mockParams = { plan: 'tres-meses' };
+  await pintar();
+  expect(
+    await screen.findByRole('radio', {
+      name: 'Pase 3 meses, Pago único, no se renueva, 19,99 €',
+      checked: true,
+    }),
+  ).toBeOnTheScreen();
+  mockParams = {};
 });

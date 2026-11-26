@@ -1,6 +1,6 @@
 import { tokens } from '@aptiq/tokens';
 import { Button, Icon, IconButton, PaperBackground, PressScale, Text, withAlpha } from '@aptiq/ui';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -39,6 +39,7 @@ export function MuroPago() {
   const { api } = usePlan();
   const store = useStore();
   const [ofertas, setOfertas] = useState<Oferta[] | null | 'error'>(null);
+  const { plan: planPedido } = useLocalSearchParams<{ plan?: string }>();
   const [elegida, setElegida] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAvisoState] = useState<{ texto: string; error: boolean } | null>(null);
@@ -62,14 +63,15 @@ export function MuroPago() {
           (a, b) => ORDEN.indexOf(a.periodo) - ORDEN.indexOf(b.periodo),
         );
         setOfertas(ordenadas);
-        setElegida(ordenadas[0]?.id ?? null);
+        // Desde la oferta de Inicio llega el pase recomendado para el examen (PAY-04).
+        setElegida((ordenadas.find((o) => o.periodo === planPedido) ?? ordenadas[0])?.id ?? null);
       })
       .catch(() => {
         setOfertas('error');
         if (Platform.OS === 'ios')
           AccessibilityInfo.announceForAccessibility('No se pueden cargar los planes ahora mismo.');
       });
-  }, [api, intento]);
+  }, [api, intento, planPedido]);
 
   const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
 

@@ -1,7 +1,7 @@
 # Fase 10 · Crecimiento y monetización · Plan
 
 **Rama:** `fase-10-crecimiento` (sale de `fase-9-experiencia` cuando se fusione el PR #19).
-**Estado:** decisiones 1–4 tomadas por el propietario el 2026-11-26 (todas las propuestas). Empieza cuando la fase 9 esté cerrada o el propietario lo autorice antes. Recoge lo que pediste el 2026-11-26: invitaciones con una recompensa más pequeña, anuncios con recompensa, compartir resultado, pedir reseñas y ofertas de Premium.
+**Estado:** decisiones 1–4 tomadas por el propietario el 2026-11-26 (todas las propuestas). El propietario autoriza empezar ya, con la fase 9 abierta: la beta se publica cuando estén todas las funciones (2026-11-26). Recoge lo que pediste el 2026-11-26: invitaciones con una recompensa más pequeña, anuncios con recompensa, compartir resultado, pedir reseñas y ofertas de Premium.
 **Cuándo:** después de la beta. La beta sale con lo que hay; esta fase va con la versión de lanzamiento o justo después. `docs/plan-fases.md` acaba en la fase 9: al aprobar este plan se añade la fase 10.
 **Skills:** `aptiq-design-system` (manda), `aptiq-exam-profile` no aplica, `supabase-postgres-best-practices` (tabla de invitaciones y RLS), `animate-expo` para las recompensas.
 

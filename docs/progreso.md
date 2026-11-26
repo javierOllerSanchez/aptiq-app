@@ -13,9 +13,18 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 | 6 · Progreso y adaptativo | Cerrada (comprobaciones en el móvil pendientes del propietario) | `fase-6-progreso` · PR #13 fusionado | 2026-11-15 | Sí, 2026-11-15 |
 | 7 · Pago | Cerrada con T7 pendiente (pruebas en tiendas: faltan las cuentas de Apple, Google y RevenueCat) | `fase-7-pago` · PR #15 fusionado | 2026-11-15 | Sí, 2026-11-15 |
 | 8 · Contenido ampliado y panel interno | Cerrada (pendiente que el propietario vea un reporte en el panel y apruebe verbales y perfiles) | `fase-8-contenido` · PR #17 | 2026-11-19 | Sí, 2026-11-19 |
-| 9 · Beta y lanzamiento | En curso (parte A hecha; parte B empezada; parte C de experiencia hecha) | `fase-9-lanzamiento` y `fase-9-experiencia` (subida) | | |
+| 9 · Beta y lanzamiento | En curso (parte A hecha; parte B empezada; parte C de experiencia hecha) | `fase-9-lanzamiento` y `fase-9-experiencia` · PR #19 | | |
+| 10 · Crecimiento y monetización | En curso (autorizada antes de cerrar la 9) | `fase-10-crecimiento` | | |
 
 ## Registro
+
+**2026-11-26 · Fase 10 · Ofertas de Premium (PAY-04, PAY-05)**
+
+- El propietario autoriza la fase 10 antes de cerrar la 9: la beta sale con todas las funciones. Plan `docs/planes/fase-10-crecimiento.md` con sus decisiones; requisitos CRE-01–03, PAY-04–05 y ADS-01 añadidos.
+- Hecho: tarjeta en Inicio (plan gratuito con fecha de examen) «Quedan N meses para tu examen» con el pase que encaja y el precio de la tienda; el muro abre con ese pase elegido. Aviso local un día antes de que acabe la prueba gratuita, con las preguntas y la racha (solo con permiso de notificaciones; los recordatorios ya no lo borran). Pruebas nuevas y 153 de la app en verde; comprobado en el emulador (`docs/capturas/fase-10-oferta-examen.png`).
+- **Bloqueado:** compartir resultado (CRE-01) y pedir reseña (CRE-02) necesitan `react-native-view-shot` y `expo-store-review`, y la red de este equipo no deja descargarlas: un cortafuegos Fortinet intercepta `registry.npmjs.org` con un certificado en el que Windows no confía. No se ha desactivado la comprobación de certificados.
+- Pendiente del propietario: cuenta de AdMob (ADS-01) y clave secreta de RevenueCat en Supabase (CRE-03).
+- Nota: el emulador volvió a un estado anterior de los datos al reiniciarse (se arranca con `-no-snapshot-save`).
 
 **2026-11-26 · Fase 9 · Parte C · Barra de pestañas**
 

@@ -120,6 +120,9 @@
 | 2026-11-25 | Las casillas de aptitud de Inicio mantienen la barra de acierto (no estaba en el prototipo `inicio-v2.html`) | Decisión del propietario: con el plan gratuito, sin nivel por aptitud, la casilla quedaba vacía |
 | 2026-11-25 | Barra de pestañas con muesca y burbuja sobre la activa, nombres bajo los iconos y animación de deslizamiento (referencia en imagen aportada por el propietario, adaptada a la marca) | Navegación más clara y viva; los nombres ayudan a quien llega nuevo |
 
+| 2026-11-26 | Fase 10 (crecimiento y monetización) antes de la beta; la beta sale con todas las funciones | Decisión del propietario |
+| 2026-11-26 | Invitaciones: 1 día de Premium para cada uno (tope 7 al año). Anuncios con recompensa: uno por hora, 3 al día, solo plan gratuito, nunca durante simulacro, práctica o explicación | Decisión del propietario sobre el plan `docs/planes/fase-10-crecimiento.md` |
+
 ## Pendientes (las decide el propietario)
 
 - [x] Logotipo: p marcada (decidido el 2026-11-12)

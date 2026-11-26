@@ -154,3 +154,18 @@ Cómo se trabaja cada fase:
 **Tareas:** beta cerrada (TestFlight y prueba interna de Google Play), analítica PostHog con consentimiento, primera calibración, fichas de tienda, política de privacidad, aviso legal y de independencia, web de lanzamiento.
 
 **Criterio de aceptación:** beta con opositores reales, sin errores graves abiertos, revisión legal hecha.
+
+---
+
+## Fase 10 · Crecimiento y monetización
+
+**Skills:** `aptiq-design-system`, `animate-expo`, `supabase-postgres-best-practices`.
+
+**Tareas:** compartir el resultado como imagen, pedir la reseña tras un logro, invitaciones con recompensa, ofertas de Premium por fecha del examen y fin de la prueba, anuncios con recompensa (AdMob) solo en el plan gratuito. Plan: `docs/planes/fase-10-crecimiento.md`.
+
+**Requisitos:** CRE-01, CRE-02, CRE-03, PAY-04, PAY-05, ADS-01.
+
+**Criterio de aceptación:** cada función probada en el emulador; anuncios nunca durante un simulacro, una práctica o una explicación; invitaciones que no se pueden usar dos veces ni consigo mismo; revisión legal de las bases y de la privacidad con anuncios.
+
+> Decisión del propietario (2026-11-26): la fase 10 se hace antes de publicar la beta; la beta sale con todas las funciones.
+

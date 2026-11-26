@@ -27,7 +27,14 @@ export function createLocalPurchases(inicial: Plan = PLAN_GRATIS): PurchasesApi 
       const o = OFERTAS_LOCALES.find((x) => x.id === id);
       if (!o) return { resultado: 'error', plan };
       const renueva = o.periodo === 'mensual' || o.periodo === 'anual';
-      return { resultado: 'ok', plan: cambiar({ premium: true, hasta: null, renueva, gestionUrl: null }) };
+      // La oferta con prueba empieza en prueba de 7 días, como en la tienda (para probar PAY-05).
+      const prueba = o.prueba
+        ? { prueba: true, hasta: Date.now() + 7 * 86_400_000 }
+        : { hasta: null };
+      return {
+        resultado: 'ok',
+        plan: cambiar({ premium: true, renueva, gestionUrl: null, ...prueba }),
+      };
     },
     restaurar: async () => plan,
     usuario: async () => plan,

@@ -68,6 +68,12 @@ Prioridad: **Imprescindible** (MVP), **Importante** (justo después del lanzamie
 | PAY-01 | Pago | Suscripción con prueba gratuita, gestionada por App Store y Google Play | Imprescindible |
 | PAY-02 | Pago | Pase de pago único por oposición (3, 6 o 12 meses) | Imprescindible |
 | PAY-03 | Pago | Restaurar compras y gestionar la suscripción | Imprescindible |
+| PAY-04 | Pago | Oferta de pase según el mes del examen | Deseable |
+| PAY-05 | Pago | Aviso antes de que acabe la prueba gratuita, con lo conseguido | Deseable |
+| CRE-01 | Crecimiento | Compartir el resultado de un simulacro como imagen (nota, sello APTO, marca) | Importante |
+| CRE-02 | Crecimiento | Pedir la reseña en la tienda después de un logro, con el aviso oficial | Importante |
+| CRE-03 | Crecimiento | Invitar con un código propio: 1 día de Premium para cada uno cuando el invitado empieza (tope 7 días al año) | Importante |
+| ADS-01 | Anuncios | Anuncio con recompensa, voluntario, solo en el plan gratuito: uno por hora, 3 recompensas al día (Sesión extra o estadísticas Premium una vez) | Importante |
 | SOP-01 | Soporte | Reportar un error en una pregunta desde la propia pregunta | Imprescindible |
 | SOP-02 | Soporte | Borrar la cuenta y los datos desde la app | Imprescindible |
 | SOP-03 | Soporte | Ayuda y contacto | Imprescindible |

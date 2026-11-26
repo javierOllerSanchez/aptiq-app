@@ -12,6 +12,8 @@ import {
   ProgressRing,
   RewardToast,
   StreakChip,
+  Icon,
+  PressScale,
   Text,
   WeekStrip,
   withAlpha,
@@ -32,7 +34,10 @@ import { useStore } from '@/data/provider';
 import { APTITUDE_LABELS, aReforzar, historyBreakdown } from '@/practice/run';
 import { loadProgress, permiso, type Progress } from '@/progress/data';
 import { tiposDe } from '@/purchases/muro';
+import type { Oferta } from '@/purchases/api';
+import { avisoFinPrueba, paseParaExamen } from '@/purchases/ofertas-premium';
 import { usePlan } from '@/purchases/provider';
+import { programarFinPrueba } from '@/notifications/expo-api';
 import { formatoCorto, InfoFormato } from '@/screens/info-formato';
 import { nivelTexto } from '@/screens/level-chart';
 import { Loading } from '@/screens/loading';
@@ -112,7 +117,8 @@ export function Inicio() {
   // Burbujas: salen cuando el anillo termina de llenarse, no al empezar.
   const [estallido, setEstallido] = useState(0);
   const nivel = progreso?.semanas[progreso.semanas.length - 1] ?? null;
-  const { plan } = usePlan();
+  const { plan, api } = usePlan();
+  const [ofertas, setOfertas] = useState<Oferta[]>([]);
   const reduce = useReducedMotion();
   const a = progreso ? permiso(progreso, plan.premium) : null;
 
@@ -128,6 +134,14 @@ export function Inicio() {
         setHayTest(raw !== null);
         setProgreso(p);
         setFecha(f);
+        // Prueba de Premium: aviso un día antes de que acabe, con lo conseguido hasta hoy (PAY-05).
+        if (plan.prueba) {
+          const dias = `${p.racha} ${p.racha === 1 ? 'día' : 'días'}`;
+          programarFinPrueba(
+            avisoFinPrueba(plan, Date.now()),
+            `Llevas ${p.totalRespondidas} preguntas respondidas y una racha de ${dias}.`,
+          ).catch(() => {});
+        }
         // Objetivo cumplido hoy y aún sin celebrar: recompensa (una vez al día).
         if (p.hoyRespondidas >= HOY_PREGUNTAS && celebrado !== p.hoy) {
           await store.setSetting(AJUSTE_CELEBRADO, p.hoy);
@@ -136,7 +150,9 @@ export function Inicio() {
       });
       store.attempts().then((list) => setAbierto(list.some((x) => x.finishedAt === null)));
       historyBreakdown(store).then(setHistorial);
-    }, [store]),
+      // Precios de la tienda para la oferta según el examen (PAY-04); sin red, la tarjeta va sin precio.
+      api.ofertas().then(setOfertas, () => setOfertas([]));
+    }, [store, api, plan]),
   );
 
   // La recompensa llega cuando el anillo termina de llenarse.
@@ -316,6 +332,8 @@ export function Inicio() {
           )}
         </Animated.View>
 
+        {!plan.premium && <OfertaExamen diasExamen={progreso.diasExamen} ofertas={ofertas} />}
+
         <Animated.View entering={entrada(5, reduce)} style={styles.bloque}>
           <Text variant="label" color="graphite" accessibilityRole="header">
             Practica por aptitud
@@ -358,6 +376,41 @@ export function Inicio() {
         onHide={ocultarAviso}
       />
     </View>
+  );
+}
+
+const NOMBRE_PASE = {
+  'tres-meses': 'Pase de 3 meses',
+  'seis-meses': 'Pase de 6 meses',
+  anual: 'Plan anual',
+  mensual: 'Plan mensual',
+} as const;
+
+/** Oferta según el mes del examen (PAY-04): solo plan gratuito con fecha. El precio es el de la tienda. */
+function OfertaExamen({ diasExamen, ofertas }: { diasExamen: number | null; ofertas: Oferta[] }) {
+  const pase = paseParaExamen(diasExamen);
+  if (!pase) return null;
+  const oferta = ofertas.find((o) => o.periodo === pase.periodo);
+  const cuando = pase.meses === 1 ? 'Queda menos de un mes' : `Quedan ${pase.meses} meses`;
+  const nombre = NOMBRE_PASE[pase.periodo];
+  return (
+    <PressScale
+      onPress={() => router.push({ pathname: '/muro-pago', params: { plan: pase.periodo } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${cuando} para tu examen. ${nombre}${oferta ? `, ${oferta.precio}` : ''}. Ver Premium`}
+      style={[styles.carta, styles.simulacro]}
+    >
+      <View style={styles.flex}>
+        <Text variant="label" color="graphite">
+          {cuando} para tu examen
+        </Text>
+        <Text variant="bodyStrong">
+          {nombre}
+          {oferta ? ` · ${oferta.precio}` : ''}
+        </Text>
+      </View>
+      <Icon name="chevron" size={tokens.size.chevron} />
+    </PressScale>
   );
 }
 
