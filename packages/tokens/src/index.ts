@@ -89,11 +89,10 @@ export const tokens = {
     // Cuenta v2: icono de cada ajuste y avatar de la ficha.
     settingsIcon: 36,
     avatar: 64,
-    // Barra de pestañas con muesca (2026-11-25): alto, ancho y fondo de la muesca y burbuja activa.
+    // Barra de pestañas (2026-12-01): alto, burbuja que abarca el icono activo y holgura de la muesca.
     tabBar: 64,
-    tabNotch: 56,
-    tabNotchDepth: 14,
-    tabDot: 12,
+    tabBubble: 48,
+    tabBubbleGap: 6,
   },
   rotate: { stamp: -6 },
   glass: {

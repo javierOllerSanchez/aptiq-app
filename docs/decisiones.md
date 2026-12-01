@@ -125,6 +125,8 @@
 
 | 2026-11-26 | Dependencias nuevas de la fase 10: `react-native-view-shot` (imagen del resultado), `expo-sharing` (compartir un archivo en Android, que `Share` de React Native no admite) y `expo-store-review` (aviso oficial de valoración). TypeScript usa los tipos compilados de `react-native-view-shot` (ruta en `apps/mobile/tsconfig.json`) porque su código fuente no pasa nuestra configuración estricta | CRE-01 y CRE-02 |
 
+| 2026-12-01 | Barra de pestañas: la burbuja activa abarca el icono (tinta con el icono en subrayador) y se mueve con muelle y un leve estiramiento, con criterio de Emil Kowalski | Petición del propietario: más profesional y vistosa |
+
 ## Pendientes (las decide el propietario)
 
 - [x] Logotipo: p marcada (decidido el 2026-11-12)
