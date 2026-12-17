@@ -12,6 +12,14 @@ export const tokens = {
     sealText: '#C2311B',
     white: '#FFFFFF',
   },
+  // Casillas de aptitud de Inicio (2026-12-17): papel de color y símbolo propio de cada aptitud.
+  aptitude: {
+    numerica: { tint: '#DCE5F3', deep: '#2D5AA0' },
+    verbal: { tint: '#F3DFE6', deep: '#9C3F65' },
+    atencion: { tint: '#DCEBDF', deep: '#2F7650' },
+    abstracta: { tint: '#E5DFF3', deep: '#5E47A0' },
+    espacial: { tint: '#F3E3CF', deep: '#A3591F' },
+  },
   opacity: {
     pressed: 0.85,
     disabled: 0.4,
@@ -22,6 +30,15 @@ export const tokens = {
     barTrack: 0.1,
     scrim: 0.32,
     skeletonLow: 0.6,
+    aptitudeSymbol: 0.24,
+    aptitudeSymbolLocked: 0.16,
+    aptitudeTrack: 0.13,
+    aptitudeBorder: 0.15,
+    aptitudeBorderLocked: 0.25,
+    // Texto secundario en papel sobre la tarjeta de tinta del simulacro (2026-12-17).
+    onInkSecondary: 0.72,
+    // Icono de un logro pendiente, apagado (2026-12-17).
+    medalPending: 0.38,
   },
   font: {
     ui: 'InstrumentSans',
@@ -69,6 +86,13 @@ export const tokens = {
     tickGap: 3,
     levelBubble: 22,
     levelGap: 6,
+    // Burbujas de nivel de la casilla de aptitud: caben antes del símbolo (2026-12-17).
+    levelBubbleSmall: 12,
+    levelGapSmall: 4,
+    // Medallas de logro (prototipo cuenta-logros, 2026-12-17).
+    medal: 64,
+    medalIcon: 40,
+    medalRing: 3,
     navHeight: 50,
     listRow: 52,
     bar: 8,
@@ -86,6 +110,7 @@ export const tokens = {
     particle: 10,
     streakBubble: 18,
     tileMin: 112,
+    tileSymbol: 76,
     // Cuenta v2: icono de cada ajuste y avatar de la ficha.
     settingsIcon: 36,
     avatar: 64,

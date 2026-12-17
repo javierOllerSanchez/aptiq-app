@@ -1,6 +1,8 @@
 import { addDays, type Breakdown, HOY_PREGUNTAS, mondayOf, type Tally } from '@aptiq/engine';
 import { tokens } from '@aptiq/tokens';
 import {
+  AchievementIcon,
+  type AptitudeId,
   AptitudeTile,
   Burst,
   Button,
@@ -12,7 +14,6 @@ import {
   ProgressRing,
   RewardToast,
   StreakChip,
-  Icon,
   PressScale,
   Text,
   WeekStrip,
@@ -22,22 +23,17 @@ import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { useStore } from '@/data/provider';
 import { APTITUDE_LABELS, aReforzar, historyBreakdown } from '@/practice/run';
 import { BotonAnuncio } from '@/anuncios/boton-anuncio';
 import { AJUSTE_SESION_EXTRA, loadProgress, permiso, type Progress } from '@/progress/data';
 import { tiposDe } from '@/purchases/muro';
-import type { Oferta } from '@/purchases/api';
-import { avisoFinPrueba, paseParaExamen } from '@/purchases/ofertas-premium';
+import { avisoFinPrueba } from '@/purchases/ofertas-premium';
 import { usePlan } from '@/purchases/provider';
+import type { Hito } from '@/progress/hitos';
+import { comprobarLogros } from '@/progress/logros';
 import { programarFinPrueba } from '@/notifications/expo-api';
 import { formatoCorto, InfoFormato } from '@/screens/info-formato';
 import { nivelTexto } from '@/screens/level-chart';
@@ -95,12 +91,7 @@ export function semanaDe(hoy: string, practicados: readonly string[]) {
   });
 }
 
-/** Avance hacia el nivel entero siguiente: 2,8 → { siguiente: 3, falta: 0,2, fraccion: 0,8 }. */
-export function haciaSiguiente(nivel: number) {
-  if (nivel >= 5) return null;
-  const siguiente = Math.floor(nivel) + 1;
-  return { siguiente, falta: siguiente - nivel, fraccion: nivel - Math.floor(nivel) };
-}
+export { haciaSiguiente } from '@/screens/tarjeta-nivel';
 
 /**
  * Inicio v2 (prototipo `inicio-v2.html`, aprobado el 2026-11-25): objetivo de hoy con anillo y
@@ -116,11 +107,14 @@ export function Inicio() {
   const [fecha, setFecha] = useState<string | null>(null);
   const [celebra, setCelebra] = useState(0);
   const [aviso, setAviso] = useState(false);
+  // Objetivo celebrándose: el aviso de logro espera a que termine.
+  const [objetivoEnCurso, setObjetivoEnCurso] = useState(false);
+  const [logros, setLogros] = useState<Hito[]>([]);
+  const [avisoLogro, setAvisoLogro] = useState(false);
   // Burbujas: salen cuando el anillo termina de llenarse, no al empezar.
   const [estallido, setEstallido] = useState(0);
   const nivel = progreso?.semanas[progreso.semanas.length - 1] ?? null;
-  const { plan, api } = usePlan();
-  const [ofertas, setOfertas] = useState<Oferta[]>([]);
+  const { plan } = usePlan();
   const reduce = useReducedMotion();
   const a = progreso ? permiso(progreso, plan.premium) : null;
 
@@ -147,14 +141,15 @@ export function Inicio() {
         // Objetivo cumplido hoy y aún sin celebrar: recompensa (una vez al día).
         if (p.hoyRespondidas >= HOY_PREGUNTAS && celebrado !== p.hoy) {
           await store.setSetting(AJUSTE_CELEBRADO, p.hoy);
+          setObjetivoEnCurso(true);
           setCelebra((n) => n + 1);
         }
       });
       store.attempts().then((list) => setAbierto(list.some((x) => x.finishedAt === null)));
       historyBreakdown(store).then(setHistorial);
-      // Precios de la tienda para la oferta según el examen (PAY-04); sin red, la tarjeta va sin precio.
-      api.ofertas().then(setOfertas, () => setOfertas([]));
-    }, [store, api, plan]),
+      // Logros nuevos (p. ej. tras una práctica o un simulacro): se celebran aquí (2026-12-17).
+      comprobarLogros(store).then((n) => n.length && setLogros(n));
+    }, [store, plan]),
   );
 
   // La recompensa llega cuando el anillo termina de llenarse.
@@ -172,12 +167,25 @@ export function Inicio() {
     return () => clearTimeout(t);
   }, [celebra, reduce, store]);
 
+  // Logro nuevo: aviso con su icono, sonido y vibración, después del objetivo si coinciden.
+  useEffect(() => {
+    if (!logros.length || objetivoEnCurso) return;
+    const t = setTimeout(
+      () => {
+        void sonar(store, 'objetivo');
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        setAvisoLogro(true);
+      },
+      reduce ? 0 : tokens.motion.spring,
+    );
+    return () => clearTimeout(t);
+  }, [logros, objetivoEnCurso, reduce, store]);
+
   const hechas = Math.min(progreso?.hoyRespondidas ?? 0, HOY_PREGUNTAS);
   const cumplido = hechas >= HOY_PREGUNTAS;
   const semana = progreso ? semanaDe(progreso.hoy, progreso.diasPractica) : null;
   const hoyIdx = semana?.findIndex((d) => d.hoy) ?? -1;
   const reforzar = historial ? aReforzar(historial) : null;
-  const avance = nivel ? haciaSiguiente(nivel.global) : null;
 
   const detalleHoy = !progreso
     ? ' '
@@ -193,9 +201,16 @@ export function Inicio() {
             ? `${HOY_PREGUNTAS} preguntas · ${progreso.due.length} ${progreso.due.length === 1 ? 'tipo' : 'tipos'} de repaso`
             : `${HOY_PREGUNTAS} preguntas · empieza por lo más flojo`;
   const sesionBloqueada = a !== null && !a.sesionHoy;
+  const agotado = a !== null && !a.simulacro && !abierto;
   // Al irse el aviso del objetivo cumplido, se pide la reseña si toca (CRE-02).
   const ocultarAviso = useCallback(() => {
     setAviso(false);
+    setObjetivoEnCurso(false);
+    void pedirResenaTrasLogro(store);
+  }, [store]);
+  const ocultarLogro = useCallback(() => {
+    setAvisoLogro(false);
+    setLogros([]);
     void pedirResenaTrasLogro(store);
   }, [store]);
 
@@ -214,6 +229,7 @@ export function Inicio() {
           <Logo />
           <View style={styles.cabeceraDerecha}>
             {progreso && progreso.racha > 0 && <StreakChip dias={progreso.racha} />}
+            <NivelChip nivel={hayTest && nivel ? nivel.global : null} />
             <InfoFormato />
           </View>
         </Animated.View>
@@ -280,74 +296,60 @@ export function Inicio() {
           </GlassCard>
         </Animated.View>
 
-        <Animated.View entering={entrada(3, reduce)} style={styles.carta}>
-          <View style={styles.fila}>
-            <Text variant="label" color="graphite">
-              Tu nivel · orientativo
-            </Text>
-            <Text variant="label" color="graphite">
-              de 5
-            </Text>
-          </View>
-          {hayTest && nivel ? (
-            <>
-              <View
-                style={[styles.fila, styles.centrado]}
-                accessible
-                accessibilityLabel={`Nivel estimado ${nivelTexto(nivel.global)} de 5${avance ? `, te faltan ${nivelTexto(avance.falta)} para el nivel ${avance.siguiente}` : ''}`}
-              >
-                <CountUp value={nivel.global} format={nivelTexto} variant="bigNumber" />
-                {avance && (
-                  <Text variant="caption" color="graphiteStrong">
-                    {nivelTexto(avance.falta)} para el nivel {avance.siguiente}
-                  </Text>
-                )}
+        {/* En tinta solo con el simulacro gratuito agotado: ahí la acción es Premium. */}
+        <Animated.View
+          entering={entrada(4, reduce)}
+          style={[styles.carta, styles.simulacro, agotado && styles.tinta]}
+        >
+          <Text variant="label" color="graphite" style={agotado && styles.enTinta}>
+            {abierto ? 'Simulacro oficial · a medias' : 'Simulacro oficial'}
+          </Text>
+          <View style={styles.datos}>
+            {agotado ? (
+              <View style={styles.flex}>
+                <Text variant="caption" style={styles.enTinta}>
+                  Próximo gratuito el lunes
+                </Text>
+                <Text variant="bodyStrong" color="paper">
+                  {diaYMes(a.proximoSimulacro!)}
+                </Text>
               </View>
-              <BarraNivel fraccion={avance ? avance.fraccion : 1} />
-            </>
-          ) : (
-            <>
-              <Text color="graphiteStrong">
-                {hayTest
-                  ? 'Aún no hay datos suficientes para estimar tu nivel.'
-                  : 'Haz el test de nivel para saber desde dónde empiezas.'}
-              </Text>
+            ) : (
+              <View
+                style={[styles.flex, styles.datos]}
+                accessible
+                accessibilityLabel={formatoCorto().split(' · ').slice(0, 2).join(', ')}
+              >
+                {formatoCorto()
+                  .split(' · ')
+                  .slice(0, 2)
+                  .map((d) => {
+                    const [n, unidad] = d.split(' ');
+                    return (
+                      <View key={d}>
+                        <Text variant="screenTitle">
+                          {n}
+                        </Text>
+                        <Text variant="label" color="graphite">
+                          {unidad === 'min' ? 'minutos' : unidad}
+                        </Text>
+                      </View>
+                    );
+                  })}
+              </View>
+            )}
+            {agotado ? (
+              <Button label="Ver Premium" onPress={alMuro} variant="onInk" />
+            ) : (
               <Button
-                label={hayTest ? 'Repetir el test de nivel' : 'Hacer el test de nivel'}
-                onPress={() => router.push('/onboarding')}
+                label={abierto ? 'Continuar' : 'Empezar'}
+                onPress={() => router.push('/simulacro')}
                 variant="secondary"
               />
-            </>
-          )}
-        </Animated.View>
-
-        <Animated.View entering={entrada(4, reduce)} style={[styles.carta, styles.simulacro]}>
-          <View style={styles.flex}>
-            <Text variant="label" color="graphite">
-              Simulacro oficial
-            </Text>
-            {a && !a.simulacro && !abierto ? (
-              <Text variant="caption" color="graphiteStrong">
-                Próximo gratuito el lunes {diaYMes(a.proximoSimulacro!)}
-              </Text>
-            ) : (
-              <Text variant="bodyStrong">
-                {formatoCorto().split(' · ').slice(0, 2).join(' · ')}
-              </Text>
             )}
           </View>
-          {a && !a.simulacro && !abierto ? (
-            <Button label="Ver Premium" onPress={alMuro} variant="secondary" />
-          ) : (
-            <Button
-              label={abierto ? 'Continuar' : 'Empezar'}
-              onPress={() => router.push('/simulacro')}
-              variant="secondary"
-            />
-          )}
         </Animated.View>
 
-        {!plan.premium && <OfertaExamen diasExamen={progreso.diasExamen} ofertas={ofertas} />}
 
         <Animated.View entering={entrada(5, reduce)} style={styles.bloque}>
           <Text variant="label" color="graphite" accessibilityRole="header">
@@ -363,6 +365,7 @@ export function Inicio() {
                 return (
                   <View key={id} style={styles.flex}>
                     <AptitudeTile
+                      aptitud={id as AptitudeId}
                       label={label}
                       acierto={acierto(t)}
                       fraccion={t && t.total ? t.correct / t.total : null}
@@ -390,63 +393,41 @@ export function Inicio() {
         detalle={progreso && progreso.racha > 0 ? `Racha de ${dias(progreso.racha)}` : undefined}
         onHide={ocultarAviso}
       />
+      <RewardToast
+        visible={avisoLogro}
+        titulo={logros.length > 1 ? `${logros.length} logros conseguidos` : 'Logro conseguido'}
+        detalle={logros.map((h) => h.titulo).join(' · ')}
+        icono={
+          logros[0] && (
+            <AchievementIcon
+              id={logros[0].id}
+              dimension={tokens.size.icon + tokens.spacing.s}
+              trazo={tokens.color.paper}
+              marca={tokens.color.highlighter}
+            />
+          )
+        }
+        onPress={() => router.navigate('/cuenta')}
+        onHide={ocultarLogro}
+      />
     </View>
   );
 }
 
-const NOMBRE_PASE = {
-  'tres-meses': 'Pase de 3 meses',
-  'seis-meses': 'Pase de 6 meses',
-  anual: 'Plan anual',
-  mensual: 'Plan mensual',
-} as const;
-
-/** Oferta según el mes del examen (PAY-04): solo plan gratuito con fecha. El precio es el de la tienda. */
-function OfertaExamen({ diasExamen, ofertas }: { diasExamen: number | null; ofertas: Oferta[] }) {
-  const pase = paseParaExamen(diasExamen);
-  if (!pase) return null;
-  const oferta = ofertas.find((o) => o.periodo === pase.periodo);
-  const cuando = pase.meses === 1 ? 'Queda menos de un mes' : `Quedan ${pase.meses} meses`;
-  const nombre = NOMBRE_PASE[pase.periodo];
+/** Nivel global en la cabecera, como la racha; lleva a Cuenta, donde está la tarjeta completa. */
+function NivelChip({ nivel }: { nivel: number | null }) {
   return (
     <PressScale
-      onPress={() => router.push({ pathname: '/muro-pago', params: { plan: pase.periodo } })}
+      onPress={() => router.navigate('/cuenta')}
       accessibilityRole="button"
-      accessibilityLabel={`${cuando} para tu examen. ${nombre}${oferta ? `, ${oferta.precio}` : ''}. Ver Premium`}
-      style={[styles.carta, styles.simulacro]}
+      accessibilityLabel={nivel !== null ? `Nivel ${nivelTexto(nivel)} de 5. Ver en Cuenta` : 'Nivel sin calcular. Ver en Cuenta'}
+      style={styles.nivelChip}
     >
-      <View style={styles.flex}>
-        <Text variant="label" color="graphite">
-          {cuando} para tu examen
-        </Text>
-        <Text variant="bodyStrong">
-          {nombre}
-          {oferta ? ` · ${oferta.precio}` : ''}
-        </Text>
-      </View>
-      <Icon name="chevron" size={tokens.size.chevron} />
+      <Text variant="label" color="graphiteStrong">
+        Nivel
+      </Text>
+      <Text variant="timer">{nivel !== null ? nivelTexto(nivel) : '–'}</Text>
     </PressScale>
-  );
-}
-
-/** Barra hacia el nivel siguiente: crece al aparecer (250 ms, después de la cifra). */
-function BarraNivel({ fraccion }: { fraccion: number }) {
-  const w = useSharedValue(0);
-  useEffect(() => {
-    w.value = withDelay(
-      tokens.motion.durationBase,
-      withTiming(fraccion * 100, { duration: tokens.motion.durationSlow }),
-    );
-  }, [fraccion, w]);
-  const anim = useAnimatedStyle(() => ({ width: `${w.value}%` }));
-  return (
-    <View
-      style={styles.pista}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Animated.View style={[styles.relleno, anim]} />
-    </View>
   );
 }
 
@@ -470,22 +451,21 @@ const styles = StyleSheet.create({
     borderWidth: tokens.border.hairline,
     borderColor: tokens.color.line,
   },
-  fila: {
+  // Mismo contorno que la racha (StreakChip).
+  nivelChip: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    columnGap: tokens.spacing.m,
-  },
-  centrado: { alignItems: 'center' },
-  pista: {
-    height: tokens.size.bar,
+    alignItems: 'center',
+    gap: tokens.spacing.s,
+    minHeight: tokens.size.touchMin - tokens.spacing.xs,
+    paddingHorizontal: tokens.spacing.m,
     borderRadius: tokens.radius.pill,
-    backgroundColor: withAlpha(tokens.color.ink, tokens.opacity.barTrack),
-    overflow: 'hidden',
+    borderWidth: tokens.border.default,
+    borderColor: tokens.color.ink,
   },
-  relleno: { height: '100%', borderRadius: tokens.radius.pill, backgroundColor: tokens.color.ink },
-  simulacro: { flexDirection: 'row', alignItems: 'center' },
+  simulacro: { gap: tokens.spacing.l },
+  tinta: { backgroundColor: tokens.color.ink, borderColor: tokens.color.ink },
+  enTinta: { color: withAlpha(tokens.color.paper, tokens.opacity.onInkSecondary) },
+  datos: { flexDirection: 'row', alignItems: 'flex-end', gap: tokens.spacing.xxl },
   bloque: { gap: tokens.spacing.m, marginTop: tokens.spacing.s },
   rejilla: { flexDirection: 'row', gap: tokens.spacing.s },
 });

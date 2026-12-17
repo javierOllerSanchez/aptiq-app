@@ -7,7 +7,8 @@ import { Text } from './text';
 
 const { color, radius, border, size, spacing, opacity } = tokens;
 
-export type ButtonVariant = 'primary' | 'secondary' | 'glass' | 'text';
+/** onInk: secundario sobre una tarjeta de tinta (simulacro de Inicio). */
+export type ButtonVariant = 'primary' | 'secondary' | 'onInk' | 'glass' | 'text';
 
 export function Button({
   label,
@@ -23,7 +24,12 @@ export function Button({
   accessibilityHint?: string;
 }) {
   const content = (
-    <Text variant="button" weight={variant === 'primary' ? 700 : 600} style={styles.label}>
+    <Text
+      variant="button"
+      weight={variant === 'primary' ? 700 : 600}
+      color={variant === 'onInk' ? 'paper' : 'ink'}
+      style={styles.label}
+    >
       {label}
     </Text>
   );
@@ -46,6 +52,7 @@ export function Button({
             styles.inner,
             variant !== 'text' && styles.bordered,
             variant === 'primary' && styles.primary,
+            variant === 'onInk' && styles.onInk,
           ]}
         >
           {content}
@@ -67,6 +74,7 @@ const styles = StyleSheet.create({
   },
   bordered: { borderWidth: border.default, borderColor: color.ink },
   primary: { backgroundColor: color.highlighter },
+  onInk: { borderColor: color.paper },
   // Con texto grande o una etiqueta larga, las dos líneas van centradas.
   label: { textAlign: 'center' },
 });

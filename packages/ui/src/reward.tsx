@@ -1,6 +1,6 @@
 import { tokens } from '@aptiq/tokens';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedProps,
@@ -241,11 +241,17 @@ export function RewardToast({
   titulo,
   detalle,
   onHide,
+  icono,
+  onPress,
 }: {
   visible: boolean;
   titulo: string;
   detalle?: string | undefined;
   onHide: () => void;
+  /** En lugar de la burbuja con ✓ (p. ej. el icono del logro). */
+  icono?: ReactNode;
+  /** Tocar el aviso (p. ej. ir a Cuenta a ver el logro). */
+  onPress?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -288,13 +294,16 @@ export function RewardToast({
     <Animated.View
       style={[styles.aviso, { top: insets.top + spacing.s }, anim]}
       accessible
-      accessibilityRole="alert"
+      accessibilityRole={onPress ? "button" : "alert"}
       accessibilityLiveRegion="polite"
       accessibilityLabel={[titulo, detalle].filter(Boolean).join('. ')}
     >
-      <View style={styles.avisoBurbuja}>
-        <Icon name="check" size={size.icon - spacing.xs} strokeWidth={border.selected * 1.5} />
-      </View>
+      <Pressable onPress={onPress} disabled={!onPress} style={styles.avisoFila}>
+      {icono ?? (
+        <View style={styles.avisoBurbuja}>
+          <Icon name="check" size={size.icon - spacing.xs} strokeWidth={border.selected * 1.5} />
+        </View>
+      )}
       <View style={styles.flex}>
         <Text variant="bodyStrong" color="paperCard">
           {titulo}
@@ -305,6 +314,7 @@ export function RewardToast({
           </Text>
         )}
       </View>
+      </Pressable>
     </Animated.View>
   );
 }
@@ -379,13 +389,11 @@ const styles = StyleSheet.create({
     left: spacing.screenX,
     right: spacing.screenX,
     zIndex: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.m,
     padding: spacing.l,
     borderRadius: radius.card,
     backgroundColor: color.ink,
   },
+  avisoFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
   avisoBurbuja: {
     width: size.icon + spacing.s,
     height: size.icon + spacing.s,

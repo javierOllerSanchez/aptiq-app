@@ -26,3 +26,4 @@ export * from './month-picker';
 export * from './reward';
 export * from './aptitude-tile';
 export * from './history';
+export * from './achievement';

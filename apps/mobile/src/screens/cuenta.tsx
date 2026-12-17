@@ -26,8 +26,10 @@ import { usePlan } from '@/purchases/provider';
 import { AyudaLegal, PieLegal } from '@/screens/ayuda-legal';
 import { FechaExamen } from '@/screens/fecha-examen';
 import { Invitaciones } from '@/screens/invitaciones';
+import { Logros } from '@/screens/logros';
 import { Recordatorio } from '@/screens/recordatorio';
 import { Sonidos } from '@/screens/sonidos';
+import { TarjetaNivel } from '@/screens/tarjeta-nivel';
 import { TabSpacer } from '@/screens/tab-spacer';
 import { TuPlan } from '@/screens/tu-plan';
 
@@ -53,6 +55,12 @@ export function Cuenta() {
       </Animated.View>
       <Animated.View entering={entra()}>
         <Perfil email={conSesion ? (session?.user.email ?? '') : null} premium={plan.premium} />
+      </Animated.View>
+      <Animated.View entering={entra()}>
+        <TarjetaNivel />
+      </Animated.View>
+      <Animated.View entering={entra()}>
+        <Logros />
       </Animated.View>
       {!plan.premium && (
         <Animated.View entering={entra()}>

@@ -29,6 +29,8 @@ Reglas:
 - **Un solo protagonista amarillo por pantalla** (normalmente el botón principal). El resto de amarillos son indicadores pequeños (casilla actual, burbuja del icono, pestaña activa en icono).
 - **El amarillo nunca es color de texto** sobre papel. Siempre como fondo con texto `ink`, o como icono sobre `ink`.
 - **El rojo solo comunica estado**, nunca decora.
+- **Tarjeta de tinta:** solo la del simulacro oficial en Inicio y solo con el simulacro gratuito de la semana agotado (entonces la acción es «Ver Premium»); el resto del tiempo es una tarjeta `paperCard` con preguntas y minutos grandes. En tinta: fondo `ink`, texto `paper` (secundario al 72 %) y botón `onInk` (borde y texto `paper`). Es la única tarjeta oscura de la pantalla.
+- **Excepción: colores de aptitud** (`aptitude` en los tokens), solo en las casillas de aptitud de Inicio. Cada aptitud tiene un papel de color (`tint`) y un tono oscuro (`deep`) para su símbolo y su barra: Numérica azul, Verbal frambuesa, Atención verde, Abstracta violeta y Espacial ocre. El texto sigue en `ink` y «a reforzar» sigue en rojo.
 - Prohibido: degradados de color, brillos o neón, manchas de luz de fondo, texto con degradado, modo oscuro por defecto, emojis.
 - Excepción (2026-11-25): el fundido de `paper` transparente a `paper` opaco bajo la barra de pestañas. No es un degradado de color: hace que el contenido se desvanezca en el papel.
 
@@ -99,9 +101,9 @@ En React Native: `expo-blur` (`BlurView`, intensidad equivalente) + capa de colo
 | `StreakChip` | Racha: píldora con burbuja `highlighter` y número en mono que sube con rebote al crecer. |
 | `Burst` | Burbujas `ink` y `highlighter` que saltan desde lo conseguido (solo recompensas). |
 | `RewardToast` | Aviso de logro en `ink` que baja desde arriba y se va solo a los 2,6 s; en iOS se anuncia a VoiceOver. |
-| `AptitudeTile` | Casilla de aptitud (Inicio): nombre, acierto en mono, barra de acierto y, con Premium, nivel en burbujas; candado si es de Premium. |
+| `AptitudeTile` | Casilla de aptitud (Inicio, prototipo `inicio-aptitudes.html`): papel del color de la aptitud y su símbolo propio de 76 en la esquina, al 24 % (16 % si es de Premium); nombre, acierto en mono, barra en el tono de la aptitud que se detiene antes del símbolo y, con Premium, nivel en burbujas de 12 en el tono de la aptitud, que también acaban antes del símbolo. La aptitud a reforzar lleva acierto y barra en rojo y una señal de aviso (triángulo con exclamación) en la esquina superior derecha, sin texto. Las de Premium, sin papel de color, con borde de su tono y el candado en una píldora de papel. Símbolos construidos como el logotipo: trazo grueso redondeado, burbujas y rectas, y una sola pieza marcada (rellena): % (Numérica), «ab» (Verbal), ojo (Atención), matriz de figuras (Abstracta) y cubo (Espacial). |
 | `ConsistencyCalendar` | Constancia de 5 semanas en burbujas (Historial). |
-| `MilestoneGrid` | Hitos como sellos `highlighter` (conseguidos) o discontinuos con barra (pendientes). |
+| `AchievementGrid` / `Medal` / `AchievementIcon` | Logros en Cuenta (prototipo `cuenta-logros.html`), tres por fila. Medalla de 64: conseguida, círculo `ink` con el icono en `paper` y su pieza marcada en `highlighter` (como el icono de la app); pendiente, `paperCard` con el icono al 38 % y un aro `ink` de 3 que se cierra con el avance, y el porcentaje debajo. Iconos propios en caja de 64 con trazo 5,5, como el logotipo: hoja con burbuja marcada (primer simulacro), tres burbujas enlazadas (racha de 3), «100» (100 preguntas), calendario con el 7 (racha de 7), barras que suben (nivel 3) y medalla (nota mínima). |
 | `SettingsGroup` / `IconTile` | Ajustes agrupados en tarjeta `paperCard`; cada fila con su icono en una casilla de papel de 36 (Cuenta). |
 
 ## 6. Pantallas de referencia

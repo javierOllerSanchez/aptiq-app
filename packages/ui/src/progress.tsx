@@ -39,24 +39,41 @@ export function ProgressTicks({
 }
 
 /** Diez burbujas de nivel: rellenas hasta el nivel actual, una tras otra al aparecer (guía §8). */
-export function LevelBubbles({ level, max = 10 }: { level: number; max?: number }) {
+export function LevelBubbles({
+  level,
+  max = 10,
+  tono = color.ink,
+  pequenas = false,
+}: {
+  level: number;
+  max?: number;
+  /** Color de las burbujas (las casillas de aptitud usan el de su aptitud). */
+  tono?: string;
+  /** Versión de 12 para que quepan junto al símbolo de la casilla de aptitud. */
+  pequenas?: boolean;
+}) {
+  const d = pequenas ? size.levelBubbleSmall : size.levelBubble;
+  const forma = { width: d, height: d, borderRadius: d / 2 };
   return (
     <View
-      style={styles.levels}
+      style={[styles.levels, pequenas && styles.levelsSmall]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={`Nivel ${level} de ${max}`}
       accessibilityValue={{ min: 0, max, now: level }}
     >
       {Array.from({ length: max }, (_, i) => (
-        <View key={i} style={[styles.level, styles.levelEmpty]}>
+        <View
+          key={i}
+          style={[forma, styles.levelEmpty, { borderColor: withAlpha(tono, opacity.emptyBubbleBorder) }]}
+        >
           {i < level && (
             // Solo fundido: se mantiene también con «reducir movimiento».
             <Animated.View
               entering={FadeIn.duration(motion.durationBase)
                 .delay(i * motion.stagger * 2)
                 .reduceMotion(ReduceMotion.Never)}
-              style={[StyleSheet.absoluteFill, styles.level, styles.levelFilled]}
+              style={[StyleSheet.absoluteFill, forma, styles.levelFilled, { backgroundColor: tono }]}
             />
           )}
         </View>
@@ -76,10 +93,7 @@ const styles = StyleSheet.create({
   },
   pending: { backgroundColor: withAlpha(color.ink, opacity.pendingTick) },
   levels: { flexDirection: 'row', gap: size.levelGap },
-  level: { width: size.levelBubble, height: size.levelBubble, borderRadius: size.levelBubble / 2 },
-  levelFilled: { backgroundColor: color.ink, margin: -border.selected },
-  levelEmpty: {
-    borderWidth: border.selected,
-    borderColor: withAlpha(color.ink, opacity.emptyBubbleBorder),
-  },
+  levelsSmall: { gap: size.levelGapSmall },
+  levelFilled: { margin: -border.selected },
+  levelEmpty: { borderWidth: border.selected },
 });

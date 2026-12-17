@@ -8,15 +8,12 @@ import {
   GlassCard,
   Icon,
   ListRow,
-  MilestoneGrid,
   PaperBackground,
   PressScale,
-  RewardToast,
   Stamp,
   Text,
   withAlpha,
 } from '@aptiq/ui';
-import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -32,14 +29,11 @@ import { useStore } from '@/data/provider';
 import { fechaCorta, type HistoryRow, historyRows } from '@/history/rows';
 import { APTITUDE_LABELS, formatNota } from '@/practice/run';
 import { aptitudFloja, loadProgress, type Progress } from '@/progress/data';
-import { AJUSTE_HITOS, type Hito, hitos as calcularHitos, hitosNuevos } from '@/progress/hitos';
 import { BotonAnuncio } from '@/anuncios/boton-anuncio';
 import { usePlan } from '@/purchases/provider';
 import { LevelChart, nivelTexto } from '@/screens/level-chart';
 import { Loading } from '@/screens/loading';
 import { TabSpacer } from '@/screens/tab-spacer';
-import { sonar } from '@/sound/sound';
-import { pedirResenaTrasLogro } from '@/share/resena';
 
 const SEMANAS_CALENDARIO = 5;
 
@@ -57,15 +51,12 @@ export function calendario(hoy: string, practicados: readonly string[]): DiaCale
 
 /**
  * Historial v2 (prototipo `historial-v2.html`, aprobado el 2026-11-25): cifras, nivel que se dibuja,
- * constancia, hitos con recompensa y simulacros como fichas frente a la nota mínima (PRO-01, PRO-02).
+ * constancia (los logros pasaron a Cuenta el 2026-12-17) y simulacros como fichas frente a la nota mínima (PRO-01, PRO-02).
  */
 export function Historial() {
   const store = useStore();
   const [rows, setRows] = useState<ReturnType<typeof historyRows> | null>(null);
   const [progreso, setProgreso] = useState<Progress | null>(null);
-  const [nuevos, setNuevos] = useState<Hito[]>([]);
-  const [aviso, setAviso] = useState(false);
-  const [vistos, setVistos] = useState<string[]>([]);
   const [conAnuncio, setConAnuncio] = useState(false);
   const { plan } = usePlan();
   const reduce = useReducedMotion();
@@ -73,52 +64,14 @@ export function Historial() {
   // Se relee al volver: puede haber llegado algo de otro dispositivo o un simulacro nuevo.
   useFocusEffect(
     useCallback(() => {
-      Promise.all([
-        store.sessions(),
-        store.attempts(),
-        loadProgress(store),
-        store.getSetting(AJUSTE_HITOS),
-      ]).then(async ([s, a, p, vistosRaw]) => {
-        const r = historyRows(s, a);
-        setRows(r);
+      Promise.all([store.sessions(), store.attempts(), loadProgress(store)]).then(([s, a, p]) => {
+        setRows(historyRows(s, a));
         setProgreso(p);
-        const antes = vistosRaw === null ? [] : (JSON.parse(vistosRaw) as string[]);
-        const lista = hitosDe(r, p, antes);
-        // Unión: un hito celebrado sigue conseguido y no se vuelve a celebrar.
-        const todos = [
-          ...new Set([...antes, ...lista.filter((h) => h.conseguido).map((h) => h.id)]),
-        ];
-        setVistos(todos);
-        // Primera vez con hitos: se apuntan los que ya había sin celebrar (no una avalancha).
-        if (vistosRaw === null) return store.setSetting(AJUSTE_HITOS, JSON.stringify(todos));
-        const frescos = hitosNuevos(lista, antes);
-        if (!frescos.length) return;
-        await store.setSetting(AJUSTE_HITOS, JSON.stringify(todos));
-        setNuevos(frescos);
       });
       // Lo desbloqueado con un anuncio dura hasta salir de Historial.
       return () => setConAnuncio(false);
     }, [store]),
   );
-
-  // Hito nuevo: el sello entra con rebote y llega la recompensa.
-  useEffect(() => {
-    if (!nuevos.length) return;
-    const t = setTimeout(
-      () => {
-        void sonar(store, 'objetivo');
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-        setAviso(true);
-      },
-      reduce ? 0 : tokens.motion.spring,
-    );
-    return () => clearTimeout(t);
-  }, [nuevos, reduce, store]);
-  // Al irse el aviso del hito, se pide la reseña si toca (CRE-02).
-  const ocultarAviso = useCallback(() => {
-    setAviso(false);
-    void pedirResenaTrasLogro(store);
-  }, [store]);
 
   if (!rows || !progreso) return <Loading />;
   const vacio = rows.simulacros.length === 0 && rows.practica.length === 0;
@@ -128,8 +81,6 @@ export function Historial() {
   const simulacros = completo ? rows.simulacros : rows.simulacros.slice(0, 1);
   const practica = completo ? rows.practica : [];
   const oculto = rows.simulacros.length - simulacros.length + rows.practica.length - practica.length;
-  const lista = hitosDe(rows, progreso, vistos);
-  const hechos = lista.filter((h) => h.conseguido).length;
   const dias = progreso.diasPractica.length;
   const cal = calendario(progreso.hoy, progreso.diasPractica);
   const enCalendario = cal.flat().filter((d) => d.hecho).length;
@@ -176,13 +127,8 @@ export function Historial() {
           />
         </Animated.View>
 
-        <Animated.View entering={entrada(4, reduce)} style={styles.carta}>
-          <Cabecera izquierda="Hitos" derecha={`${hechos} de ${lista.length}`} />
-          <MilestoneGrid hitos={lista} nuevos={nuevos.map((h) => h.id)} />
-        </Animated.View>
-
         {simulacros.length > 0 && (
-          <Animated.View entering={entrada(5, reduce)} style={styles.bloque}>
+          <Animated.View entering={entrada(4, reduce)} style={styles.bloque}>
             <Cabecera
               izquierda="Simulacros"
               derecha={`Nota / ${simulacros[0]!.nota?.maxima ?? ''}`}
@@ -239,28 +185,8 @@ export function Historial() {
         )}
         <TabSpacer />
       </PaperBackground>
-      <RewardToast
-        visible={aviso}
-        titulo={nuevos.length > 1 ? `${nuevos.length} hitos conseguidos` : 'Hito conseguido'}
-        detalle={nuevos.map((h) => h.titulo).join(' · ')}
-        onHide={ocultarAviso}
-      />
     </View>
   );
-}
-
-function hitosDe(r: ReturnType<typeof historyRows>, p: Progress, vistos: readonly string[]) {
-  const notas = r.simulacros.flatMap((s) => (s.nota ? [s.nota] : []));
-  return calcularHitos({
-    simulacros: r.simulacros.length,
-    minimoAlcanzado: notas.some((n) => n.supera),
-    mejorNota: notas.length ? Math.max(...notas.map((n) => n.puntos)) : null,
-    notaMinima: notas[0]?.minima ?? null,
-    diasPractica: p.diasPractica,
-    totalRespondidas: p.totalRespondidas,
-    mejorNivel: Math.max(0, ...p.semanas.flatMap((s) => Object.values(s.porAptitud))),
-    vistos,
-  });
 }
 
 function Cabecera({ izquierda, derecha }: { izquierda: string; derecha: string }) {

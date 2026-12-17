@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Logros en Cuenta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFEEE9; --card:#FBFAF6; --ink:#121316; --graphite:#5E6066; --gs:#4A4C52; --line:#D9D7CF; --hl:#DBFF3E;
+    --ui:'Instrument Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px; background:#E4E3DD; font-family:var(--ui); color:var(--ink); }
+  .fila { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .col > p, .muestra > p { font-size:13px; color:var(--gs); margin:0 0 12px; max-width:375px; line-height:1.45; }
+  .muestra { max-width:800px; margin:0 auto 40px; } .muestra > p { max-width:none; }
+  .iconos { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .iconos figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+  .iconos figcaption { font-size:12px; color:var(--gs); line-height:1.3; }
+  .tel { position:relative; width:375px; padding:20px 20px 28px; border-radius:32px; background-color:var(--paper); overflow:hidden;
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px);
+    background-size:24px 24px; display:flex; flex-direction:column; gap:16px; }
+  .mono { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--graphite); }
+  .carta { padding:20px; border-radius:22px; background:var(--card); border:1px solid var(--line); }
+  .titulo { font-weight:700; font-size:30px; letter-spacing:-.02em; margin:24px 0 0; }
+  .perfil { display:flex; gap:14px; align-items:center; }
+  .avatar { width:56px; height:56px; border-radius:50%; background:var(--ink); color:var(--hl); display:grid; place-items:center; font-weight:700; font-size:22px; }
+  .sec { display:flex; justify-content:space-between; }
+  .rejilla { display:grid; grid-template-columns:repeat(3,1fr); row-gap:20px; column-gap:8px; }
+  .logro { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+  .logro span { font-size:13px; line-height:1.3; color:var(--ink); font-weight:600; }
+  .logro small { font-family:var(--mono); font-weight:600; font-size:12px; color:var(--graphite); }
+  .logro.pend span { color:var(--gs); font-weight:400; }
+  .medalla { position:relative; width:64px; height:64px; }
+  .medalla svg { position:absolute; inset:0; }
+  .toast { position:absolute; left:16px; right:16px; top:16px; display:flex; align-items:center; gap:12px; padding:12px 16px 12px 12px;
+    border-radius:22px; background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.95); box-shadow:0 12px 30px rgba(18,19,22,.12); }
+  .toast b { display:block; font-size:17px; font-weight:600; }
+  .fondo-ap { filter:none; }
+</style>
+</head>
+<body>
+
+<div class="muestra">
+  <h1>Iconos de logro</h1>
+  <p>Hechos como el logotipo y los símbolos de aptitud: trazo grueso redondeado y una pieza «marcada». Conseguido: medalla de tinta con el trazo en papel y la marca en amarillo, como el icono de la app. Pendiente: medalla de papel, icono apagado y un aro que muestra cuánto falta.</p>
+  <div class="iconos" id="iconos"></div>
+</div>
+
+<div class="fila">
+  <div class="col">
+    <h1>Cuenta · sección Logros</h1>
+    <p>Debajo de tu nivel, una tarjeta con los seis logros. Arriba, cuántos llevas. Historial deja de mostrarlos.</p>
+    <div class="tel">
+      <div class="titulo">Cuenta</div>
+      <div class="carta perfil"><div class="avatar">S</div><div><b>support@…</b><div class="mono" style="margin-top:4px">Guardia Civil · Premium</div></div></div>
+      <div class="carta" style="padding:16px 20px"><div class="mono">Tu nivel · orientativo</div><b style="font-size:30px">1,1</b></div>
+      <div class="sec"><span class="mono">Logros</span><span class="mono">2 de 6</span></div>
+      <div class="carta"><div class="rejilla" id="rejilla"></div></div>
+    </div>
+  </div>
+  <div class="col">
+    <h1>Aviso al conseguir un logro</h1>
+    <p>Salta en el momento en que se consigue (al volver a Inicio tras la práctica o el simulacro), con su medalla, sonido y vibración. Tocarlo lleva a Cuenta.</p>
+    <div class="tel" style="min-height:300px">
+      <div class="titulo" style="opacity:.35">aptiq</div>
+      <div class="carta" style="opacity:.35;height:180px"></div>
+      <div class="toast"><div class="medalla" id="toastMedalla" style="width:48px;height:48px"></div>
+        <div><span class="mono">Logro conseguido</span><b>100 preguntas</b></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Caja de 64, trazo 5,5: igual que los símbolos de aptitud.
+const L = [
+  { id:'primer-simulacro', titulo:'Primer simulacro', ok:true,
+    trazo:'M16 6h32v52H16ZM24 40h16M24 50h10', marca:'M25 22a7 7 0 1 0 14 0a7 7 0 1 0-14 0' },
+  { id:'racha-3', titulo:'Racha de 3 días', ok:true,
+    trazo:'M5 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0M25 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0M19 32h6M39 32h6', marca:'M45 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0' },
+  { id:'preguntas-100', titulo:'100 preguntas', p:.64,
+    trazo:'M6 20l6-6v36M21 41a9 9 0 1 0 18 0a9 9 0 1 0-18 0', marca:'M43 41a9 9 0 1 0 18 0a9 9 0 1 0-18 0' },
+  { id:'racha-7', titulo:'Racha de 7 días', p:.43,
+    trazo:'M8 14h48v42H8ZM20 8v6M44 8v6M25 34h14l-8 14', marca:'M8 14h48v12H8Z' },
+  { id:'nivel-3', titulo:'Nivel 3 en una aptitud', p:.37,
+    trazo:'M8 42h12v14H8ZM26 28h12v28H26Z', marca:'M44 12h12v44H44Z' },
+  { id:'nota-minima', titulo:'Llegar a la nota mínima', p:.2,
+    trazo:'M16 24a16 16 0 1 0 32 0a16 16 0 1 0-32 0M22 37v21l10-6 10 6V37', marca:'M25 24a7 7 0 1 0 14 0a7 7 0 1 0-14 0' },
+];
+const icono = (l, trazo, marca, tam) => `<svg width="${tam}" height="${tam}" viewBox="0 0 64 64" style="position:static">
+  <path d="${l.marca}" fill="${marca}" stroke="${marca}" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="${l.trazo}" fill="none" stroke="${trazo}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function medalla(l, d = 64) {
+  const r = d / 2, i = Math.round(d * .62), off = (d - i) / 2;
+  if (l.ok) return `<div class="medalla" style="width:${d}px;height:${d}px">
+    <svg width="${d}" height="${d}"><circle cx="${r}" cy="${r}" r="${r}" fill="#121316"/></svg>
+    <div style="position:absolute;left:${off}px;top:${off}px">${icono(l, '#EFEEE9', '#DBFF3E', i)}</div></div>`;
+  const rr = r - 2, c = 2 * Math.PI * rr;
+  return `<div class="medalla" style="width:${d}px;height:${d}px">
+    <svg width="${d}" height="${d}"><circle cx="${r}" cy="${r}" r="${rr}" fill="#FBFAF6" stroke="rgba(18,19,22,.12)" stroke-width="3"/>
+    <circle cx="${r}" cy="${r}" r="${rr}" fill="none" stroke="#121316" stroke-width="3" stroke-linecap="round"
+      stroke-dasharray="${c * l.p} ${c}" transform="rotate(-90 ${r} ${r})"/></svg>
+    <div style="position:absolute;left:${off}px;top:${off}px;opacity:.38">${icono(l, '#121316', '#121316', i)}</div></div>`;
+}
+document.getElementById('iconos').innerHTML = L.map((l) =>
+  `<figure>${medalla({ ...l, ok:true })}${medalla({ ...l, ok:false, p:l.p ?? .5 })}<figcaption>${l.titulo}</figcaption></figure>`).join('');
+document.getElementById('rejilla').innerHTML = L.map((l) =>
+  `<div class="logro ${l.ok ? '' : 'pend'}">${medalla(l)}<span>${l.titulo}</span>${l.ok ? '' : `<small>${Math.round(l.p * 100)} %</small>`}</div>`).join('');
+document.getElementById('toastMedalla').outerHTML = medalla({ ...L[2], ok:true }, 48);
+</script>
+</body>
+</html>
