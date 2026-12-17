@@ -18,6 +18,13 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 
 ## Registro
 
+**2026-12-17 · Fase 10 · Invitaciones (CRE-03, en parte)**
+
+- Hecho en el código: tabla `invitacion` y `invitacion_codigo` con RLS (la app no las ve; solo la función), reglas en SQL (`invitacion_usar`: código inexistente, propio o un segundo código rechazados; premio cuando el invitado tiene el test de nivel y una sesión de práctica subidos; tope de 7 días al año por persona) y función `invitacion` que entrega el día en RevenueCat (API v2) con la clave secreta solo en el servidor.
+- App: «Tengo un código de invitación» en la bienvenida (sin cuenta se guarda y se aplica al crearla) y grupo «Invitaciones» en Cuenta («Invita a un amigo» con el código y «Compartir invitación»; «Tengo un código» con su estado). Tras cada sincronización se comprueba la invitación pendiente.
+- Pruebas: 9 nuevas en la app (164 en verde), tipos y ESLint; prueba SQL `supabase/tests/invitaciones.sql` escrita, **sin ejecutar** (falta aplicar la migración).
+- **Pendiente:** aplicar la migración y desplegar la función en Supabase (con permiso del propietario); clave secreta v2 de RevenueCat (`customer_information:customers:read_write`), id del proyecto y id del permiso `premium` como secretos de la función (los escribe el propietario); comprobar en el emulador; bases de la promoción en los términos (abogado).
+
 **2026-11-26 · Fase 10 · Compartir resultado y pedir reseña (CRE-01, CRE-02)**
 
 - Desbloqueado al cambiar de red. Botón de compartir en la cabecera de Resultado: imagen vertical con el logotipo, la nota, el sello APTO si llega y «Saca tu apto.», sin datos personales; menú del sistema. Comprobado en el emulador (`docs/capturas/fase-10-compartir.png`).

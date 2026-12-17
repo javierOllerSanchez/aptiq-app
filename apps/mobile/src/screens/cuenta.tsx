@@ -25,6 +25,7 @@ import { fechaCorta } from '@/history/rows';
 import { usePlan } from '@/purchases/provider';
 import { AyudaLegal, PieLegal } from '@/screens/ayuda-legal';
 import { FechaExamen } from '@/screens/fecha-examen';
+import { Invitaciones } from '@/screens/invitaciones';
 import { Recordatorio } from '@/screens/recordatorio';
 import { Sonidos } from '@/screens/sonidos';
 import { TabSpacer } from '@/screens/tab-spacer';
@@ -67,6 +68,13 @@ export function Cuenta() {
         <Text variant="caption" color="graphite">
           Las cuentas no están disponibles en esta versión. Tu progreso sigue guardado en el móvil.
         </Text>
+      )}
+
+      {auth && (
+        <Animated.View entering={entra()} style={styles.seccion}>
+          <Etiqueta>Invitaciones</Etiqueta>
+          <Invitaciones />
+        </Animated.View>
       )}
 
       <Animated.View entering={entra()} style={styles.seccion}>

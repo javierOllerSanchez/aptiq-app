@@ -1,6 +1,7 @@
 import { isAuthApiError, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 
 import type { SavedSetting, Store } from '@/data/store';
+import { esEstado, type EstadoInvitacion } from '@/invitaciones/invitaciones';
 import type { Remote, RemoteData } from '@/sync/remote';
 import { createSync } from '@/sync/sync';
 
@@ -128,6 +129,20 @@ export function createAuth({ client, store, remote, link }: AuthDeps) {
       await link.clear();
       await client.auth.signOut({ scope: 'local' });
       return { ok: true };
+    },
+
+    /** Código de invitación propio (función `invitacion`, CRE-03); se crea la primera vez. */
+    async codigoInvitacion(): Promise<AuthResult<{ codigo: string }>> {
+      const { data, error } = await client.functions.invoke('invitacion', { body: { accion: 'codigo' } });
+      if (error) return { ok: false, error: reason(error) };
+      return typeof data?.codigo === 'string' ? { ok: true, codigo: data.codigo } : { ok: false, error: 'desconocido' };
+    },
+
+    /** Usa un código de invitación, o vuelve a comprobar el ya usado; el servidor entrega los premios. */
+    async usarInvitacion(codigo: string): Promise<AuthResult<{ estado: EstadoInvitacion }>> {
+      const { data, error } = await client.functions.invoke('invitacion', { body: { accion: 'usar', codigo } });
+      if (error) return { ok: false, error: reason(error) };
+      return esEstado(data?.estado) ? { ok: true, estado: data.estado } : { ok: false, error: 'desconocido' };
     },
 
     /**

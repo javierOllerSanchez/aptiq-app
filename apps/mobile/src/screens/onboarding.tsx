@@ -33,6 +33,7 @@ import { useExamClock } from '@/hooks/use-exam-clock';
 import { cita, startRun, toSaved } from '@/practice/run';
 import { diaLocal } from '@/progress/data';
 import { AJUSTE_HITOS } from '@/progress/hitos';
+import { UsarCodigo } from '@/screens/invitaciones';
 import { Opciones } from '@/screens/opciones';
 import { Pregunta } from '@/screens/pregunta';
 
@@ -59,6 +60,7 @@ export function Onboarding() {
   const reduce = useReducedMotion();
   const [step, setStep] = useState<Step>('bienvenida');
   const [mes, setMes] = useState<string | null>(null);
+  const [codigo, setCodigo] = useState(false);
   // Mes en curso al abrir: los meses anteriores no se pueden elegir.
   const [hoy] = useState(() => diaLocal(Date.now()).slice(0, 7));
   const [test, setTest] = useState<{ items: Item[]; exam: ExamState } | null>(null);
@@ -82,9 +84,15 @@ export function Onboarding() {
     return (
       <Paso
         key={step}
-        accion={<Button label="Empezar" onPress={() => setStep('oposicion')} variant="primary" />}
+        accion={
+          <>
+            <Button label="Empezar" onPress={() => setStep('oposicion')} variant="primary" />
+            <Button label="Tengo un código de invitación" onPress={() => setCodigo(true)} variant="text" />
+          </>
+        }
         pie="Aptiq es independiente de la Administración."
       >
+        <UsarCodigo visible={codigo} onClose={() => setCodigo(false)} />
         <View style={styles.bienvenida}>
           <Animated.View entering={entrada(0, reduce)}>
             <Logo width={tokens.size.logo * 2} />

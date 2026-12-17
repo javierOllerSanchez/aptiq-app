@@ -182,3 +182,51 @@ test('plan gratuito: Historial muestra el último simulacro, oculta el resto y e
   );
   expect(mockPush).toHaveBeenCalledWith('/muro-pago');
 });
+
+// Fase 10 · CRE-03.
+test('con cuenta: muestra el código propio y lo comparte', async () => {
+  const share = jest.spyOn(jest.requireActual('react-native').Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+  mockAuth = {
+    auth: { codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-7KQ2' }), exportData: jest.fn() },
+    session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  await fireEvent.press(await screen.findByRole('button', { name: /^Invita a un amigo/ }));
+  expect(await screen.findByText('APTIQ-7KQ2')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Compartir invitación' }));
+  expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('APTIQ-7KQ2') });
+});
+
+test('con cuenta: un código que no existe no se guarda; uno válido queda pendiente', async () => {
+  const usarInvitacion = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true, estado: 'no_existe' })
+    .mockResolvedValueOnce({ ok: true, estado: 'pendiente' });
+  mockAuth = {
+    auth: { usarInvitacion, codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-AAAA' }) },
+    session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  await fireEvent.press(await screen.findByRole('button', { name: /^Tengo un código/ }));
+  const campo = screen.getByLabelText('Código de invitación');
+
+  await fireEvent.changeText(campo, 'xx');
+  await fireEvent.press(screen.getByRole('button', { name: 'Usar código' }));
+  expect(await screen.findByText(/tiene la forma APTIQ-7KQ2/)).toBeOnTheScreen();
+  expect(usarInvitacion).not.toHaveBeenCalled();
+
+  await fireEvent.changeText(campo, 'zzzz');
+  await fireEvent.press(screen.getByRole('button', { name: 'Usar código' }));
+  expect(await screen.findByText('Ese código no existe. Revísalo.')).toBeOnTheScreen();
+  expect(await mockStore.getSetting('invitacion')).toBeNull();
+
+  await fireEvent.changeText(campo, '7kq2');
+  await fireEvent.press(screen.getByRole('button', { name: 'Usar código' }));
+  expect(await screen.findByText(/Código APTIQ-7KQ2/)).toBeOnTheScreen();
+  expect(screen.getByText(/llega al terminar tu primera Sesión de hoy/)).toBeOnTheScreen();
+  expect(usarInvitacion).toHaveBeenLastCalledWith('APTIQ-7KQ2');
+});
