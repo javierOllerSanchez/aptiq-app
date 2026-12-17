@@ -18,14 +18,18 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 
 ## Registro
 
-**2026-12-17 · Fase 10 · Invitaciones (CRE-03, en parte)**
+**2026-12-17 · Fase 10 · Invitaciones (CRE-03)**
 
 - Hecho en el código: tabla `invitacion` y `invitacion_codigo` con RLS (la app no las ve; solo la función), reglas en SQL (`invitacion_usar`: código inexistente, propio o un segundo código rechazados; premio cuando el invitado tiene el test de nivel y una sesión de práctica subidos; tope de 7 días al año por persona) y función `invitacion` que entrega el día en RevenueCat (API v2) con la clave secreta solo en el servidor.
 - App: «Tengo un código de invitación» en la bienvenida (sin cuenta se guarda y se aplica al crearla) y grupo «Invitaciones» en Cuenta («Invita a un amigo» con el código y «Compartir invitación»; «Tengo un código» con su estado). Tras cada sincronización se comprueba la invitación pendiente.
 - Pruebas: 9 nuevas en la app (164 en verde), tipos y ESLint; `supabase/tests/invitaciones.sql` ejecutada en producción dentro de una transacción deshecha: en verde y sin datos de prueba después.
 - **Supabase (2026-12-17):** el proyecto `aptiq` estaba **en pausa** (plan gratuito, una semana sin uso) y se reactivó. Migración `20261217174300_invitaciones` aplicada; función `invitacion` desplegada (versión 1, con JWT). Avisos de seguridad: los ya conocidos y «RLS sin políticas» en las dos tablas nuevas (buscado: solo las toca la función).
 - **RevenueCat (2026-12-17):** clave secreta v2 `supabase-invitaciones` creada con solo `Customers: Read & write`. Los ids del proyecto (`proj9c790eff`) y del permiso `premium` (`entla51e7bf202`) van en el código de la función.
-- **Pendiente:** el propietario pega la clave como secreto `REVENUECAT_SECRET_KEY` de las funciones de Supabase (mientras tanto, las invitaciones quedan «pendiente» sin perder nada); comprobar el flujo en el emulador con dos cuentas; bases de la promoción en los términos (abogado). Para la beta: plan Pro de Supabase o actividad diaria, o el proyecto se vuelve a pausar.
+- **Clave:** el propietario guardó `REVENUECAT_SECRET_KEY` en los secretos de las funciones (17:59 UTC).
+- **Prueba de punta a punta en el emulador (2026-12-17):** A = `dev@inkfinitysoft.com` (código `APTIQ-BQ5Q`); en el móvil sin cuenta se escribió «bq5q» en «Tengo un código» (aceptado como `APTIQ-BQ5Q`, estado «Guarda tu progreso…»); se creó la cuenta B = `support@inkfinitysoft.com`; al sincronizar, la función premió (`invitacion`: premio «dado» a los dos) y RevenueCat muestra a los dos clientes con Premium promocional hasta el 2026-12-18 18:27 UTC. «Invita a un amigo» de B muestra su código (`APTIQ-M6NT`) y «Compartir invitación» abre el menú del sistema con el texto. Capturas `docs/capturas/fase-10-invitacion-*.png`, `fase-10-invita-a-un-amigo.png` y `fase-10-compartir-invitacion.png`.
+- **Error encontrado y corregido (con permiso):** Supabase enviaba códigos de acceso de **8 cifras** y la app pide 6, así que nadie podía entrar. «Email OTP length» puesto a 6 en Authentication → Email; comprobado entrando con support@.
+- **Sin comprobar:** que la app muestre «Premium» tras el regalo. La compilación de desarrollo del emulador usa las compras simuladas (sin RevenueCat), así que se verá en la compilación de tienda; allí el SDK puede tardar unos minutos en refrescar el plan.
+- **Pendiente:** bases de la promoción en los términos (abogado); la relación de prueba dev@ → support@ y sus días de Premium siguen en producción (borrarlos con los demás datos de prueba antes de la beta). Para la beta: plan Pro de Supabase o el proyecto se vuelve a pausar.
 
 **2026-11-26 · Fase 10 · Compartir resultado y pedir reseña (CRE-01, CRE-02)**
 
