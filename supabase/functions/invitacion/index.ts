@@ -10,18 +10,19 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 
 const DIA = 86_400_000;
+// Proyecto «Aptiq» y permiso `premium` de RevenueCat (no son secretos; la clave sí, y va en los secretos).
+const PROYECTO = 'proj9c790eff';
+const PERMISO = 'entla51e7bf202';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 /** Alarga el Premium un día desde que acabe el actual (o desde ahora). API v2 de RevenueCat. */
 async function darDia(userId: string): Promise<boolean> {
-  const proyecto = Deno.env.get('REVENUECAT_PROJECT_ID');
   const clave = Deno.env.get('REVENUECAT_SECRET_KEY');
-  const permiso = Deno.env.get('REVENUECAT_ENTITLEMENT_ID');
-  if (!proyecto || !clave || !permiso) return false;
+  if (!clave) return false;
 
-  const base = `https://api.revenuecat.com/v2/projects/${proyecto}/customers`;
+  const base = `https://api.revenuecat.com/v2/projects/${PROYECTO}/customers`;
   const headers = { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' };
   const cliente = `${base}/${encodeURIComponent(userId)}`;
 
@@ -37,14 +38,14 @@ async function darDia(userId: string): Promise<boolean> {
   const datos = (await r.json()) as {
     active_entitlements?: { items?: { entitlement_id: string; expires_at: number | null }[] };
   };
-  const actual = datos.active_entitlements?.items?.find((e) => e.entitlement_id === permiso);
+  const actual = datos.active_entitlements?.items?.find((e) => e.entitlement_id === PERMISO);
   if (actual && actual.expires_at === null) return true; // Premium sin fin: no hay nada que alargar.
   const desde = Math.max(Date.now(), actual?.expires_at ?? 0);
 
   const dar = await fetch(`${cliente}/actions/grant_entitlement`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ entitlement_id: permiso, expires_at: desde + DIA }),
+    body: JSON.stringify({ entitlement_id: PERMISO, expires_at: desde + DIA }),
   });
   return dar.ok;
 }
