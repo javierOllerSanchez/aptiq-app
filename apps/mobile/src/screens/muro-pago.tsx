@@ -32,6 +32,7 @@ const VENTAJAS = [
   'Sesión de hoy y simulacros oficiales ilimitados',
   'Todos los tipos de pregunta y todos los niveles',
   'Nivel por aptitud, historial completo y repaso espaciado',
+  'Sin anuncios',
 ];
 
 /** Muro de pago (PAY-01, PAY-02, PAY-03): se cierra siempre y no bloquea nada de lo ya hecho. */

@@ -199,6 +199,7 @@ function TarjetaPremium() {
           'Sesión de hoy y simulacros ilimitados',
           'Las cinco aptitudes y todos los niveles',
           'Nivel por aptitud e historial completo',
+          'Sin anuncios',
         ].map((v) => (
           <View key={v} style={styles.ventaja}>
             <View style={styles.punto} />

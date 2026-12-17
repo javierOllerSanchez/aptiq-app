@@ -26,6 +26,8 @@ export function diaLocal(ms: number): string {
 
 /** Ajuste donde se apunta el día de la última Sesión de hoy terminada. */
 export const AJUSTE_HOY = 'sesion_hoy';
+/** Día en que se ganó con un anuncio una Sesión de hoy extra aún sin terminar (ADS-01). */
+export const AJUSTE_SESION_EXTRA = 'sesion_extra';
 const SEMANAS = 4;
 
 export interface Progress {
@@ -40,6 +42,8 @@ export interface Progress {
   /** null si no hay fecha de examen o ya pasó. */
   diasExamen: number | null;
   hoyHecha: boolean;
+  /** Sesión de hoy extra ganada con un anuncio y sin terminar. */
+  sesionExtra: boolean;
   /** Días en que se empezó un simulacro que se ha guardado (terminado o abierto). */
   diasSimulacro: string[];
   /** Días con alguna respuesta guardada (tira de la semana de Inicio). */
@@ -92,6 +96,7 @@ export async function loadProgress(store: Store, now: number = Date.now()): Prom
     ),
     diasExamen: daysToExam(hoy, await store.getSetting('fecha')),
     hoyHecha: (await store.getSetting(AJUSTE_HOY)) === hoy,
+    sesionExtra: (await store.getSetting(AJUSTE_SESION_EXTRA)) === hoy,
     diasSimulacro: (await store.attempts()).map((a) => diaLocal(a.empezado)),
     diasPractica: [...new Set(answers.map((a) => a.dia))],
     hoyRespondidas: answers.filter((a) => a.dia === hoy).length,
@@ -105,6 +110,7 @@ export function permiso(p: Progress, premium: boolean): Allowance {
     premium,
     hoy: p.hoy,
     sesionHoyHecha: p.hoyHecha,
+    sesionExtra: p.sesionExtra,
     diasSimulacro: p.diasSimulacro,
   });
 }

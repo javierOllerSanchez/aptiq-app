@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 
 import { addDays } from '../review/spaced';
 import { typeCodes } from '../taxonomy';
-import { allowance, TIPOS_GRATIS } from './limits';
+import { allowance, anuncio, ANUNCIOS_DIA, TIPOS_GRATIS } from './limits';
 
 // Fase 7 · T1 (PAY-01, tabla «Monetización»): qué permite el plan gratuito.
 
@@ -43,4 +43,54 @@ test('propiedad: con un simulacro hecho, el próximo es siempre un lunes de 1 a 
       expect(a.proximoSimulacro).toBe(addDays(lunes, 7));
     }),
   );
+});
+
+// Fase 10 · F4 (ADS-01): anuncios con recompensa, como mucho uno por hora y 3 recompensas al día.
+
+const H = 3_600_000;
+const t0 = Date.UTC(2026, 11, 17, 10); // instante fijo: nada de Date.now en el motor
+
+test('anuncio: libre sin recompensas; nunca con Premium', () => {
+  expect(anuncio({ premium: false, hoy: '2026-12-17', ahora: t0, recompensas: [] })).toEqual({
+    disponible: true,
+    quedanHoy: ANUNCIOS_DIA,
+    desde: null,
+  });
+  expect(anuncio({ premium: true, hoy: '2026-12-17', ahora: t0, recompensas: [] }).disponible).toBe(false);
+});
+
+test('anuncio: uno por hora', () => {
+  const recompensas = [{ dia: '2026-12-17', en: t0 }];
+  const a = anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + H - 1, recompensas });
+  expect(a).toEqual({ disponible: false, quedanHoy: 2, desde: t0 + H });
+  expect(anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + H, recompensas }).disponible).toBe(true);
+});
+
+test('anuncio: 3 recompensas al día y vuelve al día siguiente', () => {
+  const recompensas = [0, 1, 2].map((i) => ({ dia: '2026-12-17', en: t0 + i * H }));
+  const a = anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + 5 * H, recompensas });
+  expect(a).toEqual({ disponible: false, quedanHoy: 0, desde: null });
+  const manana = anuncio({ premium: false, hoy: '2026-12-18', ahora: t0 + 5 * H, recompensas });
+  expect(manana).toEqual({ disponible: true, quedanHoy: ANUNCIOS_DIA, desde: null });
+});
+
+test('anuncio: nunca más de 3 al día ni dos en menos de una hora (propiedad)', () => {
+  fc.assert(
+    fc.property(fc.array(fc.integer({ min: 0, max: 24 * 60 }), { maxLength: 40 }), (minutos) => {
+      const recompensas: { dia: string; en: number }[] = [];
+      for (const m of [...minutos].sort((x, y) => x - y)) {
+        const ahora = t0 + m * 60_000;
+        if (anuncio({ premium: false, hoy: '2026-12-17', ahora, recompensas }).disponible)
+          recompensas.push({ dia: '2026-12-17', en: ahora });
+      }
+      expect(recompensas.length).toBeLessThanOrEqual(ANUNCIOS_DIA);
+      for (let i = 1; i < recompensas.length; i++)
+        expect(recompensas[i]!.en - recompensas[i - 1]!.en).toBeGreaterThanOrEqual(H);
+    }),
+  );
+});
+
+test('gratis: una Sesión extra ganada con un anuncio abre otra Sesión de hoy', () => {
+  expect(allowance({ ...base, sesionHoyHecha: true, sesionExtra: true }).sesionHoy).toBe(true);
+  expect(allowance({ ...base, sesionHoyHecha: true, sesionExtra: false }).sesionHoy).toBe(false);
 });

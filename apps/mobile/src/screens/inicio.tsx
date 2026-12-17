@@ -32,7 +32,8 @@ import Animated, {
 
 import { useStore } from '@/data/provider';
 import { APTITUDE_LABELS, aReforzar, historyBreakdown } from '@/practice/run';
-import { loadProgress, permiso, type Progress } from '@/progress/data';
+import { BotonAnuncio } from '@/anuncios/boton-anuncio';
+import { AJUSTE_SESION_EXTRA, loadProgress, permiso, type Progress } from '@/progress/data';
 import { tiposDe } from '@/purchases/muro';
 import type { Oferta } from '@/purchases/api';
 import { avisoFinPrueba, paseParaExamen } from '@/purchases/ofertas-premium';
@@ -257,7 +258,16 @@ export function Inicio() {
               </View>
             </View>
             {sesionBloqueada ? (
-              <Button label="Sesión ilimitada con Premium" onPress={alMuro} variant="secondary" />
+              <>
+                <Button label="Sesión ilimitada con Premium" onPress={alMuro} variant="secondary" />
+                <BotonAnuncio
+                  label="Otra sesión con un anuncio"
+                  onPremio={async () => {
+                    await store.setSetting(AJUSTE_SESION_EXTRA, progreso.hoy);
+                    router.push('/practica');
+                  }}
+                />
+              </>
             ) : (
               <Button
                 label={progreso.hoyHecha ? 'Otra sesión' : 'Empezar sesión de hoy'}

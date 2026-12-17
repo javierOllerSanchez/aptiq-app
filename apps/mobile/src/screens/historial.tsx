@@ -33,6 +33,7 @@ import { fechaCorta, type HistoryRow, historyRows } from '@/history/rows';
 import { APTITUDE_LABELS, formatNota } from '@/practice/run';
 import { aptitudFloja, loadProgress, type Progress } from '@/progress/data';
 import { AJUSTE_HITOS, type Hito, hitos as calcularHitos, hitosNuevos } from '@/progress/hitos';
+import { BotonAnuncio } from '@/anuncios/boton-anuncio';
 import { usePlan } from '@/purchases/provider';
 import { LevelChart, nivelTexto } from '@/screens/level-chart';
 import { Loading } from '@/screens/loading';
@@ -65,6 +66,7 @@ export function Historial() {
   const [nuevos, setNuevos] = useState<Hito[]>([]);
   const [aviso, setAviso] = useState(false);
   const [vistos, setVistos] = useState<string[]>([]);
+  const [conAnuncio, setConAnuncio] = useState(false);
   const { plan } = usePlan();
   const reduce = useReducedMotion();
 
@@ -94,6 +96,8 @@ export function Historial() {
         await store.setSetting(AJUSTE_HITOS, JSON.stringify(todos));
         setNuevos(frescos);
       });
+      // Lo desbloqueado con un anuncio dura hasta salir de Historial.
+      return () => setConAnuncio(false);
     }, [store]),
   );
 
@@ -119,8 +123,10 @@ export function Historial() {
   if (!rows || !progreso) return <Loading />;
   const vacio = rows.simulacros.length === 0 && rows.practica.length === 0;
   // Plan gratuito: solo el último simulacro; el historial completo es de Premium (tabla «Monetización»).
-  const simulacros = plan.premium ? rows.simulacros : rows.simulacros.slice(0, 1);
-  const practica = plan.premium ? rows.practica : [];
+  // Con un anuncio, todo hasta salir de Historial (ADS-01).
+  const completo = plan.premium || conAnuncio;
+  const simulacros = completo ? rows.simulacros : rows.simulacros.slice(0, 1);
+  const practica = completo ? rows.practica : [];
   const oculto = rows.simulacros.length - simulacros.length + rows.practica.length;
   const lista = hitosDe(rows, progreso, vistos);
   const hechos = lista.filter((h) => h.conseguido).length;
@@ -157,7 +163,7 @@ export function Historial() {
         </Animated.View>
 
         {/* Nivel por aptitud: Premium. Gratis, solo el global (tabla «Monetización»). */}
-        {plan.premium && <PorAptitud progreso={progreso} />}
+        {completo && <PorAptitud progreso={progreso} />}
 
         <Animated.View entering={entrada(3, reduce)} style={styles.carta}>
           <Cabecera
@@ -207,6 +213,12 @@ export function Historial() {
               </Text>
             </View>
           </PressScale>
+        )}
+        {!completo && (
+          <BotonAnuncio
+            label="Ver tus estadísticas Premium con un anuncio"
+            onPremio={() => setConAnuncio(true)}
+          />
         )}
         {practica.length > 0 && (
           <View style={styles.bloque}>

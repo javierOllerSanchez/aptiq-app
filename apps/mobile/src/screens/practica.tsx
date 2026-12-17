@@ -22,7 +22,7 @@ import { sonar } from '@/sound/sound';
 import { APTITUDE_LABELS, startRun, toSaved } from '@/practice/run';
 import { expoReminderApi } from '@/notifications/expo-api';
 import { syncReminders } from '@/notifications/reminder';
-import { AJUSTE_HOY, diaLocal, loadProgress, permiso, startToday } from '@/progress/data';
+import { AJUSTE_HOY, AJUSTE_SESION_EXTRA, diaLocal, loadProgress, permiso, startToday } from '@/progress/data';
 import { usePlan } from '@/purchases/provider';
 import { tiposDe } from '@/purchases/muro';
 import { Explicacion } from '@/screens/explicacion';
@@ -138,6 +138,8 @@ export function Practica() {
     void track(store, 'sesion_terminada');
     if (!aptitud) {
       await store.setSetting(AJUSTE_HOY, diaLocal(ahora));
+      // La Sesión extra ganada con un anuncio se gasta al terminarla (ADS-01).
+      await store.setSetting(AJUSTE_SESION_EXTRA, '');
       syncReminders(store, expoReminderApi).catch(() => {});
     }
     router.replace('/inicio');
