@@ -18,6 +18,15 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 
 ## Registro
 
+**2026-12-17 · Fase 10 · Anuncios con recompensa (ADS-01)**
+
+- **Regla en el motor** (`packages/engine/src/plan/limits.ts`): `anuncio()` solo en el plan gratuito, como mucho uno por hora y 3 recompensas al día; la Sesión extra entra en `allowance()`. Pruebas con fast-check (nunca más de 3 al día ni dos en menos de una hora).
+- **App** (`src/anuncios/`): botón voluntario «Otra sesión con un anuncio» en Inicio (solo con la Sesión de hoy hecha) y «Ver tus estadísticas Premium con un anuncio» en Historial (historial completo y nivel por aptitud hasta salir de la pestaña). Sin anuncio: «Ahora no hay anuncios. Prueba más tarde.» y no se gasta nada. Nunca dentro de simulacro, práctica o explicación. Cuenta → Ayuda y privacidad → «Privacidad de los anuncios» (formulario de Google). «Sin anuncios» en las ventajas Premium (Cuenta y muro).
+- **AdMob:** `react-native-google-mobile-ads` 17.6.1 con consentimiento europeo (UMP: «Do not consent» igual de fácil que aceptar). Ids de prueba de Google; la versión de tienda no enseña anuncios hasta poner los ids reales.
+- **Pruebas:** 169 en la app (34 suites) y las del motor; `pnpm typecheck` y ESLint en verde.
+- **Emulador (compilación de desarrollo nueva, Java 17):** en Historial, el botón abrió el aviso de consentimiento, se eligió «Do not consent», Google enseñó su anuncio de prueba («Reward granted») y al cerrarlo aparecieron el nivel por aptitud y el historial completo. «Privacidad de los anuncios» abre el formulario. Fallo encontrado y corregido: seguía la fila «Historial completo… Premium» con todo visible. Capturas `docs/capturas/fase-10-anuncio-*.png`. La Sesión extra de Inicio se comprobó con prueba de componente (en el emulador, el límite de una hora no dejaba otro anuncio).
+- **Pendiente:** cuenta de AdMob del propietario (app, bloque «con recompensa» y mensaje de privacidad en español para la UE) y poner sus ids; Play «Contiene anuncios» y seguridad de los datos; política de privacidad con el abogado (`docs/tiendas/privacidad.md`); en iPhone, decidir el permiso de seguimiento (ATT); revisión de `revisor-interfaz` al cerrar la fase.
+
 **2026-12-17 · Fase 10 · Invitaciones (CRE-03)**
 
 - Hecho en el código: tabla `invitacion` y `invitacion_codigo` con RLS (la app no las ve; solo la función), reglas en SQL (`invitacion_usar`: código inexistente, propio o un segundo código rechazados; premio cuando el invitado tiene el test de nivel y una sesión de práctica subidos; tope de 7 días al año por persona) y función `invitacion` que entrega el día en RevenueCat (API v2) con la clave secreta solo en el servidor.

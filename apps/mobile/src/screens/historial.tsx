@@ -127,7 +127,7 @@ export function Historial() {
   const completo = plan.premium || conAnuncio;
   const simulacros = completo ? rows.simulacros : rows.simulacros.slice(0, 1);
   const practica = completo ? rows.practica : [];
-  const oculto = rows.simulacros.length - simulacros.length + rows.practica.length;
+  const oculto = rows.simulacros.length - simulacros.length + rows.practica.length - practica.length;
   const lista = hitosDe(rows, progreso, vistos);
   const hechos = lista.filter((h) => h.conseguido).length;
   const dias = progreso.diasPractica.length;

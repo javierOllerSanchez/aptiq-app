@@ -34,6 +34,12 @@ jest.mock('@/purchases/provider', () => ({
   }),
 }));
 
+const mockVerAnuncio = jest.fn(async () => 'sin-anuncio');
+jest.mock('@/anuncios/anuncios', () => ({
+  ...jest.requireActual('@/anuncios/anuncios'),
+  verAnuncio: () => mockVerAnuncio(),
+}));
+
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 59, left: 0, right: 0, bottom: 34 },
@@ -181,6 +187,21 @@ test('plan gratuito: Historial muestra el último simulacro, oculta el resto y e
     }),
   );
   expect(mockPush).toHaveBeenCalledWith('/muro-pago');
+});
+
+// Fase 10 · ADS-01: con un anuncio, las estadísticas Premium hasta salir de Historial.
+test('plan gratuito: un anuncio visto enseña el historial completo y el nivel por aptitud', async () => {
+  mockPremium = false;
+  mockVerAnuncio.mockResolvedValueOnce('premio');
+  await mockStore.setSetting('niveles', JSON.stringify({ 'NUM.SERIE': 2, 'VER.ORDEN': 2 }));
+  await mockStore.saveSession({ id: 's1', creada: Date.UTC(2026, 10, 14, 10), questions: [q] });
+  await wrap(<Historial />);
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Ver tus estadísticas Premium con un anuncio' }),
+  );
+  expect(await screen.findByRole('button', { name: /Práctica · 1 pregunta/ })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Numérica, nivel/ })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Historial completo/ })).toBeNull();
 });
 
 // Fase 10 · CRE-03.

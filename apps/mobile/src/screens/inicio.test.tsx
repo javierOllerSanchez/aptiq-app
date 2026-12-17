@@ -15,6 +15,11 @@ jest.mock('expo-router', () => ({
 }));
 let mockStore = createMemoryStore();
 jest.mock('@/data/provider', () => ({ useStore: () => mockStore }));
+const mockVerAnuncio = jest.fn(async () => 'sin-anuncio');
+jest.mock('@/anuncios/anuncios', () => ({
+  ...jest.requireActual('@/anuncios/anuncios'),
+  verAnuncio: () => mockVerAnuncio(),
+}));
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -74,6 +79,21 @@ test('plan gratuito: candados, Sesión de hoy hecha y simulacro de la semana gas
   await fireEvent.press(screen.getByRole('button', { name: 'Abstracta, incluido en Premium' }));
   expect(router.push).toHaveBeenCalledWith('/muro-pago');
   expect(screen.getByRole('button', { name: /^Numérica, / })).toBeOnTheScreen();
+});
+
+// Fase 10 · ADS-01: con la Sesión de hoy hecha, otra con un anuncio.
+test('plan gratuito: un anuncio abre otra Sesión de hoy', async () => {
+  mockStore = createMemoryStore();
+  mockVerAnuncio.mockResolvedValueOnce('premio');
+  await mockStore.setSetting('sesion_hoy', diaLocal(Date.now()));
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <Inicio />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(await screen.findByRole('button', { name: 'Otra sesión con un anuncio' }));
+  expect(router.push).toHaveBeenCalledWith('/practica');
+  expect(await mockStore.getSetting('sesion_extra')).toBe(diaLocal(Date.now()));
 });
 
 // Inicio v2 (2026-11-25): semana, nivel siguiente y recompensa del objetivo de hoy.
