@@ -14,9 +14,30 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 | 7 · Pago | Cerrada con T7 pendiente (pruebas en tiendas: faltan las cuentas de Apple, Google y RevenueCat) | `fase-7-pago` · PR #15 fusionado | 2026-11-15 | Sí, 2026-11-15 |
 | 8 · Contenido ampliado y panel interno | Cerrada (pendiente que el propietario vea un reporte en el panel y apruebe verbales y perfiles) | `fase-8-contenido` · PR #17 | 2026-11-19 | Sí, 2026-11-19 |
 | 9 · Beta y lanzamiento | En curso (parte A hecha; parte B empezada; parte C de experiencia hecha) | `fase-9-lanzamiento` y `fase-9-experiencia` · PR #19 | | |
-| 10 · Crecimiento y monetización | En curso (autorizada antes de cerrar la 9) | `fase-10-crecimiento` | | |
+| 10 · Crecimiento y monetización | Cierre en revisión (PR abierto; revisión legal y pruebas en el móvil pendientes del propietario; PAY-04 aplazado) | `fase-10-crecimiento` | 2026-12-18 | |
 
 ## Registro
+
+**2026-12-18 · Fase 10 · Cierre**
+
+- **Entregado:** compartir el resultado como imagen (CRE-01), petición de reseña tras un logro (CRE-02), invitaciones con 1 día de Premium para cada uno (CRE-03), aviso antes de que acabe la prueba gratuita (PAY-05) y anuncios con recompensa solo en el plan gratuito (ADS-01). También el rediseño de Inicio (casillas de aptitud, píldora de nivel), la tarjeta de nivel y los Logros en Cuenta.
+- **Aplazado:** PAY-04 (oferta de pase según el mes del examen), por decisión del propietario.
+- **Comprobaciones:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (motor 456, UI 32, app 172) y `pnpm test:stress` en verde.
+- **Revisores:**
+  - `revisor-contenido`: sin bloqueantes. Se añadieron las pruebas de `anuncio()` que pedía (cambio de medianoche, cupo agotado, Premium). Quedan anotados, sin corregir: la variedad baja del nivel 5 de NUM.SERIE y el salto de dificultad entre los niveles 4 y 5 (anteriores a esta fase).
+  - `revisor-interfaz` (dos pasadas): corregidos el contraste del porcentaje «a reforzar» (ahora en tinta), la zona táctil de la píldora Nivel, Inicio con el texto grande (una columna desde el 125 %), las filas y avisos que se leían como desactivados, y las capturas que faltaban.
+  - `verificador-fase`: corregido el bloqueante del anuncio que podía salir sobre un simulacro (ya no se enseña si se cambió de pantalla). También: tiempo máximo de carga, aviso si se cierra antes del premio, botón oculto sin bloque de AdMob configurado o con el historial vacío, y recompensas guardadas rotas filtradas.
+- **Anotado sin corregir (IMPORTANTE o MENOR):**
+  - la prueba SQL de invitaciones no corre en CI;
+  - el premio de invitación se da con cualquier práctica, no solo con la Sesión de hoy;
+  - en teoría, dos llamadas simultáneas podrían dar el día dos veces en RevenueCat;
+  - el aviso de logro solo dura 2,6 s con lector de pantalla;
+  - el formulario de privacidad de anuncios no avisa si falla;
+  - la imagen de compartir no limita el texto grande;
+  - `privacidad.md` no cuenta las invitaciones y sigue diciendo 7 eventos (ahora son 8).
+- **Capturas nuevas:** `fase-10-inicio.png`, `fase-10-inicio-aptitudes.png`, `fase-10-cuenta-nivel-logros.png`, `fase-10-inicio-texto-130.png` y `fase-10-inicio-texto-200.png`.
+- **Para el propietario en un móvil real:** la petición de reseña tras un logro; el aviso un día antes de que acabe la prueba gratuita; con TalkBack o VoiceOver, el aviso de logro y la fila del código usado.
+- **Pendiente del propietario:** revisión legal (privacidad con anuncios y bases de la promoción); cuenta de AdMob y sus ids; Play «Contiene anuncios»; decisión sobre ATT en iPhone; borrar los datos de prueba de invitaciones en producción.
 
 **2026-12-17 · Fase 10 · Anuncios con recompensa (ADS-01)**
 
