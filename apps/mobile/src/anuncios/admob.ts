@@ -25,7 +25,10 @@ function iniciar(): Promise<boolean> {
   iniciado ??= (async () => {
     const info = await AdsConsent.gatherConsent().catch(() => null);
     // shortcut: en desarrollo, sin mensaje de privacidad configurado en AdMob, se piden anuncios de prueba igualmente.
-    if (!info?.canRequestAds && !__DEV__) return false;
+    if (!info?.canRequestAds && !__DEV__) {
+      iniciado = null; // sin red o sin consentimiento ahora: se vuelve a intentar en el próximo toque
+      return false;
+    }
     await mobileAds().initialize();
     return true;
   })().catch(() => {
