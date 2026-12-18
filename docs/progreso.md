@@ -22,7 +22,7 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 
 - **Entregado:** compartir el resultado como imagen (CRE-01), petición de reseña tras un logro (CRE-02), invitaciones con 1 día de Premium para cada uno (CRE-03), aviso antes de que acabe la prueba gratuita (PAY-05) y anuncios con recompensa solo en el plan gratuito (ADS-01). También el rediseño de Inicio (casillas de aptitud, píldora de nivel), la tarjeta de nivel y los Logros en Cuenta.
 - **Aplazado:** PAY-04 (oferta de pase según el mes del examen), por decisión del propietario.
-- **Comprobaciones:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (motor 456, UI 32, app 172) y `pnpm test:stress` en verde.
+- **Comprobaciones:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (motor 458, UI 32, app 172) y `pnpm test:stress` en verde.
 - **Revisores:**
   - `revisor-contenido`: sin bloqueantes. Se añadieron las pruebas de `anuncio()` que pedía (cambio de medianoche, cupo agotado, Premium). Quedan anotados, sin corregir: la variedad baja del nivel 5 de NUM.SERIE y el salto de dificultad entre los niveles 4 y 5 (anteriores a esta fase).
   - `revisor-interfaz` (dos pasadas): corregidos el contraste del porcentaje «a reforzar» (ahora en tinta), la zona táctil de la píldora Nivel, Inicio con el texto grande (una columna desde el 125 %), las filas y avisos que se leían como desactivados, y las capturas que faltaban.

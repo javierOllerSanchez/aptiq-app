@@ -12,7 +12,7 @@
 | CRE-01 | Compartir el resultado de un simulacro como imagen (nota, sello APTO, marca) | Importante |
 | CRE-02 | Pedir la reseña en la tienda después de un logro, con el aviso oficial de Google y Apple | Importante |
 | CRE-03 | Invitar con un código propio; recompensa pequeña cuando el invitado empieza a usar la app | Importante |
-| PAY-04 | Oferta de pase según el mes del examen | Deseable |
+| PAY-04 | Oferta de pase según el mes del examen (aplazado a una fase posterior, decisión del propietario del 2026-12-18) | Deseable |
 | PAY-05 | Aviso antes de que acabe la prueba gratuita, con lo conseguido | Deseable |
 | ADS-01 | Anuncio con recompensa, voluntario, solo en el plan gratuito, como mucho uno por hora | Importante |
 
@@ -53,6 +53,8 @@
 - Recompensa verificada en el servidor (verificación de AdMob) si el abuso lo pide; para empezar, se fía del aviso del SDK.
 
 ### F5 · Ofertas de Premium (PAY-04, PAY-05)
+
+> 2026-12-18: PAY-04 se retiró de Inicio el 2026-12-17 y se aplaza a una fase posterior; PAY-05 sigue en la fase.
 - Con mes de examen: tarjeta en Inicio «Quedan N meses para tu examen» con el pase que mejor encaja (3 o 6 meses).
 - Prueba gratuita: notificación local el día 6 con lo conseguido en la semana («5 sesiones, nivel 2,4 → 2,8»). Solo si el usuario aceptó notificaciones.
 - Los precios siguen en RevenueCat; no se inventa ningún descuento.
