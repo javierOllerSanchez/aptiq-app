@@ -298,7 +298,6 @@ export function RewardToast({
       {/* El foco y la acción en el mismo elemento, para que el doble toque de TalkBack lo active. */}
       <Pressable
         onPress={onPress}
-        disabled={!onPress}
         style={styles.avisoFila}
         accessible
         accessibilityRole={onPress ? 'button' : 'alert'}

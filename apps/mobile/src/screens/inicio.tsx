@@ -322,7 +322,7 @@ export function Inicio() {
                 style={[styles.cifras, styles.datos]}
                 accessible
                 accessibilityLabel={cifrasSimulacro()
-                  .map(([n, unidad]) => `${n ?? 'pendiente de confirmar'} ${unidad}`)
+                  .map(([n, unidad]) => (n === null ? `${unidad}: pendiente de confirmar` : `${n} ${unidad}`))
                   .join(', ')}
               >
                 {cifrasSimulacro().map(([n, unidad]) => (
@@ -443,7 +443,7 @@ function NivelChip({ nivel }: { nivel: number | null }) {
   );
 }
 
-const TEXTO_GRANDE = 1.5;
+const TEXTO_GRANDE = 1.25;
 
 /** Preguntas y minutos del simulacro oficial, leídos del perfil (null = pendiente de confirmar). */
 function cifrasSimulacro(): [number | null, string][] {

@@ -57,7 +57,6 @@ export function ListRow({
   return (
     <PressScale
       onPress={onPress}
-      disabled={!onPress}
       accessibilityRole={!onPress ? 'text' : external ? 'link' : 'button'}
       accessibilityLabel={a11y}
       style={styles.row}
