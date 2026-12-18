@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { InvitarVentana } from './invitar-ventana';
 import { type DiaRacha, RachaVentana } from './racha';
 import { StreakChip } from './reward';
 import { withSafeArea } from './test-utils';
@@ -50,4 +51,19 @@ test('cerrada, la ventana no pinta nada', async () => {
 test('la racha de la cabecera avisa si hoy aún no has practicado', async () => {
   await render(<StreakChip dias={3} hoy={false} />);
   expect(screen.getByLabelText('Racha de 3 días. Practica hoy para mantenerla')).toBeTruthy();
+});
+
+test('la ventana para invitar enseña el código y comparte o se cierra', async () => {
+  const onCompartir = jest.fn();
+  const onClose = jest.fn();
+  await render(
+    withSafeArea(
+      <InvitarVentana visible codigo="APTIQ-7KQ2" onCompartir={onCompartir} onClose={onClose} />,
+    ),
+  );
+  expect(screen.getByLabelText('Tu código: A P T I Q - 7 K Q 2')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Compartir código' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Ahora no' }));
+  expect(onCompartir).toHaveBeenCalledTimes(1);
+  expect(onClose).toHaveBeenCalledTimes(1);
 });

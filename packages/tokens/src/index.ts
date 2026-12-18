@@ -66,6 +66,8 @@ export const tokens = {
     caption: { font: 'ui', weight: 400, size: 13, lineHeight: 1.4 },
     label: { font: 'mono', weight: 600, size: 12, letterSpacing: 0.1, uppercase: true },
     timer: { font: 'mono', weight: 600, size: 15 },
+    // Código de invitación en su ventana (2026-12-18).
+    code: { font: 'mono', weight: 600, size: 22 },
     formula: { font: 'mono', weight: 600, size: 13 },
     seal: { font: 'brand', weight: 800, size: 36, letterSpacing: 0.06, uppercase: true },
   },
@@ -139,6 +141,9 @@ export const tokens = {
     notch: 18,
     talonGrid: 16,
     talonHead: 48,
+    // Punto de aviso de invitar y código de la ventana de invitar (2026-12-18).
+    noticeDot: 9,
+    codeSlot: 26,
   },
   rotate: { stamp: -6 },
   glass: {
@@ -181,6 +186,8 @@ export const tokens = {
     flameBurst: 800,
     emberRise: 2000,
     ripple: 650,
+    noticeWave: 2400,
+    codeRoll: 600,
   },
 } as const;
 

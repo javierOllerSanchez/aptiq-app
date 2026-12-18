@@ -1,6 +1,7 @@
 // Fase 10 · F3 · Invitaciones (CRE-03).
 //
-// POST { accion: 'codigo' }          → { codigo }   el código propio (se crea la primera vez).
+// POST { accion: 'codigo' }          → { codigo, companeros }   el código propio (se crea la
+//                                      primera vez) y cuántos invitados ya han empezado (logros).
 // POST { accion: 'usar', codigo }    → { estado }   usa un código o vuelve a comprobar el ya usado.
 //
 // Las reglas (un código por persona, nunca el propio, test y sesión hechos, tope de 7 al año) viven
@@ -67,7 +68,14 @@ Deno.serve(async (req) => {
 
   if (cuerpo.accion === 'codigo') {
     const { data: codigo, error: e } = await admin.rpc('invitacion_codigo_de', { p_user: yo });
-    return e ? json(500, { error: 'sin_codigo' }) : json(200, { codigo });
+    if (e) return json(500, { error: 'sin_codigo' });
+    // Compañeros que usaron tu código y ya cumplieron las condiciones (logros de invitar).
+    const { count } = await admin
+      .from('invitacion')
+      .select('invitado', { count: 'exact', head: true })
+      .eq('invitador', yo)
+      .not('premiada', 'is', null);
+    return json(200, { codigo, companeros: count ?? null });
   }
 
   if (cuerpo.accion === 'usar' && typeof cuerpo.codigo === 'string' && cuerpo.codigo.length <= 32) {

@@ -5,6 +5,8 @@ import {
   GlassCard,
   Icon,
   IconTile,
+  AvisoPunto,
+  PressScale,
   ListRow,
   PaperBackground,
   SettingsGroup,
@@ -25,7 +27,8 @@ import { fechaCorta } from '@/history/rows';
 import { usePlan } from '@/purchases/provider';
 import { AyudaLegal, PieLegal } from '@/screens/ayuda-legal';
 import { FechaExamen } from '@/screens/fecha-examen';
-import { Invitaciones } from '@/screens/invitaciones';
+import { BarraVolver } from '@/screens/invitaciones';
+import { faltaInvitar } from '@/invitaciones/invitaciones';
 import { Logros } from '@/screens/logros';
 import { Recordatorio } from '@/screens/recordatorio';
 import { Sonidos } from '@/screens/sonidos';
@@ -48,10 +51,11 @@ export function Cuenta() {
 
   return (
     <PaperBackground scroll style={styles.content}>
-      <Animated.View entering={entra()}>
+      <Animated.View entering={entra()} style={styles.cabecera}>
         <Text variant="screenTitle" accessibilityRole="header">
           Cuenta
         </Text>
+        <Acciones invitar={!!auth} />
       </Animated.View>
       <Animated.View entering={entra()}>
         <Perfil email={conSesion ? (session?.user.email ?? '') : null} premium={plan.premium} />
@@ -78,13 +82,66 @@ export function Cuenta() {
         </Text>
       )}
 
-      {auth && (
-        <Animated.View entering={entra()} style={styles.seccion}>
-          <Etiqueta>Invitaciones</Etiqueta>
-          <Invitaciones />
-        </Animated.View>
-      )}
+      <TabSpacer />
+    </PaperBackground>
+  );
+}
 
+/**
+ * Invitar y ajustes, arriba a la derecha (prototipo `cuenta-invitar.html`, 2026-12-18), en una
+ * píldora como la de la racha y el nivel de Inicio. Invitar lleva un punto rojo con onda
+ * mientras no hayas invitado a nadie.
+ */
+function Acciones({ invitar }: { invitar: boolean }) {
+  const store = useStore();
+  const [aviso, setAviso] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (invitar) faltaInvitar(store).then(setAviso);
+    }, [invitar, store]),
+  );
+  return (
+    <View style={styles.acciones}>
+      {invitar && (
+        <>
+          <PressScale
+            accessibilityRole="button"
+            accessibilityLabel={
+              aviso
+                ? 'Invitar a un compañero. Aún no has invitado a nadie'
+                : 'Invitar a un compañero'
+            }
+            onPress={() => router.push('/invitar')}
+            style={styles.accion}
+          >
+            <Icon name="invite" />
+            {aviso && <AvisoPunto />}
+          </PressScale>
+          <View style={styles.separador} />
+        </>
+      )}
+      <PressScale
+        accessibilityRole="button"
+        accessibilityLabel="Ajustes"
+        onPress={() => router.push('/ajustes')}
+        style={styles.accion}
+      >
+        <Icon name="settings" />
+      </PressScale>
+    </View>
+  );
+}
+
+/** Ajustes (desde el engranaje de Cuenta): preferencias, tu cuenta o tu plan, ayuda y privacidad. */
+export function Ajustes() {
+  const { auth, session } = useAuth();
+  const reduce = useReducedMotion();
+  const conSesion = !!auth && !!session;
+  let orden = 0;
+  const entra = () => entrada(orden++, reduce);
+  return (
+    <PaperBackground scroll style={styles.content}>
+      <BarraVolver titulo="Ajustes" />
       <Animated.View entering={entra()} style={styles.seccion}>
         <Etiqueta>Preferencias</Etiqueta>
         <SettingsGroup>
@@ -457,6 +514,27 @@ function TuCuenta() {
 
 const styles = StyleSheet.create({
   content: { gap: tokens.spacing.l },
+  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  acciones: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: tokens.size.touchMin,
+    borderRadius: tokens.radius.pill,
+    borderWidth: tokens.border.default,
+    borderColor: tokens.color.ink,
+    backgroundColor: tokens.color.paperCard,
+  },
+  accion: {
+    width: tokens.size.touchMin + tokens.spacing.xs,
+    height: tokens.size.touchMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  separador: {
+    width: tokens.border.hairline,
+    height: tokens.size.icon,
+    backgroundColor: tokens.color.line,
+  },
   flex: { flex: 1 },
   seccion: { gap: tokens.spacing.s },
   perfil: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.l },

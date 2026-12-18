@@ -1,6 +1,16 @@
 import { tokens } from '@aptiq/tokens';
-import { Button, ListRow, SettingsGroup, Sheet, Text, textStyle } from '@aptiq/ui';
-import { useFocusEffect } from 'expo-router';
+import {
+  Button,
+  IconButton,
+  ListRow,
+  PaperBackground,
+  SettingsGroup,
+  Sheet,
+  Text,
+  textStyle,
+  withAlpha,
+} from '@aptiq/ui';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, Share, StyleSheet, TextInput, View } from 'react-native';
 
@@ -8,6 +18,8 @@ import { AUTH_MESSAGES } from '@/auth/messages';
 import { useAuth } from '@/auth/provider';
 import { useStore } from '@/data/provider';
 import {
+  AJUSTE_COMPANEROS,
+  AJUSTE_COMPARTIDA,
   AJUSTE_INVITACION,
   type EstadoInvitacion,
   estadoGuardado,
@@ -94,15 +106,61 @@ export function UsarCodigo({ visible, onClose }: { visible: boolean; onClose: ()
 }
 
 /** Grupo «Invitaciones» de Cuenta: el código propio para compartir y el que te dieron. */
-export function Invitaciones() {
+/**
+ * Tu código de invitación (CRE-03): lo pide al servidor, guarda cuántos compañeros empezaron con
+ * él (logros) y lo comparte. Al compartir, el icono de invitar pierde el punto rojo.
+ */
+export function useMiCodigo(activo: boolean) {
+  const { auth } = useAuth();
+  const store = useStore();
+  const [codigo, setCodigo] = useState<string | null>(null);
+  const [companeros, setCompaneros] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const pedir = useCallback(() => {
+    if (!auth || codigo) return;
+    auth.codigoInvitacion().then((r) => {
+      if (!r.ok) return anunciar(setError, AUTH_MESSAGES[r.error]);
+      setCodigo(r.codigo);
+      if (r.companeros !== null) {
+        setCompaneros(r.companeros);
+        void store.setSetting(AJUSTE_COMPANEROS, String(r.companeros));
+      }
+    });
+  }, [auth, codigo, store]);
+  useEffect(() => {
+    if (activo) pedir();
+  }, [activo, pedir]);
+
+  const compartir = useCallback(() => {
+    if (!codigo) return;
+    Share.share({ message: mensajeInvitacion(codigo, process.env.EXPO_PUBLIC_WEB_URL ?? null) })
+      .then((r) => {
+        if (r.action === Share.sharedAction) void store.setSetting(AJUSTE_COMPARTIDA, '1');
+      })
+      .catch(() => {});
+  }, [codigo, store]);
+
+  const reintentar = () => {
+    setError(null);
+    pedir();
+  };
+  return { codigo, companeros, error, reintentar, compartir };
+}
+
+/**
+ * Pantalla Invitar (prototipo `cuenta-invitar.html`, 2026-12-18), desde el icono de Cuenta: tu
+ * código, compartirlo, cuántos compañeros han empezado y «Tengo un código».
+ */
+export function Invitar() {
   const { auth, session } = useAuth();
   const store = useStore();
   const conCuenta = !!auth && !!session;
+  const mio = useMiCodigo(conCuenta);
   const [usado, setUsado] = useState<{ codigo: string; estado: EstadoInvitacion | null } | null>(
     null,
   );
   const [usando, setUsando] = useState(false);
-  const [compartir, setCompartir] = useState(false);
 
   const leer = useCallback(() => {
     Promise.all([store.getSetting(AJUSTE_INVITACION), estadoGuardado(store)]).then(
@@ -113,28 +171,67 @@ export function Invitaciones() {
 
   const abierta = sigueAbierta(usado?.estado ?? null);
   return (
-    <>
-      <SettingsGroup>
-        {conCuenta && (
+    <PaperBackground scroll style={styles.pantalla}>
+      <BarraVolver titulo="Invitar" />
+      {conCuenta ? (
+        <View style={styles.carta}>
+          <Text variant="label" color="graphite">
+            Tu código
+          </Text>
+          <View
+            style={styles.codigo}
+            accessible
+            accessibilityLabel={
+              mio.codigo ? `Tu código: ${mio.codigo.split('').join(' ')}` : 'Cargando tu código'
+            }
+          >
+            <Text variant="code" selectable>
+              {mio.codigo ?? '…'}
+            </Text>
+          </View>
+          <Text color="graphiteStrong">
+            Cuando tu compañero use tu código, haga el test de nivel y su primera Sesión de hoy,{' '}
+            <Text variant="bodyStrong">cada uno tiene 1 día de Premium</Text>.
+          </Text>
+          {mio.error && (
+            <Text color="sealText" accessibilityLiveRegion="polite" accessibilityRole="alert">
+              {mio.error}
+            </Text>
+          )}
+          {mio.error ? (
+            <Button label="Reintentar" onPress={mio.reintentar} />
+          ) : (
+            <Button label="Compartir invitación" onPress={mio.compartir} disabled={!mio.codigo} />
+          )}
+          <Text variant="caption" color="graphite">
+            Hasta 7 días de Premium al año.
+            {mio.companeros !== null &&
+              ` Han empezado con tu código: ${mio.companeros} ${mio.companeros === 1 ? 'compañero' : 'compañeros'}.`}
+          </Text>
+        </View>
+      ) : (
+        <Text color="graphiteStrong">
+          Para invitar a un compañero, guarda antes tu progreso con tu correo en Cuenta.
+        </Text>
+      )}
+      <View style={styles.seccion}>
+        <Text variant="label" color="graphite" accessibilityRole="header">
+          ¿Te han invitado?
+        </Text>
+        <SettingsGroup>
           <ListRow
-            icon="share"
-            label="Invita a un amigo"
-            detail="1 día de Premium para cada uno"
-            onPress={() => setCompartir(true)}
+            icon="star"
+            label={usado ? `Código ${usado.codigo}` : 'Tengo un código'}
+            detail={
+              usado
+                ? textoEstado(usado.estado ?? 'pendiente', conCuenta)
+                : 'De quien te invitó a Aptiq'
+            }
+            plain={!abierta}
+            onPress={abierta ? () => setUsando(true) : undefined}
           />
-        )}
-        <ListRow
-          icon="star"
-          label={usado ? `Código ${usado.codigo}` : 'Tengo un código'}
-          detail={
-            usado
-              ? textoEstado(usado.estado ?? 'pendiente', conCuenta)
-              : 'De quien te invitó a Aptiq'
-          }
-          plain={!abierta}
-          onPress={abierta ? () => setUsando(true) : undefined}
-        />
-      </SettingsGroup>
+        </SettingsGroup>
+      </View>
       <UsarCodigo
         visible={usando}
         onClose={() => {
@@ -142,77 +239,19 @@ export function Invitaciones() {
           leer();
         }}
       />
-      {conCuenta && <CompartirCodigo visible={compartir} onClose={() => setCompartir(false)} />}
-    </>
+    </PaperBackground>
   );
 }
 
-function CompartirCodigo({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { auth } = useAuth();
-  const [codigo, setCodigo] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  // Se pide al abrir la hoja (y otra vez si la primera falló por la red).
-  const pedir = useCallback(() => {
-    if (!auth || codigo) return;
-    auth.codigoInvitacion().then((r) => {
-      if (r.ok) setCodigo(r.codigo);
-      else anunciar(setError, AUTH_MESSAGES[r.error]);
-    });
-  }, [auth, codigo]);
-  useEffect(() => {
-    if (visible) pedir();
-  }, [visible, pedir]);
-
-  const enviar = () => {
-    if (!codigo) return;
-    Share.share({
-      message: mensajeInvitacion(codigo, process.env.EXPO_PUBLIC_WEB_URL ?? null),
-    }).catch(() => {});
-  };
-
+/** Cabecera de las pantallas que se abren desde Cuenta: «atrás» y título. */
+export function BarraVolver({ titulo }: { titulo: string }) {
   return (
-    <Sheet visible={visible} onClose={onClose} title="Invita a un amigo">
-      <View style={styles.hoja}>
-        <Text color="graphiteStrong">
-          Cuando tu amigo use tu código, haga el test de nivel y su primera Sesión de hoy, los dos
-          recibís 1 día de Premium.
-        </Text>
-        <View
-          style={styles.codigo}
-          accessible
-          accessibilityLabel={
-            codigo ? `Tu código: ${codigo.split('').join(' ')}` : 'Cargando tu código'
-          }
-        >
-          <Text variant="label" color="graphite">
-            Tu código
-          </Text>
-          <Text variant="questionTitle" selectable>
-            {codigo ?? '…'}
-          </Text>
-        </View>
-        {error && (
-          <Text color="sealText" accessibilityLiveRegion="polite" accessibilityRole="alert">
-            {error}
-          </Text>
-        )}
-        {error ? (
-          <Button
-            label="Reintentar"
-            onPress={() => {
-              setError(null);
-              pedir();
-            }}
-          />
-        ) : (
-          <Button label="Compartir invitación" onPress={enviar} disabled={!codigo} />
-        )}
-        <Text variant="caption" color="graphite">
-          Hasta 7 días de regalo al año.
-        </Text>
-      </View>
-    </Sheet>
+    <View style={styles.barra}>
+      <IconButton icon="back" label="Volver" onPress={() => router.back()} bordered={false} />
+      <Text variant="screenTitle" accessibilityRole="header">
+        {titulo}
+      </Text>
+    </View>
   );
 }
 
@@ -230,9 +269,27 @@ const styles = StyleSheet.create({
   },
   codigo: {
     alignItems: 'center',
-    gap: tokens.spacing.xs,
     paddingVertical: tokens.spacing.l,
-    borderRadius: tokens.radius.option,
+    borderRadius: tokens.radius.button,
+    borderWidth: tokens.border.default,
+    borderStyle: 'dashed',
+    borderColor: withAlpha(tokens.color.ink, tokens.opacity.perforation),
     backgroundColor: tokens.color.paperCard,
   },
+  pantalla: { gap: tokens.spacing.l },
+  barra: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokens.spacing.xs,
+    marginLeft: -tokens.spacing.m,
+  },
+  carta: {
+    gap: tokens.spacing.m,
+    padding: tokens.spacing.xl,
+    borderRadius: tokens.radius.card,
+    borderWidth: tokens.border.hairline,
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.paperCard,
+  },
+  seccion: { gap: tokens.spacing.s },
 });

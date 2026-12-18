@@ -10,6 +10,7 @@ import {
   type DiaRacha,
   entrada,
   GlassCard,
+  InvitarVentana,
   Logo,
   PaperBackground,
   RachaVentana,
@@ -28,7 +29,10 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { perfil } from '@/content/content';
+import { useAuth } from '@/auth/provider';
 import { useStore } from '@/data/provider';
+import { AJUSTE_OFRECIDA, faltaInvitar } from '@/invitaciones/invitaciones';
+import { useMiCodigo } from '@/screens/invitaciones';
 import { APTITUDE_LABELS, aReforzar, historyBreakdown } from '@/practice/run';
 import { BotonAnuncio } from '@/anuncios/boton-anuncio';
 import { AJUSTE_SESION_EXTRA, loadProgress, permiso, type Progress } from '@/progress/data';
@@ -152,6 +156,16 @@ export function Inicio() {
   // Ventana de la racha (una vez al día) y encendido de la llama de la cabecera al cerrarla.
   const [verRacha, setVerRacha] = useState(false);
   const [encenderChip, setEncenderChip] = useState(0);
+  // Ventana para invitar (una sola vez) y tu código.
+  const { auth, session } = useAuth();
+  const conCuenta = !!auth && !!session;
+  const [verInvitar, setVerInvitar] = useState(false);
+  const mio = useMiCodigo(verInvitar);
+  // Se apunta al cerrarla, no al abrirla: si la pantalla se monta y desmonta al arrancar, no se pierde.
+  const cerrarInvitar = useCallback(() => {
+    setVerInvitar(false);
+    void store.setSetting(AJUSTE_OFRECIDA, '1');
+  }, [store]);
   const nivel = progreso?.semanas[progreso.semanas.length - 1] ?? null;
   const { plan } = usePlan();
   const reduce = useReducedMotion();
@@ -168,7 +182,9 @@ export function Inicio() {
         store.getSetting('fecha'),
         store.getSetting(AJUSTE_CELEBRADO),
         store.getSetting(AJUSTE_RACHA_VISTA),
-      ]).then(async ([raw, p, f, celebrado, rachaVista]) => {
+        store.getSetting(AJUSTE_OFRECIDA),
+        faltaInvitar(store),
+      ]).then(async ([raw, p, f, celebrado, rachaVista, ofrecida, falta]) => {
         setHayTest(raw !== null);
         setProgreso(p);
         setFecha(f);
@@ -181,22 +197,29 @@ export function Inicio() {
           ).catch(() => {});
         }
         // Primera práctica de hoy: ventana de la racha (una vez al día; antes que el objetivo).
-        if (p.racha > 0 && p.diasPractica.includes(p.hoy) && rachaVista !== p.hoy) {
+        const racha = p.racha > 0 && p.diasPractica.includes(p.hoy) && rachaVista !== p.hoy;
+        if (racha) {
           await store.setSetting(AJUSTE_RACHA_VISTA, p.hoy);
           setVerRacha(true);
         }
         // Objetivo cumplido hoy y aún sin celebrar: recompensa (una vez al día).
-        if (p.hoyRespondidas >= HOY_PREGUNTAS && celebrado !== p.hoy) {
+        const objetivo = p.hoyRespondidas >= HOY_PREGUNTAS && celebrado !== p.hoy;
+        if (objetivo) {
           await store.setSetting(AJUSTE_CELEBRADO, p.hoy);
           setObjetivoEnCurso(true);
           setCelebra((n) => n + 1);
+        }
+        // Sin haber invitado a nadie y con cuenta para compartir: ventana para invitar, una sola
+        // vez y en un momento sin otra celebración (si coincide, sale la vez siguiente).
+        if (conCuenta && ofrecida !== '1' && falta && !racha && !objetivo) {
+          setVerInvitar(true);
         }
       });
       store.attempts().then((list) => setAbierto(list.some((x) => x.finishedAt === null)));
       historyBreakdown(store).then(setHistorial);
       // Logros nuevos (p. ej. tras una práctica o un simulacro): se celebran aquí (2026-12-17).
       comprobarLogros(store).then((n) => n.length && setLogros(n));
-    }, [store, plan]),
+    }, [store, plan, conCuenta]),
   );
 
   // Al abrirse la ventana de la racha: sonido y vibración.
@@ -227,7 +250,7 @@ export function Inicio() {
 
   // Logro nuevo: aviso con su icono, sonido y vibración, después del objetivo si coinciden.
   useEffect(() => {
-    if (!logros.length || objetivoEnCurso || verRacha) return;
+    if (!logros.length || objetivoEnCurso || verRacha || verInvitar) return;
     const t = setTimeout(
       () => {
         void sonar(store, 'objetivo');
@@ -237,7 +260,7 @@ export function Inicio() {
       reduce ? 0 : tokens.motion.spring,
     );
     return () => clearTimeout(t);
-  }, [logros, objetivoEnCurso, verRacha, reduce, store]);
+  }, [logros, objetivoEnCurso, verRacha, verInvitar, reduce, store]);
 
   const hechas = Math.min(progreso?.hoyRespondidas ?? 0, HOY_PREGUNTAS);
   const cumplido = hechas >= HOY_PREGUNTAS;
@@ -455,6 +478,16 @@ export function Inicio() {
         </Animated.View>
         <TabSpacer />
       </PaperBackground>
+      <InvitarVentana
+        visible={verInvitar}
+        codigo={mio.codigo}
+        error={mio.error}
+        onCompartir={() => {
+          mio.compartir();
+          cerrarInvitar();
+        }}
+        onClose={cerrarInvitar}
+      />
       <RachaVentana
         visible={verRacha}
         dias={progreso.racha}

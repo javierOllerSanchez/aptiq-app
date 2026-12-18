@@ -31,6 +31,21 @@ const ICONOS: Record<string, { trazo: string; marca: string }> = {
     trazo: 'M16 24a16 16 0 1 0 32 0a16 16 0 1 0-32 0M22 37v21l10-6 10 6V37',
     marca: 'M25 24a7 7 0 1 0 14 0a7 7 0 1 0-14 0',
   },
+  // Invitar (2026-12-18): dos personas, tres personas y una semana de Premium (talón con 7 casillas).
+  'invitar-1': {
+    trazo:
+      'M8 30a8 8 0 1 0 16 0a8 8 0 1 0-16 0M2 58c0-9 6-15 14-15s14 6 14 15M34 58c0-9 6-15 14-15s14 6 14 15',
+    marca: 'M40 30a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
+  },
+  'invitar-3': {
+    trazo:
+      'M4 26a7 7 0 1 0 14 0a7 7 0 1 0-14 0M46 26a7 7 0 1 0 14 0a7 7 0 1 0-14 0M2 52c0-8 4-13 9-13s9 5 9 13M44 52c0-8 4-13 9-13s9 5 9 13M20 58c0-10 5-16 12-16s12 6 12 16',
+    marca: 'M24 24a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
+  },
+  'invitar-7': {
+    trazo: 'M6 14h52v36H6ZM32 14v36M14 26h8M42 26h8M14 38h8',
+    marca: 'M42 36h8v6h-8Z',
+  },
 };
 // Mismo grosor relativo que el logotipo y los símbolos de aptitud.
 const TRAZO = 5.5;

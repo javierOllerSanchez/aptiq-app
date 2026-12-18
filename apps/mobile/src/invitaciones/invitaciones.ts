@@ -5,10 +5,27 @@ export const AJUSTE_INVITACION = 'invitacion';
 /** Último estado que dio el servidor para ese código. */
 export const AJUSTE_INVITACION_ESTADO = 'invitacion_estado';
 
+/** Compañeros que empezaron con tu código (último dato del servidor), para los logros. */
+export const AJUSTE_COMPANEROS = 'invitacion_companeros';
+/** «1» cuando ya compartiste tu código alguna vez: quita el punto rojo de invitar. */
+export const AJUSTE_COMPARTIDA = 'invitacion_compartida';
+/** «1» cuando ya salió la ventana para invitar (una sola vez). */
+export const AJUSTE_OFRECIDA = 'invitacion_ofrecida';
+
+/** ¿Lleva punto rojo el icono de invitar? Mientras no hayas invitado ni compartido nada. */
+export async function faltaInvitar(store: Store): Promise<boolean> {
+  const [c, n] = await Promise.all([
+    store.getSetting(AJUSTE_COMPARTIDA),
+    store.getSetting(AJUSTE_COMPANEROS),
+  ]);
+  return c !== '1' && !(Number(n) > 0);
+}
+
 export type EstadoInvitacion = 'no_existe' | 'propio' | 'otro' | 'pendiente' | 'premiada' | 'tope';
 
 const ESTADOS: readonly string[] = ['no_existe', 'propio', 'otro', 'pendiente', 'premiada', 'tope'];
-export const esEstado = (v: unknown): v is EstadoInvitacion => typeof v === 'string' && ESTADOS.includes(v);
+export const esEstado = (v: unknown): v is EstadoInvitacion =>
+  typeof v === 'string' && ESTADOS.includes(v);
 
 /** Solo «pendiente» se vuelve a preguntar; el resto ya no cambia con el mismo código. */
 export const sigueAbierta = (e: EstadoInvitacion | null) => e === null || e === 'pendiente';

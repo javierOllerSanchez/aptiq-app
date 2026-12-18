@@ -48,3 +48,11 @@ test('solo son nuevos los conseguidos que no se han celebrado', () => {
   const h = hitos({ ...base, simulacros: 1, minimoAlcanzado: true });
   expect(hitosNuevos(h, ['primer-simulacro']).map((x) => x.id)).toEqual(['nota-minima']);
 });
+
+test('logros de invitar: 1, 3 y 7 compañeros', () => {
+  const por = Object.fromEntries(hitos({ ...base, invitados: 3 }).map((h) => [h.id, h]));
+  expect(por['invitar-1']!.conseguido).toBe(true);
+  expect(por['invitar-3']!.conseguido).toBe(true);
+  expect(por['invitar-7']!.conseguido).toBe(false);
+  expect(por['invitar-7']!.progreso).toBeCloseTo(3 / 7);
+});

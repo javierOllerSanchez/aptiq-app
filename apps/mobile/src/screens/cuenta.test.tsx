@@ -3,7 +3,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createMemoryStore } from '@/data/memory-store';
 
-import { Cuenta } from './cuenta';
+import { Ajustes, Cuenta } from './cuenta';
+import { Invitar } from './invitaciones';
 import { Historial } from './historial';
 
 // Fase 5 · T5 (ONB-03, PRO-02). Router y sesión simulados.
@@ -120,7 +121,8 @@ test('con sesión: correo, estado de sincronización y cerrar sesión', async ()
     syncNow,
   };
   await wrap(<Cuenta />);
-  expect(screen.getByText('ana@correo.es')).toBeOnTheScreen();
+  expect(await screen.findByText('ana@correo.es')).toBeOnTheScreen();
+  await wrap(<Ajustes />);
   expect(screen.getByText('2 cambios pendientes de subir')).toBeOnTheScreen();
   expect(syncNow).toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: /Cerrar sesión/ }));
@@ -135,7 +137,7 @@ test('borrar cuenta: pide confirmación y, al confirmar, borra y vuelve al princ
     status: { lastSync: 1, pending: 0 },
     syncNow: () => {},
   };
-  await wrap(<Cuenta />);
+  await wrap(<Ajustes />);
   await fireEvent.press(screen.getByRole('button', { name: /^Borrar cuenta, Elimina/ }));
   expect(deleteAccount).not.toHaveBeenCalled();
   expect(screen.getByText('¿Borrar tu cuenta?')).toBeOnTheScreen();
@@ -207,18 +209,24 @@ test('plan gratuito: un anuncio visto enseña el historial completo y el nivel p
 
 // Fase 10 · CRE-03.
 test('con cuenta: muestra el código propio y lo comparte', async () => {
-  const share = jest.spyOn(jest.requireActual('react-native').Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+  const share = jest
+    .spyOn(jest.requireActual('react-native').Share, 'share')
+    .mockResolvedValue({ action: 'sharedAction' });
   mockAuth = {
-    auth: { codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-7KQ2' }), exportData: jest.fn() },
+    auth: {
+      codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-7KQ2' }),
+      exportData: jest.fn(),
+    },
     session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
     status: { lastSync: null, pending: 0 },
     syncNow: () => {},
   };
-  await wrap(<Cuenta />);
-  await fireEvent.press(await screen.findByRole('button', { name: /^Invita a un amigo/ }));
+  await wrap(<Invitar />);
   expect(await screen.findByText('APTIQ-7KQ2')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Compartir invitación' }));
   expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('APTIQ-7KQ2') });
+  // Compartido: el icono de invitar pierde el punto rojo.
+  await waitFor(async () => expect(await mockStore.getSetting('invitacion_compartida')).toBe('1'));
 });
 
 test('con cuenta: un código que no existe no se guarda; uno válido queda pendiente', async () => {
@@ -227,12 +235,18 @@ test('con cuenta: un código que no existe no se guarda; uno válido queda pendi
     .mockResolvedValueOnce({ ok: true, estado: 'no_existe' })
     .mockResolvedValueOnce({ ok: true, estado: 'pendiente' });
   mockAuth = {
-    auth: { usarInvitacion, codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-AAAA' }) },
+    auth: {
+      usarInvitacion,
+      codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-AAAA', companeros: 2 }),
+    },
     session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
     status: { lastSync: null, pending: 0 },
     syncNow: () => {},
   };
-  await wrap(<Cuenta />);
+  await wrap(<Invitar />);
+  // Guarda cuántos compañeros empezaron con tu código (logros).
+  expect(await screen.findByText(/Han empezado con tu código: 2 compañeros/)).toBeOnTheScreen();
+  expect(await mockStore.getSetting('invitacion_companeros')).toBe('2');
   await fireEvent.press(await screen.findByRole('button', { name: /^Tengo un código/ }));
   const campo = screen.getByLabelText('Código de invitación');
 
@@ -251,4 +265,26 @@ test('con cuenta: un código que no existe no se guarda; uno válido queda pendi
   expect(await screen.findByText(/Código APTIQ-7KQ2/)).toBeOnTheScreen();
   expect(screen.getByText(/llega al terminar tu primera Sesión de hoy/)).toBeOnTheScreen();
   expect(usarInvitacion).toHaveBeenLastCalledWith('APTIQ-7KQ2');
+});
+
+// Cuenta con iconos arriba (2026-12-18).
+test('Cuenta: invitar con aviso mientras no has invitado, y ajustes, arriba a la derecha', async () => {
+  mockAuth = {
+    auth: { codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-7KQ2', companeros: 0 }) },
+    session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  expect(
+    await screen.findByRole('button', {
+      name: 'Invitar a un compañero. Aún no has invitado a nadie',
+    }),
+  ).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Ajustes' })).toBeOnTheScreen();
+  // Las preferencias ya no están en Cuenta, sino en Ajustes.
+  expect(screen.queryByText('Preferencias')).toBeNull();
+  await mockStore.setSetting('invitacion_compartida', '1');
+  await wrap(<Cuenta />);
+  expect(await screen.findByRole('button', { name: 'Invitar a un compañero' })).toBeOnTheScreen();
 });
