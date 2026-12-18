@@ -22,9 +22,10 @@ import {
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
+import { perfil } from '@/content/content';
 import { useStore } from '@/data/provider';
 import { APTITUDE_LABELS, aReforzar, historyBreakdown } from '@/practice/run';
 import { BotonAnuncio } from '@/anuncios/boton-anuncio';
@@ -35,7 +36,7 @@ import { usePlan } from '@/purchases/provider';
 import type { Hito } from '@/progress/hitos';
 import { comprobarLogros } from '@/progress/logros';
 import { programarFinPrueba } from '@/notifications/expo-api';
-import { formatoCorto, InfoFormato } from '@/screens/info-formato';
+import { InfoFormato } from '@/screens/info-formato';
 import { nivelTexto } from '@/screens/level-chart';
 import { Loading } from '@/screens/loading';
 import { TabSpacer } from '@/screens/tab-spacer';
@@ -116,6 +117,8 @@ export function Inicio() {
   const nivel = progreso?.semanas[progreso.semanas.length - 1] ?? null;
   const { plan } = usePlan();
   const reduce = useReducedMotion();
+  // Con el texto del sistema muy grande, las casillas a lo ancho y el botón del simulacro debajo.
+  const textoGrande = useWindowDimensions().fontScale >= TEXTO_GRANDE;
   const a = progreso ? permiso(progreso, plan.premium) : null;
 
   // Al volver a Inicio se relee: una sesión o un simulacro pueden haber cambiado los datos.
@@ -304,7 +307,7 @@ export function Inicio() {
           <Text variant="label" color="graphite" style={agotado && styles.enTinta}>
             {abierto ? 'Simulacro oficial · a medias' : 'Simulacro oficial'}
           </Text>
-          <View style={styles.datos}>
+          <View style={[styles.datos, textoGrande && styles.datosColumna]}>
             {agotado ? (
               <View style={styles.flex}>
                 <Text variant="caption" style={styles.enTinta}>
@@ -316,26 +319,26 @@ export function Inicio() {
               </View>
             ) : (
               <View
-                style={[styles.flex, styles.datos]}
+                style={[styles.cifras, styles.datos]}
                 accessible
-                accessibilityLabel={formatoCorto().split(' · ').slice(0, 2).join(', ')}
+                accessibilityLabel={cifrasSimulacro()
+                  .map(([n, unidad]) => `${n ?? 'pendiente de confirmar'} ${unidad}`)
+                  .join(', ')}
               >
-                {formatoCorto()
-                  .split(' · ')
-                  .slice(0, 2)
-                  .map((d) => {
-                    const [n, unidad] = d.split(' ');
-                    return (
-                      <View key={d}>
-                        <Text variant="screenTitle">
-                          {n}
-                        </Text>
-                        <Text variant="label" color="graphite">
-                          {unidad === 'min' ? 'minutos' : unidad}
-                        </Text>
-                      </View>
-                    );
-                  })}
+                {cifrasSimulacro().map(([n, unidad]) => (
+                  <View key={unidad}>
+                    {n === null ? (
+                      <Text variant="caption" color="graphiteStrong">
+                        Pendiente de confirmar
+                      </Text>
+                    ) : (
+                      <Text variant="screenTitle">{n}</Text>
+                    )}
+                    <Text variant="label" color="graphite">
+                      {unidad}
+                    </Text>
+                  </View>
+                ))}
               </View>
             )}
             {agotado ? (
@@ -350,13 +353,15 @@ export function Inicio() {
           </View>
         </Animated.View>
 
-
         <Animated.View entering={entrada(5, reduce)} style={styles.bloque}>
           <Text variant="label" color="graphite" accessibilityRole="header">
             Practica por aptitud
           </Text>
           {/* De dos en dos: la última casilla, si va sola, no se estira a todo el ancho. */}
-          {pares(Object.entries(APTITUDE_LABELS)).map((fila) => (
+          {(textoGrande
+            ? Object.entries(APTITUDE_LABELS).map((e) => [e])
+            : pares(Object.entries(APTITUDE_LABELS))
+          ).map((fila) => (
             <View key={fila[0]![0]} style={styles.rejilla}>
               {fila.map(([id, label]) => {
                 const bloqueada = a !== null && tiposDe(id, a.tipos).length === 0;
@@ -381,7 +386,7 @@ export function Inicio() {
                   </View>
                 );
               })}
-              {fila.length === 1 && <View style={styles.flex} />}
+              {fila.length === 1 && !textoGrande && <View style={styles.flex} />}
             </View>
           ))}
         </Animated.View>
@@ -408,6 +413,7 @@ export function Inicio() {
           )
         }
         onPress={() => router.navigate('/cuenta')}
+        pista="Abre Cuenta"
         onHide={ocultarLogro}
       />
     </View>
@@ -420,15 +426,32 @@ function NivelChip({ nivel }: { nivel: number | null }) {
     <PressScale
       onPress={() => router.navigate('/cuenta')}
       accessibilityRole="button"
-      accessibilityLabel={nivel !== null ? `Nivel ${nivelTexto(nivel)} de 5. Ver en Cuenta` : 'Nivel sin calcular. Ver en Cuenta'}
+      accessibilityLabel={
+        nivel !== null
+          ? `Nivel ${nivelTexto(nivel)} de 5. Ver en Cuenta`
+          : 'Nivel sin calcular. Ver en Cuenta'
+      }
+      // Se dibuja a 40 como la racha; el área táctil llega a 44.
+      hitSlop={{ top: tokens.spacing.xs / 2, bottom: tokens.spacing.xs / 2 }}
       style={styles.nivelChip}
     >
       <Text variant="label" color="graphiteStrong">
         Nivel
       </Text>
-      <Text variant="timer">{nivel !== null ? nivelTexto(nivel) : '–'}</Text>
+      <Text variant="timer">{nivel !== null ? nivelTexto(nivel) : '—'}</Text>
     </PressScale>
   );
+}
+
+const TEXTO_GRANDE = 1.5;
+
+/** Preguntas y minutos del simulacro oficial, leídos del perfil (null = pendiente de confirmar). */
+function cifrasSimulacro(): [number | null, string][] {
+  const f = perfil().format;
+  return [
+    [f.preguntas, 'preguntas'],
+    [f.minutos, 'minutos'],
+  ];
 }
 
 const styles = StyleSheet.create({
@@ -465,7 +488,10 @@ const styles = StyleSheet.create({
   simulacro: { gap: tokens.spacing.l },
   tinta: { backgroundColor: tokens.color.ink, borderColor: tokens.color.ink },
   enTinta: { color: withAlpha(tokens.color.paper, tokens.opacity.onInkSecondary) },
+  cifras: { flexGrow: 1, flexWrap: 'wrap' },
   datos: { flexDirection: 'row', alignItems: 'flex-end', gap: tokens.spacing.xxl },
+  // Con el texto grande del sistema, el botón baja debajo de las cifras.
+  datosColumna: { flexDirection: 'column', alignItems: 'stretch' },
   bloque: { gap: tokens.spacing.m, marginTop: tokens.spacing.s },
   rejilla: { flexDirection: 'row', gap: tokens.spacing.s },
 });

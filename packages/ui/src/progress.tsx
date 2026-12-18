@@ -65,7 +65,11 @@ export function LevelBubbles({
       {Array.from({ length: max }, (_, i) => (
         <View
           key={i}
-          style={[forma, styles.levelEmpty, { borderColor: withAlpha(tono, opacity.emptyBubbleBorder) }]}
+          style={[
+            forma,
+            styles.levelEmpty,
+            { borderColor: withAlpha(tono, opacity.emptyBubbleBorder) },
+          ]}
         >
           {i < level && (
             // Solo fundido: se mantiene también con «reducir movimiento».
@@ -73,7 +77,12 @@ export function LevelBubbles({
               entering={FadeIn.duration(motion.durationBase)
                 .delay(i * motion.stagger * 2)
                 .reduceMotion(ReduceMotion.Never)}
-              style={[StyleSheet.absoluteFill, forma, styles.levelFilled, { backgroundColor: tono }]}
+              style={[
+                StyleSheet.absoluteFill,
+                forma,
+                styles.levelFilled,
+                { backgroundColor: tono },
+              ]}
             />
           )}
         </View>

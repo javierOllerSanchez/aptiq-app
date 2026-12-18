@@ -16,7 +16,7 @@ import {
 } from '@aptiq/ui';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -80,7 +80,8 @@ export function Historial() {
   const completo = plan.premium || conAnuncio;
   const simulacros = completo ? rows.simulacros : rows.simulacros.slice(0, 1);
   const practica = completo ? rows.practica : [];
-  const oculto = rows.simulacros.length - simulacros.length + rows.practica.length - practica.length;
+  const oculto =
+    rows.simulacros.length - simulacros.length + rows.practica.length - practica.length;
   const dias = progreso.diasPractica.length;
   const cal = calendario(progreso.hoy, progreso.diasPractica);
   const enCalendario = cal.flat().filter((d) => d.hecho).length;
@@ -160,10 +161,15 @@ export function Historial() {
             </View>
           </PressScale>
         )}
-        {!completo && (
+        {!completo && !vacio && (
           <BotonAnuncio
             label="Ver tus estadísticas Premium con un anuncio"
-            onPremio={() => setConAnuncio(true)}
+            onPremio={() => {
+              setConAnuncio(true);
+              AccessibilityInfo.announceForAccessibility(
+                'Estadísticas desbloqueadas hasta salir de Historial',
+              );
+            }}
           />
         )}
         {practica.length > 0 && (

@@ -51,7 +51,13 @@ export function AchievementIcon({
   if (!icono) return null;
   return (
     <Svg width={dimension} height={dimension} viewBox="0 0 64 64">
-      <Path d={icono.marca} fill={marca} stroke={marca} strokeWidth={TRAZO} strokeLinejoin="round" />
+      <Path
+        d={icono.marca}
+        fill={marca}
+        stroke={marca}
+        strokeWidth={TRAZO}
+        strokeLinejoin="round"
+      />
       <Path
         d={icono.trazo}
         fill="none"
@@ -97,17 +103,17 @@ export function Medal({
             />
             {/* Sin avance no hay aro: el extremo redondo pintaría un punto. */}
             {progreso > 0 && (
-            <Circle
-              cx={d / 2}
-              cy={d / 2}
-              r={r}
-              fill="none"
-              stroke={color.ink}
-              strokeWidth={size.medalRing}
-              strokeLinecap="round"
-              strokeDasharray={[vuelta * Math.max(0, Math.min(1, progreso)), vuelta]}
-              transform={`rotate(-90 ${d / 2} ${d / 2})`}
-            />
+              <Circle
+                cx={d / 2}
+                cy={d / 2}
+                r={r}
+                fill="none"
+                stroke={color.ink}
+                strokeWidth={size.medalRing}
+                strokeLinecap="round"
+                strokeDasharray={[vuelta * Math.max(0, Math.min(1, progreso)), vuelta]}
+                transform={`rotate(-90 ${d / 2} ${d / 2})`}
+              />
             )}
           </>
         )}
@@ -142,7 +148,9 @@ export function AchievementGrid({ logros }: { logros: readonly LogroVista[] }) {
             key={l.id}
             style={styles.logro}
             accessible
-            accessibilityLabel={l.conseguido ? `${l.titulo}: conseguido` : `${l.titulo}: ${pct} % hecho`}
+            accessibilityLabel={
+              l.conseguido ? `${l.titulo}: conseguido` : `${l.titulo}: ${pct} % hecho`
+            }
           >
             <Medal id={l.id} conseguido={l.conseguido} progreso={l.progreso} />
             <Text

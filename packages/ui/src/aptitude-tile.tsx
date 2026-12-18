@@ -34,7 +34,10 @@ const SIMBOLOS: Record<AptitudeId, { trazo: string; marca: string }> = {
     trazo: 'M3 40a11 11 0 1 0 22 0a11 11 0 1 0-22 0M25 29v22M39 10v41',
     marca: 'M39 40a11 11 0 1 0 22 0a11 11 0 1 0-22 0',
   },
-  atencion: { trazo: 'M5 32Q32 4 59 32Q32 60 5 32Z', marca: 'M23 32a9 9 0 1 0 18 0a9 9 0 1 0-18 0' },
+  atencion: {
+    trazo: 'M5 32Q32 4 59 32Q32 60 5 32Z',
+    marca: 'M23 32a9 9 0 1 0 18 0a9 9 0 1 0-18 0',
+  },
   abstracta: {
     trazo: 'M8 18a10 10 0 1 0 20 0a10 10 0 1 0-20 0M46 8L56.5 27h-21ZM8.5 36.5h19v19h-19Z',
     marca: 'M36 46a10 10 0 1 0 20 0a10 10 0 1 0-20 0',
@@ -54,7 +57,13 @@ function Simbolo({ id, locked }: { id: AptitudeId; locked: boolean }) {
       opacity={locked ? opacity.aptitudeSymbolLocked : opacity.aptitudeSymbol}
       style={styles.simbolo}
     >
-      <Path d={SIMBOLOS[id].marca} fill={deep} stroke={deep} strokeWidth={TRAZO} strokeLinejoin="round" />
+      <Path
+        d={SIMBOLOS[id].marca}
+        fill={deep}
+        stroke={deep}
+        strokeWidth={TRAZO}
+        strokeLinejoin="round"
+      />
       <Path
         d={SIMBOLOS[id].trazo}
         fill="none"
@@ -126,7 +135,7 @@ export function AptitudeTile({
           {label}
         </Text>
         {!locked && acierto !== null && (
-          <Text variant="formula" color={weak ? 'sealText' : 'ink'}>
+          <Text variant="formula" color="ink">
             {acierto}
           </Text>
         )}
@@ -142,7 +151,9 @@ export function AptitudeTile({
         </View>
       ) : (
         <View style={styles.pie}>
-          {nivel !== null && <LevelBubbles level={nivel} max={5} tono={aptitude[aptitud].deep} pequenas />}
+          {nivel !== null && (
+            <LevelBubbles level={nivel} max={5} tono={aptitude[aptitud].deep} pequenas />
+          )}
           {fraccion !== null ? (
             <Barra fraccion={fraccion} weak={weak} tono={aptitude[aptitud].deep} />
           ) : (

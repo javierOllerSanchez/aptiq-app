@@ -12,7 +12,12 @@ const base = { premium: false, hoy: '2026-11-18', sesionHoyHecha: false, diasSim
 test('gratis: tres tipos básicos, 1 Sesión de hoy al día y 1 simulacro a la semana', () => {
   expect(TIPOS_GRATIS).toEqual(['NUM.SERIE', 'DAT.COMPARA', 'VER.ORDEN']);
   const a = allowance(base);
-  expect(a).toEqual({ sesionHoy: true, simulacro: true, proximoSimulacro: null, tipos: TIPOS_GRATIS });
+  expect(a).toEqual({
+    sesionHoy: true,
+    simulacro: true,
+    proximoSimulacro: null,
+    tipos: TIPOS_GRATIS,
+  });
 });
 
 test('gratis: la Sesión de hoy vuelve al día siguiente', () => {
@@ -25,11 +30,18 @@ test('gratis: el simulacro vuelve el lunes siguiente (semana de lunes a domingo)
   expect(a.simulacro).toBe(false);
   expect(a.proximoSimulacro).toBe('2026-11-23');
   expect(allowance({ ...base, diasSimulacro: ['2026-11-15'] }).simulacro).toBe(true); // domingo anterior
-  expect(allowance({ ...base, hoy: '2026-11-23', diasSimulacro: ['2026-11-22'] }).simulacro).toBe(true); // ya es el lunes siguiente
+  expect(allowance({ ...base, hoy: '2026-11-23', diasSimulacro: ['2026-11-22'] }).simulacro).toBe(
+    true,
+  ); // ya es el lunes siguiente
 });
 
 test('Premium: todo abierto, sin límites', () => {
-  const a = allowance({ ...base, premium: true, sesionHoyHecha: true, diasSimulacro: ['2026-11-18'] });
+  const a = allowance({
+    ...base,
+    premium: true,
+    sesionHoyHecha: true,
+    diasSimulacro: ['2026-11-18'],
+  });
   expect(a).toEqual({ sesionHoy: true, simulacro: true, proximoSimulacro: null, tipos: typeCodes });
 });
 
@@ -56,14 +68,33 @@ test('anuncio: libre sin recompensas; nunca con Premium', () => {
     quedanHoy: ANUNCIOS_DIA,
     desde: null,
   });
-  expect(anuncio({ premium: true, hoy: '2026-12-17', ahora: t0, recompensas: [] }).disponible).toBe(false);
+  expect(anuncio({ premium: true, hoy: '2026-12-17', ahora: t0, recompensas: [] })).toEqual({
+    disponible: false,
+    quedanHoy: 0,
+    desde: null,
+  });
+});
+
+test('anuncio: la hora de espera cruza la medianoche', () => {
+  // Recompensa de ayer: el cupo vuelve a 3, pero sigue faltando una hora.
+  const recompensas = [{ dia: '2026-12-16', en: t0 }];
+  const a = anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + H / 2, recompensas });
+  expect(a).toEqual({ disponible: false, quedanHoy: ANUNCIOS_DIA, desde: t0 + H });
+});
+
+test('anuncio: sin cupo no se anuncia hora de espera', () => {
+  const recompensas = [0, 1, 2].map((i) => ({ dia: '2026-12-17', en: t0 + i * H }));
+  const a = anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + 2 * H + 1, recompensas });
+  expect(a).toEqual({ disponible: false, quedanHoy: 0, desde: null });
 });
 
 test('anuncio: uno por hora', () => {
   const recompensas = [{ dia: '2026-12-17', en: t0 }];
   const a = anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + H - 1, recompensas });
   expect(a).toEqual({ disponible: false, quedanHoy: 2, desde: t0 + H });
-  expect(anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + H, recompensas }).disponible).toBe(true);
+  expect(
+    anuncio({ premium: false, hoy: '2026-12-17', ahora: t0 + H, recompensas }).disponible,
+  ).toBe(true);
 });
 
 test('anuncio: 3 recompensas al día y vuelve al día siguiente', () => {

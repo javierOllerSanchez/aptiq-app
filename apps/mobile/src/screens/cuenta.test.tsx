@@ -37,6 +37,7 @@ jest.mock('@/purchases/provider', () => ({
 const mockVerAnuncio = jest.fn(async () => 'sin-anuncio');
 jest.mock('@/anuncios/anuncios', () => ({
   ...jest.requireActual('@/anuncios/anuncios'),
+  hayAnuncios: () => true,
   verAnuncio: () => mockVerAnuncio(),
 }));
 

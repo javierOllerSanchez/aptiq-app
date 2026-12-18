@@ -18,7 +18,8 @@ jest.mock('@/purchases/provider', () => ({ usePlan: () => ({ plan: { premium: mo
 const mockVer = jest.fn();
 jest.mock('./anuncios', () => ({
   ...jest.requireActual('./anuncios'),
-  verAnuncio: () => mockVer(),
+  hayAnuncios: () => true,
+  verAnuncio: (seguir: () => boolean) => mockVer(seguir),
 }));
 
 beforeEach(() => {
@@ -53,4 +54,28 @@ test('no hay anuncio con Premium ni antes de una hora desde el último', async (
   await apuntarRecompensa(mockStore, ahora - 60_000);
   expect((await estadoAnuncio(mockStore, false, ahora)).disponible).toBe(false);
   expect((await estadoAnuncio(mockStore, false, ahora + 3_600_000)).disponible).toBe(true);
+});
+
+test('una recompensa guardada rota no se salta el límite de una hora', async () => {
+  const ahora = Date.now();
+  await apuntarRecompensa(mockStore, ahora - 60_000);
+  const guardadas = JSON.parse((await mockStore.getSetting('anuncios')) ?? '[]') as unknown[];
+  await mockStore.setSetting('anuncios', JSON.stringify([...guardadas, { dia: 'x' }, null]));
+  expect(await recompensas(mockStore)).toHaveLength(1);
+  expect((await estadoAnuncio(mockStore, false, ahora)).disponible).toBe(false);
+});
+
+test('el anuncio no se enseña si la pantalla ya no está delante', async () => {
+  let seguir: () => boolean = () => true;
+  mockVer.mockImplementation(async (s: () => boolean) => {
+    seguir = s;
+    return 'sin-anuncio';
+  });
+  const { unmount } = await render(
+    <BotonAnuncio label="Ver con un anuncio" onPremio={jest.fn()} />,
+  );
+  await fireEvent.press(await screen.findByText('Ver con un anuncio'));
+  expect(seguir()).toBe(true);
+  await unmount();
+  expect(seguir()).toBe(false);
 });

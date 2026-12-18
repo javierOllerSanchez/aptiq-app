@@ -243,6 +243,7 @@ export function RewardToast({
   onHide,
   icono,
   onPress,
+  pista,
 }: {
   visible: boolean;
   titulo: string;
@@ -252,6 +253,8 @@ export function RewardToast({
   icono?: ReactNode;
   /** Tocar el aviso (p. ej. ir a Cuenta a ver el logro). */
   onPress?: () => void;
+  /** Qué pasa al pulsarlo, para el lector de pantalla. */
+  pista?: string;
 }) {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -291,29 +294,33 @@ export function RewardToast({
   );
   if (!montado) return null;
   return (
-    <Animated.View
-      style={[styles.aviso, { top: insets.top + spacing.s }, anim]}
-      accessible
-      accessibilityRole={onPress ? "button" : "alert"}
-      accessibilityLiveRegion="polite"
-      accessibilityLabel={[titulo, detalle].filter(Boolean).join('. ')}
-    >
-      <Pressable onPress={onPress} disabled={!onPress} style={styles.avisoFila}>
-      {icono ?? (
-        <View style={styles.avisoBurbuja}>
-          <Icon name="check" size={size.icon - spacing.xs} strokeWidth={border.selected * 1.5} />
-        </View>
-      )}
-      <View style={styles.flex}>
-        <Text variant="bodyStrong" color="paperCard">
-          {titulo}
-        </Text>
-        {detalle !== undefined && (
-          <Text variant="caption" color="highlighter">
-            {detalle}
-          </Text>
+    <Animated.View style={[styles.aviso, { top: insets.top + spacing.s }, anim]}>
+      {/* El foco y la acción en el mismo elemento, para que el doble toque de TalkBack lo active. */}
+      <Pressable
+        onPress={onPress}
+        disabled={!onPress}
+        style={styles.avisoFila}
+        accessible
+        accessibilityRole={onPress ? 'button' : 'alert'}
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={[titulo, detalle].filter(Boolean).join('. ')}
+        {...(pista ? { accessibilityHint: pista } : {})}
+      >
+        {icono ?? (
+          <View style={styles.avisoBurbuja}>
+            <Icon name="check" size={size.icon - spacing.xs} strokeWidth={border.selected * 1.5} />
+          </View>
         )}
-      </View>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong" color="paperCard">
+            {titulo}
+          </Text>
+          {detalle !== undefined && (
+            <Text variant="caption" color="highlighter">
+              {detalle}
+            </Text>
+          )}
+        </View>
       </Pressable>
     </Animated.View>
   );

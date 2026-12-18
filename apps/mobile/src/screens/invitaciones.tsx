@@ -59,8 +59,8 @@ export function UsarCodigo({ visible, onClose }: { visible: boolean; onClose: ()
     <Sheet visible={visible} onClose={onClose} title="Código de invitación">
       <View style={styles.hoja}>
         <Text color="graphiteStrong">
-          Cuando hagas el test de nivel y tu primera Sesión de hoy, tú y quien te invitó recibís 1 día
-          de Premium.
+          Cuando hagas el test de nivel y tu primera Sesión de hoy, tú y quien te invitó recibís 1
+          día de Premium.
         </Text>
         <View style={styles.campo}>
           <TextInput
@@ -83,7 +83,11 @@ export function UsarCodigo({ visible, onClose }: { visible: boolean; onClose: ()
             </Text>
           )}
         </View>
-        <Button label={enviando ? 'Comprobando…' : 'Usar código'} onPress={usar} disabled={enviando || !texto.trim()} />
+        <Button
+          label={enviando ? 'Comprobando…' : 'Usar código'}
+          onPress={usar}
+          disabled={enviando || !texto.trim()}
+        />
       </View>
     </Sheet>
   );
@@ -94,13 +98,15 @@ export function Invitaciones() {
   const { auth, session } = useAuth();
   const store = useStore();
   const conCuenta = !!auth && !!session;
-  const [usado, setUsado] = useState<{ codigo: string; estado: EstadoInvitacion | null } | null>(null);
+  const [usado, setUsado] = useState<{ codigo: string; estado: EstadoInvitacion | null } | null>(
+    null,
+  );
   const [usando, setUsando] = useState(false);
   const [compartir, setCompartir] = useState(false);
 
   const leer = useCallback(() => {
-    Promise.all([store.getSetting(AJUSTE_INVITACION), estadoGuardado(store)]).then(([codigo, estado]) =>
-      setUsado(codigo ? { codigo, estado } : null),
+    Promise.all([store.getSetting(AJUSTE_INVITACION), estadoGuardado(store)]).then(
+      ([codigo, estado]) => setUsado(codigo ? { codigo, estado } : null),
     );
   }, [store]);
   useFocusEffect(leer);
@@ -120,9 +126,13 @@ export function Invitaciones() {
         <ListRow
           icon="star"
           label={usado ? `Código ${usado.codigo}` : 'Tengo un código'}
-          detail={usado ? textoEstado(usado.estado ?? 'pendiente', conCuenta) : 'De quien te invitó a Aptiq'}
+          detail={
+            usado
+              ? textoEstado(usado.estado ?? 'pendiente', conCuenta)
+              : 'De quien te invitó a Aptiq'
+          }
           plain={!abierta}
-          onPress={() => abierta && setUsando(true)}
+          onPress={abierta ? () => setUsando(true) : undefined}
         />
       </SettingsGroup>
       <UsarCodigo
@@ -156,7 +166,9 @@ function CompartirCodigo({ visible, onClose }: { visible: boolean; onClose: () =
 
   const enviar = () => {
     if (!codigo) return;
-    Share.share({ message: mensajeInvitacion(codigo, process.env.EXPO_PUBLIC_WEB_URL ?? null) }).catch(() => {});
+    Share.share({
+      message: mensajeInvitacion(codigo, process.env.EXPO_PUBLIC_WEB_URL ?? null),
+    }).catch(() => {});
   };
 
   return (
@@ -166,7 +178,13 @@ function CompartirCodigo({ visible, onClose }: { visible: boolean; onClose: () =
           Cuando tu amigo use tu código, haga el test de nivel y su primera Sesión de hoy, los dos
           recibís 1 día de Premium.
         </Text>
-        <View style={styles.codigo} accessible accessibilityLabel={codigo ? `Tu código: ${codigo.split('').join(' ')}` : 'Cargando tu código'}>
+        <View
+          style={styles.codigo}
+          accessible
+          accessibilityLabel={
+            codigo ? `Tu código: ${codigo.split('').join(' ')}` : 'Cargando tu código'
+          }
+        >
           <Text variant="label" color="graphite">
             Tu código
           </Text>
