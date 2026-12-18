@@ -1,10 +1,17 @@
-import { buildItem, byNumber, familyNames, finishFamilies, type Draft, type Families } from '../build';
+import {
+  buildItem,
+  byNumber,
+  familyNames,
+  finishFamilies,
+  type Draft,
+  type Families,
+} from '../build';
 import type { Rng } from '../rng';
 import { levels, type Generator } from '../types';
 
 import { numSerieSolver, type NumSerieStem } from './num-serie.solver';
 
-const VERSION = '5';
+const VERSION = '6';
 const TIP =
   'Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.';
 
@@ -72,7 +79,10 @@ const geometric: Family = (rng) => {
     rule: `Cada número es el anterior × ${r}.`,
     apply: `${l} × ${r} = ${answer}`,
     distractors: [
-      err(l + lastDiff, `Sumas la última diferencia (${lastDiff}) en vez de multiplicar: la diferencia no es constante.`),
+      err(
+        l + lastDiff,
+        `Sumas la última diferencia (${lastDiff}) en vez de multiplicar: la diferencia no es constante.`,
+      ),
       err(l * (r + 1), `Multiplicas por ${r + 1} en lugar de por ${r}.`),
       err(l * r * r, `Multiplicas por ${r} dos veces.`),
       ...(r === 3 ? [err(l * 2, 'Multiplicas por 2 en lugar de por 3.')] : []),
@@ -82,10 +92,22 @@ const geometric: Family = (rng) => {
 };
 
 /** x × a + b. */
+/** Pares (inicio, suma) de «× 3 + b» cuya respuesta, el sexto término, no pasa de 1.000. */
+const TRIPLE_STARTS = [-1, 1, 2, 3, 4, 5, 6].flatMap((b) =>
+  Array.from({ length: Math.floor((1_000 - 121 * b) / 243) }, (_, i) => [i + 1, b] as const),
+);
+
 const affine: Family = (rng) => {
-  const a = rng.pick([2, 3]);
-  const b = rng.pick([-3, -2, -1, 1, 2, 3, 4, 5, 6, 7]);
-  const start = rng.int(2, 9);
+  // Cinco términos (el solucionador necesita cinco para leer «× a + b»). La respuesta es
+  // inicio × a⁵ + b × (a⁵ − 1) / (a − 1): con × 3 solo caben unas 15 series de como mucho
+  // 1.000, así que salen una de cada cuatro veces para que no se repitan.
+  const a = rng.pick([2, 2, 2, 3]);
+  // Con × 3, inicio y suma se eligen juntos entre los pares válidos, para que ninguna serie salga
+  // mucho más que las demás.
+  const [start, b] =
+    a === 2
+      ? [rng.int(2, 12), rng.pick([-6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9])]
+      : rng.pick(TRIPLE_STARTS);
   const terms = [start];
   for (let i = 1; i < 5; i++) terms.push(terms[i - 1]! * a + b);
   const l = terms[4]!;
@@ -97,13 +119,23 @@ const affine: Family = (rng) => {
     observe: `Las diferencias crecen deprisa (${list(diffs(terms))}): hay una multiplicación.`,
     rule: `Cada número es el anterior × ${a} ${sign(b)}.`,
     apply: `${l} × ${a} ${sign(b)} = ${answer}`,
+    // Sin «aplicas el b dos veces», «cambias el orden» ni «haces −b»: junto a «olvidas el b»
+    // dejaban la correcta en medio o en el extremo de tres opciones separadas por b.
     distractors: [
       err(l * a, `Multiplicas por ${a} pero olvidas el ${sign(b)}.`),
-      err((l + b) * a, `Cambias el orden: haces ${sign(b)} antes de multiplicar.`),
-      err(l + lastDiff, `Sumas otra vez la última diferencia (${lastDiff}); no ves que se multiplica.`),
-      err(l * (a + 1) + b, `Multiplicas por ${a + 1} en lugar de por ${a}.`),
-      err(l * a - b, `Haces ${sign(-b)} en lugar de ${sign(b)}.`),
-      err(l * a + 2 * b, `Aplicas el ${sign(b)} dos veces.`),
+      err(
+        l + lastDiff,
+        `Sumas otra vez la última diferencia (${lastDiff}); no ves que se multiplica.`,
+      ),
+      err(
+        l + terms[1]! - terms[0]!,
+        `Solo ves la primera diferencia (${terms[1]! - terms[0]!}) y la vuelves a sumar.`,
+      ),
+      // Error por encima de la correcta, para que no quede siempre arriba; solo si es legible.
+      // («× (a + 1) la última diferencia» no: con × 2 queda simétrico a «sumas otra vez la última»).
+      ...(answer * a + b <= 1_000
+        ? [err(answer * a + b, 'Das un paso de más: calculas el número que va después.')]
+        : []),
       ...slips(answer),
     ],
   };
@@ -111,13 +143,16 @@ const affine: Family = (rng) => {
 
 /** Diferencias que crecen de forma constante (segundas diferencias iguales). */
 const quadratic: Family = (rng) => {
-  const d0 = rng.int(1, 9);
-  const dd = rng.int(1, 5);
-  const start = rng.int(1, 60);
+  const d0 = rng.int(1, 8);
+  // Aumento de 3 o más: con 1 o 2, «repites la última diferencia» parecía un error de cálculo.
+  const dd = rng.int(3, 7);
+  const start = rng.int(1, 70);
+  // Cinco o seis términos: más variedad sin agrandar los números.
+  const count = rng.pick([5, 6]);
   const terms = [start];
-  for (let i = 1; i < 6; i++) terms.push(terms[i - 1]! + d0 + (i - 1) * dd);
-  const l = terms[5]!;
-  const lastDiff = l - terms[4]!;
+  for (let i = 1; i < count; i++) terms.push(terms[i - 1]! + d0 + (i - 1) * dd);
+  const l = terms[count - 1]!;
+  const lastDiff = l - terms[count - 2]!;
   const nextDiff = lastDiff + dd;
   const answer = l + nextDiff;
   return {
@@ -128,9 +163,16 @@ const quadratic: Family = (rng) => {
     apply: `La siguiente diferencia es ${lastDiff} + ${dd} = ${nextDiff}; ${l} + ${nextDiff} = ${answer}`,
     distractors: [
       err(l + lastDiff, `Repites la última diferencia (${lastDiff}) sin aumentarla.`),
-      err(l + nextDiff + dd, `Aumentas la diferencia dos veces (${nextDiff + dd}).`),
-      err(l + lastDiff - dd, `Disminuyes la diferencia en lugar de aumentarla (${lastDiff - dd}).`),
+      // Sin «disminuyes la diferencia»: con «repites la última» dejaba la correcta en el extremo
+      // de tres opciones a la misma distancia.
       err(l + 2 * lastDiff, `Duplicas la última diferencia (${2 * lastDiff}).`),
+      err(l + d0, `Solo ves la primera diferencia (${d0}) y la vuelves a sumar.`),
+      err(
+        terms[count - 2]! + nextDiff,
+        `Sumas la nueva diferencia (${nextDiff}) al penúltimo número en lugar de al último.`,
+      ),
+      // Sin «aumentas la diferencia dos veces»: con «repites la última» rodeaba a la correcta.
+      err(answer + nextDiff + dd, `Das un paso de más: calculas el número que va después.`),
       ...slips(answer),
     ],
   };
@@ -159,7 +201,10 @@ const cubic: Family = (rng) => {
     rule: `La diferencia aumenta cada vez ${k} más que la vez anterior.`,
     apply: `Aumento siguiente: ${lastSecond} + ${k} = ${nextSecond}; diferencia: ${lastDiff} + ${nextSecond} = ${nextDiff}; ${l} + ${nextDiff} = ${answer}`,
     distractors: [
-      err(l + lastDiff + lastSecond, `Repites el último aumento (${lastSecond}) sin aumentarlo en ${k}.`),
+      err(
+        l + lastDiff + lastSecond,
+        `Repites el último aumento (${lastSecond}) sin aumentarlo en ${k}.`,
+      ),
       err(l + lastDiff, `Repites la última diferencia (${lastDiff}).`),
       err(answer + nextSecond, `Sumas el aumento ${nextSecond} dos veces.`),
       ...slips(answer),
@@ -200,11 +245,17 @@ const interleaved =
       rule: `Hay dos series intercaladas: la de las posiciones impares suma ${sa}; la de las pares va ${bRule}.`,
       apply: `Toca la serie de las posiciones pares: ${bLast} ${bRule} = ${answer}`,
       distractors: [
-        err(l + sa, `Continúas la serie de las posiciones impares (${l} + ${sa}) cuando toca la de las pares.`),
+        err(
+          l + sa,
+          `Continúas la serie de las posiciones impares (${l} + ${sa}) cuando toca la de las pares.`,
+        ),
         err(l + (l - bLast), 'Tratas todo como una sola serie y repites la última diferencia.'),
         ...(mixed
           ? [
-              err(bLast + (bLast - bPrev), `Sumas la última diferencia de la serie par (${bLast - bPrev}) en vez de multiplicar.`),
+              err(
+                bLast + (bLast - bPrev),
+                `Sumas la última diferencia de la serie par (${bLast - bPrev}) en vez de multiplicar.`,
+              ),
               err(answer * ratio, `Multiplicas por ${ratio} dos veces.`),
               err(bLast * (ratio + 1), `Multiplicas por ${ratio + 1} en lugar de por ${ratio}.`),
               err(bLast + ratio, `Sumas ${ratio} en lugar de multiplicar por ${ratio}.`),
@@ -311,7 +362,14 @@ export const numSerie: Generator<NumSerieStem> = {
   compareOptions: byNumber,
   generate: (seed, level, optionCount) =>
     buildItem(
-      { type: 'NUM.SERIE', version: VERSION, tip: TIP, solver: numSerieSolver, compare: byNumber, families: drafts },
+      {
+        type: 'NUM.SERIE',
+        version: VERSION,
+        tip: TIP,
+        solver: numSerieSolver,
+        compare: byNumber,
+        families: drafts,
+      },
       seed,
       level,
       optionCount,

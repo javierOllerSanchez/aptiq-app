@@ -55,11 +55,16 @@ const diffs = (t: number[]) => t.slice(1).map((x, j) => x - t[j]!);
 // Caso del emulador (v3, semilla r13, nivel 3): «3, 3, 3, 3, 3» con «× 2 − 3».
 test('ninguna serie repite un término seguido ni es constante (punto fijo de × a + b)', () => {
   fc.assert(
-    fc.property(fc.string(), fc.constantFrom(...levels), fc.constantFrom(3, 4), (seed, level, oc) => {
-      const item = numSerie.generate(seed, level as Level, oc as OptionCount);
-      const all = [...item.stem.terms, Number(item.options[item.answerIndex])];
-      expect(diffs(all), `${seed}, nivel ${level}: ${all.join(', ')}`).not.toContain(0);
-    }),
+    fc.property(
+      fc.string(),
+      fc.constantFrom(...levels),
+      fc.constantFrom(3, 4),
+      (seed, level, oc) => {
+        const item = numSerie.generate(seed, level as Level, oc as OptionCount);
+        const all = [...item.stem.terms, Number(item.options[item.answerIndex])];
+        expect(diffs(all), `${seed}, nivel ${level}: ${all.join(', ')}`).not.toContain(0);
+      },
+    ),
     { numRuns: 5_000 },
   );
 });
@@ -71,7 +76,9 @@ test('en «× a + b», «Observa» cita las diferencias reales y estas crecen de
       if (item.meta.family !== 'multiplicaYSuma') return;
       const d = diffs(item.stem.terms);
       expect(item.explanation.observe).toContain(`(${d.join(', ')})`);
-      d.slice(1).forEach((x, j) => expect(Math.abs(x), item.stem.text).toBeGreaterThan(Math.abs(d[j]!)));
+      d.slice(1).forEach((x, j) =>
+        expect(Math.abs(x), item.stem.text).toBeGreaterThan(Math.abs(d[j]!)),
+      );
     }),
     { numRuns: 5_000 },
   );
@@ -134,4 +141,71 @@ test('ni la suma de los dos anteriores ni las terceras diferencias delatan la re
     expect(menor / total, `${family}: correcta más baja`).toBeGreaterThan(0.15);
     expect(enMedio / total, `${family}: correcta entre dos vecinas`).toBeLessThan(0.08);
   }
+});
+
+test('nivel 3, «× a + b»: salen × 2 y × 3, respuestas de como mucho 1.000 y la correcta no es el punto medio', () => {
+  const multiplica = new Set<string>();
+  let total = 0;
+  let enMedio = 0;
+  for (let i = 0; i < 4_000; i++) {
+    for (const n of [3, 4] as const) {
+      const item = numSerie.generate(`t${i}`, 3, n);
+      const ops = item.options.map(Number);
+      expect(Math.max(...ops), `semilla t${i}`).toBeLessThanOrEqual(1_100);
+      if (item.meta.family !== 'multiplicaYSuma') continue;
+      expect(ops[item.answerIndex]!, `semilla t${i}`).toBeLessThanOrEqual(1_000);
+      multiplica.add(item.explanation.rule.split(' ')[6]!);
+      total++;
+      const r = ops[item.answerIndex]!;
+      if (ops.some((x) => x !== r && ops.includes(2 * r - x))) enMedio++;
+    }
+  }
+  expect([...multiplica].sort()).toEqual(['2', '3']);
+  expect(enMedio / total).toBeLessThan(0.15);
+});
+
+test('nivel 3: ninguna familia delata la correcta por su posición y ninguna serie se repite mucho', () => {
+  const veces = new Map<string, number>();
+  for (const family of ['multiplicaYSuma', 'diferenciasCrecientes']) {
+    let total = 0;
+    let menor = 0;
+    let enMedio = 0;
+    let enExtremo = 0;
+    for (let i = 0; total < 1_000; i++) {
+      const item = numSerie.generate(`w${i}`, 3, 4);
+      if (item.meta.family !== family) continue;
+      total++;
+      veces.set(item.stem.text, (veces.get(item.stem.text) ?? 0) + 1);
+      const ops = item.options.map(Number);
+      const r = ops[item.answerIndex]!;
+      if (r === Math.min(...ops)) menor++;
+      if (ops.some((x) => x !== r && ops.includes(2 * r - x))) enMedio++;
+      // Extremo de tres opciones a la misma distancia (r, r − d, r − 2d o al revés).
+      if (ops.some((x) => x !== r && ops.includes(2 * x - r))) enExtremo++;
+    }
+    expect(
+      enExtremo / total,
+      `${family}: correcta en el extremo de tres equidistantes`,
+    ).toBeLessThan(0.2);
+    expect(menor / total, `${family}: correcta más baja`).toBeGreaterThan(0.15);
+    expect(enMedio / total, `${family}: correcta en el punto medio`).toBeLessThan(0.15);
+  }
+  // Ninguna serie en más del 2 % de 2.000 preguntas del nivel 3 (antes, casi el 5 %). Las series
+  // «× 2» pequeñas salen algo más porque admiten más repartos de opciones.
+  expect(Math.max(...veces.values())).toBeLessThanOrEqual(40);
+});
+
+test('nivel 3: más enunciados distintos que en la v5 (1.292 de 3.000) sin números más grandes que en la v5', () => {
+  const vistos = new Set<string>();
+  const respuestas: number[] = [];
+  for (let i = 0; i < 3_000; i++) {
+    const item = numSerie.generate(`u${i}`, 3, 4);
+    vistos.add(item.stem.text);
+    respuestas.push(Number(item.options[item.answerIndex]));
+  }
+  respuestas.sort((a, b) => a - b);
+  // Tope real sin agrandar números: «× a + b» apenas tiene combinaciones (crece deprisa).
+  expect(vistos.size).toBeGreaterThan(1_400);
+  // Mediana de la v5: 157.
+  expect(respuestas[1_500]!).toBeLessThanOrEqual(170);
 });
