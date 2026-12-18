@@ -161,9 +161,9 @@ Cómo se trabaja cada fase:
 
 **Skills:** `aptiq-design-system`, `animate-expo`, `supabase-postgres-best-practices`.
 
-**Tareas:** compartir el resultado como imagen, pedir la reseña tras un logro, invitaciones con recompensa, ofertas de Premium por fecha del examen y fin de la prueba, anuncios con recompensa (AdMob) solo en el plan gratuito. Plan: `docs/planes/fase-10-crecimiento.md`.
+**Tareas:** compartir el resultado como imagen, pedir la reseña tras un logro, invitaciones con recompensa, aviso antes del fin de la prueba gratuita, anuncios con recompensa (AdMob) solo en el plan gratuito. Plan: `docs/planes/fase-10-crecimiento.md`.
 
-**Requisitos:** CRE-01, CRE-02, CRE-03, PAY-04, PAY-05, ADS-01.
+**Requisitos:** CRE-01, CRE-02, CRE-03, PAY-05, ADS-01. PAY-04 (oferta de pase según el mes del examen) se aplaza a una fase posterior (decisión del propietario, 2026-12-18).
 
 **Criterio de aceptación:** cada función probada en el emulador; anuncios nunca durante un simulacro, una práctica o una explicación; invitaciones que no se pueden usar dos veces ni consigo mismo; revisión legal de las bases y de la privacidad con anuncios.
 

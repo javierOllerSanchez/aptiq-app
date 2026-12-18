@@ -133,6 +133,7 @@
 | 2026-12-17 | Los hitos pasan a llamarse «Logros» y salen de Historial a Cuenta (prototipo `cuenta-logros.html`, aprobado tal cual): medallas con icono propio de la app y aro de avance. El aviso salta al volver a Inicio en cuanto se consigue (antes, solo al abrir Historial), con el icono del logro, sonido y vibración, y al tocarlo lleva a Cuenta; si coincide con el objetivo de hoy, va después. Mismos seis logros y mismo ajuste guardado (`hitos_vistos`), así que no se vuelven a celebrar los ya conseguidos | Petición del propietario: mostrarlos de forma más profesional y avisar al conseguirlos |
 | 2026-12-17 | El simulacro de Inicio es una tarjeta de papel y solo pasa a tinta cuando el simulacro gratuito de la semana está agotado (acción «Ver Premium»). Se quita de Inicio, de momento, la oferta del pase según el mes del examen (PAY-04) | Decisión del propietario |
 | 2026-12-18 | El porcentaje de la aptitud «a reforzar» va en `ink`; el rojo queda en la barra y la señal de aviso. Con el texto del sistema al 125 % o más (la opción de 130 % de Android incluida), Inicio pone las aptitudes en una columna y el botón del simulacro debajo de las cifras | Revisión de interfaz del cierre de la fase 10: `sealText` sobre los papeles de aptitud da 4,32–4,45 (por debajo de AA) y con texto grande los nombres se partían a mitad de palabra |
+| 2026-12-18 | PAY-04 (oferta de pase según el mes del examen) se aplaza a una fase posterior; la lógica y sus pruebas se conservan | Decisión del propietario al cerrar la fase 10 |
 
 ## Pendientes (las decide el propietario)
 
