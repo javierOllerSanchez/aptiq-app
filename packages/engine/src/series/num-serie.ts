@@ -4,7 +4,7 @@ import { levels, type Generator } from '../types';
 
 import { numSerieSolver, type NumSerieStem } from './num-serie.solver';
 
-const VERSION = '4';
+const VERSION = '5';
 const TIP =
   'Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.';
 
@@ -161,7 +161,7 @@ const cubic: Family = (rng) => {
     distractors: [
       err(l + lastDiff + lastSecond, `Repites el último aumento (${lastSecond}) sin aumentarlo en ${k}.`),
       err(l + lastDiff, `Repites la última diferencia (${lastDiff}).`),
-      err(answer + k, `Aumentas el aumento dos veces (${k} de más).`),
+      err(answer + nextSecond, `Sumas el aumento ${nextSecond} dos veces.`),
       ...slips(answer),
     ],
   };
@@ -181,8 +181,9 @@ const interleaved =
     let sb = rng.pick([-5, -4, -3, -2, 3, 4, 5, 6, 7]);
     // Con el mismo paso, las dos series juntas pueden formar una aritmética simple: no sería nivel 4.
     if (sb === sa) sb += 1;
-    const ratio = rng.pick([2, 3]);
-    const bStart = rng.int(1, ratio === 2 ? 9 : 4);
+    const ratio = mixed ? rng.pick([2, 3, 4]) : 2;
+    // Inicios hasta donde el quinto término sigue por debajo de MAX con números legibles.
+    const bStart = rng.int(1, ratio === 2 ? 12 : ratio === 3 ? 9 : 5);
     const bAt = (k: number) => (mixed ? bStart * ratio ** k : b0 + k * sb);
     const terms: number[] = [];
     for (let i = 0; i < count; i++) terms.push(i % 2 === 0 ? a0 + (i / 2) * sa : bAt((i - 1) / 2));
@@ -219,7 +220,7 @@ const interleaved =
 
 /** Cada término es la suma de los dos anteriores. */
 const fibonacci: Family = (rng) => {
-  const terms = [rng.int(2, 15), rng.int(2, 15)];
+  const terms = [rng.int(2, 30), rng.int(2, 30)];
   for (let i = 2; i < 6; i++) terms.push(terms[i - 1]! + terms[i - 2]!);
   const l = terms[5]!;
   const p = terms[4]!;
@@ -233,7 +234,7 @@ const fibonacci: Family = (rng) => {
     distractors: [
       err(l + (l - p), `Sumas la última diferencia (${l - p}) en vez de sumar los dos anteriores.`),
       err(l * 2, 'Duplicas el último término.'),
-      err(l + p + terms[3]!, 'Sumas los tres anteriores en lugar de los dos anteriores.'),
+      err(l + 2 * p, `Sumas dos veces el penúltimo (${p}).`),
       err(l + terms[3]!, 'Sumas el último y el antepenúltimo, saltándote uno.'),
       err(p + p, 'Duplicas el penúltimo término.'),
       ...slips(answer),
@@ -243,9 +244,10 @@ const fibonacci: Family = (rng) => {
 
 /** Dos operaciones que se alternan: + a, × b, + a, × b… */
 const alternating: Family = (rng) => {
-  const a = rng.int(1, 6);
+  // Nivel 4: × 2 o × 3 y respuestas de como mucho 1.008, para no hacer cuentas más grandes que el 5.
+  const a = rng.int(1, 12);
   const b = rng.pick([2, 3]);
-  const terms = [rng.int(1, 6)];
+  const terms = [rng.int(1, 20)];
   for (let i = 1; i < 6; i++) terms.push(i % 2 === 1 ? terms[i - 1]! + a : terms[i - 1]! * b);
   const l = terms[5]!;
   // El último paso (del 5.º al 6.º término) fue + a; el siguiente es × b.
@@ -272,8 +274,9 @@ const families: Families<Family> = {
   1: { aritmetica: arithmetic(2, 9, 60, false) },
   2: { aritmeticaGrande: arithmetic(11, 25, 40, true), geometrica: geometric },
   3: { multiplicaYSuma: affine, diferenciasCrecientes: quadratic },
-  4: { intercaladas: interleaved(false), diferenciasDeSegundoOrden: cubic },
-  5: { fibonacci, operacionesAlternas: alternating, intercaladasMixtas: interleaved(true) },
+  4: { intercaladas: interleaved(false), operacionesAlternas: alternating },
+  // Tres capas de diferencias: más difícil que cualquier familia del nivel 4.
+  5: { fibonacci, diferenciasDeTercerOrden: cubic, intercaladasMixtas: interleaved(true) },
 };
 
 const drafts = finishFamilies(families, ({ terms, answer, distractors, ...rest }: Raw) => {

@@ -85,3 +85,53 @@ test('los niveles 4 y 5 nunca son, en realidad, una suma constante (nivel 1)', (
       expect(new Set(d).size, `semilla n${i}, nivel ${level}: ${t.join(', ')}`).toBeGreaterThan(1);
     }
 });
+
+// Revisión de contenido del cierre de la fase 10: escalera de dificultad y variedad del nivel 5.
+const triple = (t: number[]) => diffs(diffs(diffs(t)));
+const constante = (xs: number[]) => xs.length > 0 && new Set(xs).size === 1;
+
+test('las terceras diferencias (tres capas) son de nivel 5, nunca de nivel 4', () => {
+  let enNivel5 = 0;
+  for (let i = 0; i < 1_000; i++) {
+    const t4 = numSerie.generate(`c${i}`, 4, 4).stem.terms;
+    expect(constante(triple(t4)), `semilla c${i}, nivel 4: ${t4.join(', ')}`).toBe(false);
+    const t5 = numSerie.generate(`c${i}`, 5, 4).stem.terms;
+    if (constante(triple(t5)) && !constante(diffs(diffs(t5)))) enNivel5++;
+  }
+  expect(enNivel5).toBeGreaterThan(0);
+});
+
+test('el nivel 5 varía tanto como el 4: más de 1.800 enunciados distintos en 3.000 semillas', () => {
+  for (const level of [4, 5] as const) {
+    const vistos = new Set<string>();
+    for (let i = 0; i < 3_000; i++) vistos.add(numSerie.generate(`v${i}`, level, 4).stem.text);
+    expect(vistos.size, `nivel ${level}`).toBeGreaterThan(1_800);
+  }
+});
+
+test('el nivel 4 no hace cuentas más grandes que el 5: respuestas de como mucho 4 cifras pequeñas', () => {
+  for (let i = 0; i < 3_000; i++) {
+    const item = numSerie.generate(`g${i}`, 4, 4);
+    expect(Number(item.options[item.answerIndex]), `semilla g${i}`).toBeLessThanOrEqual(1_100);
+  }
+});
+
+test('ni la suma de los dos anteriores ni las terceras diferencias delatan la respuesta por su posición', () => {
+  for (const family of ['fibonacci', 'diferenciasDeTercerOrden']) {
+    let total = 0;
+    let menor = 0;
+    let enMedio = 0;
+    for (let i = 0; total < 1_000; i++) {
+      const item = numSerie.generate(`p${i}`, 5, 4);
+      if (item.meta.family !== family) continue;
+      total++;
+      const ops = item.options.map(Number);
+      const r = ops[item.answerIndex]!;
+      if (r === Math.min(...ops)) menor++;
+      if (ops.includes(r - 1) && ops.includes(r + 1)) enMedio++;
+    }
+    // Al azar, la correcta es la más baja una vez de cada cuatro.
+    expect(menor / total, `${family}: correcta más baja`).toBeGreaterThan(0.15);
+    expect(enMedio / total, `${family}: correcta entre dos vecinas`).toBeLessThan(0.08);
+  }
+});

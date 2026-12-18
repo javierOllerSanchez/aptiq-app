@@ -134,6 +134,7 @@
 | 2026-12-17 | El simulacro de Inicio es una tarjeta de papel y solo pasa a tinta cuando el simulacro gratuito de la semana está agotado (acción «Ver Premium»). Se quita de Inicio, de momento, la oferta del pase según el mes del examen (PAY-04) | Decisión del propietario |
 | 2026-12-18 | El porcentaje de la aptitud «a reforzar» va en `ink`; el rojo queda en la barra y la señal de aviso. Con el texto del sistema al 125 % o más (la opción de 130 % de Android incluida), Inicio pone las aptitudes en una columna y el botón del simulacro debajo de las cifras | Revisión de interfaz del cierre de la fase 10: `sealText` sobre los papeles de aptitud da 4,32–4,45 (por debajo de AA) y con texto grande los nombres se partían a mitad de palabra |
 | 2026-12-18 | PAY-04 (oferta de pase según el mes del examen) se aplaza a una fase posterior; la lógica y sus pruebas se conservan | Decisión del propietario al cerrar la fase 10 |
+| 2026-12-18 | NUM.SERIE v5: las terceras diferencias pasan del nivel 4 al 5 («diferenciasDeTercerOrden»; antes «diferenciasDeSegundoOrden», así que las métricas por familia de la v4 no se suman con las de la v5) y las operaciones alternas bajan del 5 al 4. Nivel 5 con más variedad (fibonacci e intercaladas mixtas con más inicios y × 4). Distractores cambiados para que la posición de la correcta no la delate | Petición del propietario tras la revisión de contenido del cierre de la fase 10 |
 
 ## Pendientes (las decide el propietario)
 

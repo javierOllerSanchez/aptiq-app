@@ -1,4 +1,4 @@
-# Muestras · Series numéricas (`NUM.SERIE`, versión 4)
+# Muestras · Series numéricas (`NUM.SERIE`, versión 5)
 
 Encontrar el número que continúa una serie que sigue una regla.
 
@@ -12,300 +12,300 @@ Generadas automáticamente para revisión humana. Para cada pregunta, comprueba:
 
 ### 1. Nivel 1 · semilla `muestra-1-1`
 
-> ¿Qué número continúa la serie? 48, 51, 54, 57, 60, ?
+> ¿Qué número continúa la serie? 41, 49, 57, 65, 73, ?
 
-- **A)** 62 — Calculas mal la diferencia: + 2 en lugar de + 3.
-- **B)** 64 — Calculas mal la diferencia: + 4 en lugar de + 3.
-- **C)** 66 — Aplicas el paso + 3 dos veces seguidas.
-- **D)** 63 ✔ correcta
+- **A)** 81 ✔ correcta
+- **B)** 78 — Calculas mal la diferencia: + 5 en lugar de + 8.
+- **C)** 79 — Calculas mal la diferencia: + 6 en lugar de + 8.
+- **D)** 80 — Calculas mal la diferencia: + 7 en lugar de + 8.
 
-1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 3.
-2. **Regla:** Cada número es el anterior + 3.
-3. **Aplica:** 60 + 3 = 63
+1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 8.
+2. **Regla:** Cada número es el anterior + 8.
+3. **Aplica:** 73 + 8 = 81
 
 - [ ] Revisada · Comentarios:
 
 ### 2. Nivel 1 · semilla `muestra-1-2`
 
-> ¿Qué número continúa la serie? 26, 31, 36, 41, 46, ?
+> ¿Qué número continúa la serie? 59, 67, 75, 83, 91, ?
 
-- **A)** 56 — Aplicas el paso + 5 dos veces seguidas.
-- **B)** 51 ✔ correcta
-- **C)** 49 — Calculas mal la diferencia: + 3 en lugar de + 5.
-- **D)** 50 — Calculas mal la diferencia: + 4 en lugar de + 5.
+- **A)** 99 ✔ correcta
+- **B)** 97 — Calculas mal la diferencia: + 6 en lugar de + 8.
+- **C)** 98 — Calculas mal la diferencia: + 7 en lugar de + 8.
+- **D)** 107 — Aplicas el paso + 8 dos veces seguidas.
 
-1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 5.
-2. **Regla:** Cada número es el anterior + 5.
-3. **Aplica:** 46 + 5 = 51
+1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 8.
+2. **Regla:** Cada número es el anterior + 8.
+3. **Aplica:** 91 + 8 = 99
 
 - [ ] Revisada · Comentarios:
 
 ### 3. Nivel 1 · semilla `muestra-1-3`
 
-> ¿Qué número continúa la serie? 7, 14, 21, 28, 35, ?
+> ¿Qué número continúa la serie? 26, 33, 40, 47, 54, ?
 
-- **A)** 42 ✔ correcta
-- **B)** 41 — Calculas mal la diferencia: + 6 en lugar de + 7.
-- **C)** 49 — Aplicas el paso + 7 dos veces seguidas.
-- **D)** 43 — Calculas mal la diferencia: + 8 en lugar de + 7.
+- **A)** 62 — Calculas mal la diferencia: + 8 en lugar de + 7.
+- **B)** 63 — Calculas mal la diferencia: + 9 en lugar de + 7.
+- **C)** 61 ✔ correcta
+- **D)** 68 — Aplicas el paso + 7 dos veces seguidas.
 
 1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 7.
 2. **Regla:** Cada número es el anterior + 7.
-3. **Aplica:** 35 + 7 = 42
+3. **Aplica:** 54 + 7 = 61
 
 - [ ] Revisada · Comentarios:
 
 ### 4. Nivel 1 · semilla `muestra-1-4`
 
-> ¿Qué número continúa la serie? 37, 44, 51, 58, 65, ?
+> ¿Qué número continúa la serie? 14, 20, 26, 32, 38, ?
 
-- **A)** 71 — Calculas mal la diferencia: + 6 en lugar de + 7.
-- **B)** 72 ✔ correcta
-- **C)** 79 — Aplicas el paso + 7 dos veces seguidas.
-- **D)** 73 — Calculas mal la diferencia: + 8 en lugar de + 7.
+- **A)** 43 — Calculas mal la diferencia: + 5 en lugar de + 6.
+- **B)** 44 ✔ correcta
+- **C)** 42 — Calculas mal la diferencia: + 4 en lugar de + 6.
+- **D)** 41 — Calculas mal la diferencia: + 3 en lugar de + 6.
 
-1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 7.
-2. **Regla:** Cada número es el anterior + 7.
-3. **Aplica:** 65 + 7 = 72
+1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 6.
+2. **Regla:** Cada número es el anterior + 6.
+3. **Aplica:** 38 + 6 = 44
 
 - [ ] Revisada · Comentarios:
 
 ### 5. Nivel 2 · semilla `muestra-2-1`
 
-> ¿Qué número continúa la serie? 172, 149, 126, 103, 80, ?
+> ¿Qué número continúa la serie? 6, 31, 56, 81, 106, ?
 
-- **A)** 58 — Calculas mal la diferencia: − 22 en lugar de − 23.
-- **B)** 57 ✔ correcta
-- **C)** 59 — Calculas mal la diferencia: − 21 en lugar de − 23.
-- **D)** 34 — Aplicas el paso − 23 dos veces seguidas.
+- **A)** 129 — Calculas mal la diferencia: + 23 en lugar de + 25.
+- **B)** 128 — Calculas mal la diferencia: + 22 en lugar de + 25.
+- **C)** 131 ✔ correcta
+- **D)** 130 — Calculas mal la diferencia: + 24 en lugar de + 25.
 
-1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: − 23.
-2. **Regla:** Cada número es el anterior − 23.
-3. **Aplica:** 80 − 23 = 57
+1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 25.
+2. **Regla:** Cada número es el anterior + 25.
+3. **Aplica:** 106 + 25 = 131
 
 - [ ] Revisada · Comentarios:
 
 ### 6. Nivel 2 · semilla `muestra-2-2`
 
-> ¿Qué número continúa la serie? 1, 3, 9, 27, 81, ?
+> ¿Qué número continúa la serie? 8, 31, 54, 77, 100, ?
 
-- **A)** 253 — Error de cálculo: una decena de más.
-- **B)** 729 — Multiplicas por 3 dos veces.
-- **C)** 243 ✔ correcta
-- **D)** 324 — Multiplicas por 4 en lugar de por 3.
+- **A)** 124 — Calculas mal la diferencia: + 24 en lugar de + 23.
+- **B)** 125 — Calculas mal la diferencia: + 25 en lugar de + 23.
+- **C)** 123 ✔ correcta
+- **D)** 146 — Aplicas el paso + 23 dos veces seguidas.
 
-1. **Observa:** Cada término es 3 veces el anterior: 27 × 3 = 81.
-2. **Regla:** Cada número es el anterior × 3.
-3. **Aplica:** 81 × 3 = 243
+1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 23.
+2. **Regla:** Cada número es el anterior + 23.
+3. **Aplica:** 100 + 23 = 123
 
 - [ ] Revisada · Comentarios:
 
 ### 7. Nivel 2 · semilla `muestra-2-3`
 
-> ¿Qué número continúa la serie? 3, 9, 27, 81, 243, ?
+> ¿Qué número continúa la serie? 4, 16, 28, 40, 52, ?
 
-- **A)** 405 — Sumas la última diferencia (162) en vez de multiplicar: la diferencia no es constante.
-- **B)** 729 ✔ correcta
-- **C)** 719 — Error de cálculo: una decena de menos.
-- **D)** 486 — Multiplicas por 2 en lugar de por 3.
+- **A)** 65 — Calculas mal la diferencia: + 13 en lugar de + 12.
+- **B)** 66 — Calculas mal la diferencia: + 14 en lugar de + 12.
+- **C)** 64 ✔ correcta
+- **D)** 76 — Aplicas el paso + 12 dos veces seguidas.
 
-1. **Observa:** Cada término es 3 veces el anterior: 81 × 3 = 243.
-2. **Regla:** Cada número es el anterior × 3.
-3. **Aplica:** 243 × 3 = 729
+1. **Observa:** Entre cada término y el siguiente hay siempre la misma diferencia: + 12.
+2. **Regla:** Cada número es el anterior + 12.
+3. **Aplica:** 52 + 12 = 64
 
 - [ ] Revisada · Comentarios:
 
 ### 8. Nivel 2 · semilla `muestra-2-4`
 
-> ¿Qué número continúa la serie? 1, 3, 9, 27, 81, ?
+> ¿Qué número continúa la serie? 2, 4, 8, 16, 32, ?
 
-- **A)** 243 ✔ correcta
-- **B)** 135 — Sumas la última diferencia (54) en vez de multiplicar: la diferencia no es constante.
-- **C)** 242 — Error de cálculo: una unidad de menos.
-- **D)** 162 — Multiplicas por 2 en lugar de por 3.
+- **A)** 64 ✔ correcta
+- **B)** 74 — Error de cálculo: una decena de más.
+- **C)** 96 — Multiplicas por 3 en lugar de por 2.
+- **D)** 128 — Multiplicas por 2 dos veces.
 
-1. **Observa:** Cada término es 3 veces el anterior: 27 × 3 = 81.
-2. **Regla:** Cada número es el anterior × 3.
-3. **Aplica:** 81 × 3 = 243
+1. **Observa:** Cada término es 2 veces el anterior: 16 × 2 = 32.
+2. **Regla:** Cada número es el anterior × 2.
+3. **Aplica:** 32 × 2 = 64
 
 - [ ] Revisada · Comentarios:
 
 ### 9. Nivel 3 · semilla `muestra-3-1`
 
-> ¿Qué número continúa la serie? 57, 60, 67, 78, 93, 112, ?
+> ¿Qué número continúa la serie? 55, 64, 76, 91, 109, 130, ?
 
-- **A)** 150 — Duplicas la última diferencia (38).
-- **B)** 139 — Aumentas la diferencia dos veces (27).
-- **C)** 135 ✔ correcta
-- **D)** 136 — Error de cálculo: una unidad de más.
+- **A)** 172 — Duplicas la última diferencia (42).
+- **B)** 164 — Error de cálculo: una decena de más.
+- **C)** 154 ✔ correcta
+- **D)** 157 — Aumentas la diferencia dos veces (27).
 
-1. **Observa:** Las diferencias son 3, 7, 11, 15, 19: aumentan 4 cada vez.
-2. **Regla:** Se suma una cantidad que crece 4 en cada paso.
-3. **Aplica:** La siguiente diferencia es 19 + 4 = 23; 112 + 23 = 135
+1. **Observa:** Las diferencias son 9, 12, 15, 18, 21: aumentan 3 cada vez.
+2. **Regla:** Se suma una cantidad que crece 3 en cada paso.
+3. **Aplica:** La siguiente diferencia es 21 + 3 = 24; 130 + 24 = 154
 
 - [ ] Revisada · Comentarios:
 
 ### 10. Nivel 3 · semilla `muestra-3-2`
 
-> ¿Qué número continúa la serie? 23, 31, 41, 53, 67, 83, ?
+> ¿Qué número continúa la serie? 6, 20, 62, 188, 566, ?
 
-- **A)** 103 — Aumentas la diferencia dos veces (20).
-- **B)** 102 — Error de cálculo: una unidad de más.
-- **C)** 115 — Duplicas la última diferencia (32).
-- **D)** 101 ✔ correcta
+- **A)** 1698 — Multiplicas por 3 pero olvidas el + 2.
+- **B)** 1700 ✔ correcta
+- **C)** 944 — Sumas otra vez la última diferencia (378); no ves que se multiplica.
+- **D)** 1704 — Cambias el orden: haces + 2 antes de multiplicar.
 
-1. **Observa:** Las diferencias son 8, 10, 12, 14, 16: aumentan 2 cada vez.
-2. **Regla:** Se suma una cantidad que crece 2 en cada paso.
-3. **Aplica:** La siguiente diferencia es 16 + 2 = 18; 83 + 18 = 101
+1. **Observa:** Las diferencias crecen deprisa (14, 42, 126, 378): hay una multiplicación.
+2. **Regla:** Cada número es el anterior × 3 + 2.
+3. **Aplica:** 566 × 3 + 2 = 1700
 
 - [ ] Revisada · Comentarios:
 
 ### 11. Nivel 3 · semilla `muestra-3-3`
 
-> ¿Qué número continúa la serie? 32, 34, 41, 53, 70, 92, ?
+> ¿Qué número continúa la serie? 56, 65, 78, 95, 116, 141, ?
 
-- **A)** 124 — Aumentas la diferencia dos veces (32).
-- **B)** 114 — Repites la última diferencia (22) sin aumentarla.
-- **C)** 119 ✔ correcta
-- **D)** 109 — Disminuyes la diferencia en lugar de aumentarla (17).
+- **A)** 191 — Duplicas la última diferencia (50).
+- **B)** 170 ✔ correcta
+- **C)** 174 — Aumentas la diferencia dos veces (33).
+- **D)** 166 — Repites la última diferencia (25) sin aumentarla.
 
-1. **Observa:** Las diferencias son 2, 7, 12, 17, 22: aumentan 5 cada vez.
-2. **Regla:** Se suma una cantidad que crece 5 en cada paso.
-3. **Aplica:** La siguiente diferencia es 22 + 5 = 27; 92 + 27 = 119
+1. **Observa:** Las diferencias son 9, 13, 17, 21, 25: aumentan 4 cada vez.
+2. **Regla:** Se suma una cantidad que crece 4 en cada paso.
+3. **Aplica:** La siguiente diferencia es 25 + 4 = 29; 141 + 29 = 170
 
 - [ ] Revisada · Comentarios:
 
 ### 12. Nivel 3 · semilla `muestra-3-4`
 
-> ¿Qué número continúa la serie? 35, 44, 58, 77, 101, 130, ?
+> ¿Qué número continúa la serie? 6, 9, 15, 27, 51, ?
 
-- **A)** 164 ✔ correcta
-- **B)** 188 — Duplicas la última diferencia (58).
-- **C)** 169 — Aumentas la diferencia dos veces (39).
-- **D)** 174 — Error de cálculo: una decena de más.
+- **A)** 99 ✔ correcta
+- **B)** 150 — Multiplicas por 3 en lugar de por 2.
+- **C)** 102 — Multiplicas por 2 pero olvidas el − 3.
+- **D)** 96 — Cambias el orden: haces − 3 antes de multiplicar.
 
-1. **Observa:** Las diferencias son 9, 14, 19, 24, 29: aumentan 5 cada vez.
-2. **Regla:** Se suma una cantidad que crece 5 en cada paso.
-3. **Aplica:** La siguiente diferencia es 29 + 5 = 34; 130 + 34 = 164
+1. **Observa:** Las diferencias crecen deprisa (3, 6, 12, 24): hay una multiplicación.
+2. **Regla:** Cada número es el anterior × 2 − 3.
+3. **Aplica:** 51 × 2 − 3 = 99
 
 - [ ] Revisada · Comentarios:
 
 ### 13. Nivel 4 · semilla `muestra-4-1`
 
-> ¿Qué número continúa la serie? 12, 22, 15, 29, 18, 36, 21, ?
+> ¿Qué número continúa la serie? 17, 23, 46, 52, 104, 110, ?
 
-- **A)** 43 ✔ correcta
-- **B)** 45 — Calculas mal la diferencia: + 9 en lugar de + 7.
-- **C)** 50 — Aplicas el paso de la serie par (+ 7) dos veces.
-- **D)** 44 — Calculas mal la diferencia: + 8 en lugar de + 7.
+- **A)** 220 ✔ correcta
+- **B)** 116 — Aplicas otra vez + 6; no ves que las operaciones se alternan.
+- **C)** 226 — Aplicas las dos operaciones en el mismo paso.
+- **D)** 440 — Multiplicas por 2 dos veces.
 
-1. **Observa:** Los términos en posición impar (12, 15, 18, 21) y en posición par (22, 29, 36) siguen reglas distintas.
-2. **Regla:** Hay dos series intercaladas: la de las posiciones impares suma 3; la de las pares va + 7.
-3. **Aplica:** Toca la serie de las posiciones pares: 36 + 7 = 43
+1. **Observa:** Los pasos se alternan: 17 + 6 = 23, 23 × 2 = 46, y así sucesivamente.
+2. **Regla:** Se alternan dos operaciones: primero + 6, después × 2.
+3. **Aplica:** El último paso fue + 6, así que ahora toca × 2: 110 × 2 = 220
 
 - [ ] Revisada · Comentarios:
 
 ### 14. Nivel 4 · semilla `muestra-4-2`
 
-> ¿Qué número continúa la serie? 3, 57, 9, 52, 15, 47, 21, ?
+> ¿Qué número continúa la serie? 16, 23, 25, 21, 34, 19, 43, ?
 
-- **A)** 27 — Continúas la serie de las posiciones impares (21 + 6) cuando toca la de las pares.
-- **B)** 43 — Calculas mal la diferencia: − 4 en lugar de − 5.
-- **C)** 44 — Calculas mal la diferencia: − 3 en lugar de − 5.
-- **D)** 42 ✔ correcta
+- **A)** 14 — Calculas mal la diferencia: − 5 en lugar de − 2.
+- **B)** 15 — Aplicas el paso de la serie par (− 2) dos veces.
+- **C)** 52 — Continúas la serie de las posiciones impares (43 + 9) cuando toca la de las pares.
+- **D)** 17 ✔ correcta
 
-1. **Observa:** Los términos en posición impar (3, 9, 15, 21) y en posición par (57, 52, 47) siguen reglas distintas.
-2. **Regla:** Hay dos series intercaladas: la de las posiciones impares suma 6; la de las pares va − 5.
-3. **Aplica:** Toca la serie de las posiciones pares: 47 − 5 = 42
+1. **Observa:** Los términos en posición impar (16, 25, 34, 43) y en posición par (23, 21, 19) siguen reglas distintas.
+2. **Regla:** Hay dos series intercaladas: la de las posiciones impares suma 9; la de las pares va − 2.
+3. **Aplica:** Toca la serie de las posiciones pares: 19 − 2 = 17
 
 - [ ] Revisada · Comentarios:
 
 ### 15. Nivel 4 · semilla `muestra-4-3`
 
-> ¿Qué número continúa la serie? 15, 60, 20, 64, 25, 68, 30, ?
+> ¿Qué número continúa la serie? 13, 22, 44, 53, 106, 115, ?
 
-- **A)** 76 — Aplicas el paso de la serie par (+ 4) dos veces.
-- **B)** 72 ✔ correcta
-- **C)** 73 — Calculas mal la diferencia: + 5 en lugar de + 4.
-- **D)** 74 — Calculas mal la diferencia: + 6 en lugar de + 4.
+- **A)** 239 — Aplicas las dos operaciones en el mismo paso.
+- **B)** 345 — Multiplicas por 3 en lugar de por 2.
+- **C)** 230 ✔ correcta
+- **D)** 460 — Multiplicas por 2 dos veces.
 
-1. **Observa:** Los términos en posición impar (15, 20, 25, 30) y en posición par (60, 64, 68) siguen reglas distintas.
-2. **Regla:** Hay dos series intercaladas: la de las posiciones impares suma 5; la de las pares va + 4.
-3. **Aplica:** Toca la serie de las posiciones pares: 68 + 4 = 72
+1. **Observa:** Los pasos se alternan: 13 + 9 = 22, 22 × 2 = 44, y así sucesivamente.
+2. **Regla:** Se alternan dos operaciones: primero + 9, después × 2.
+3. **Aplica:** El último paso fue + 9, así que ahora toca × 2: 115 × 2 = 230
 
 - [ ] Revisada · Comentarios:
 
 ### 16. Nivel 4 · semilla `muestra-4-4`
 
-> ¿Qué número continúa la serie? 4, 26, 9, 30, 14, 34, 19, ?
+> ¿Qué número continúa la serie? 17, 23, 46, 52, 104, 110, ?
 
-- **A)** 42 — Aplicas el paso de la serie par (+ 4) dos veces.
-- **B)** 38 ✔ correcta
-- **C)** 39 — Calculas mal la diferencia: + 5 en lugar de + 4.
-- **D)** 40 — Calculas mal la diferencia: + 6 en lugar de + 4.
+- **A)** 226 — Aplicas las dos operaciones en el mismo paso.
+- **B)** 220 ✔ correcta
+- **C)** 330 — Multiplicas por 3 en lugar de por 2.
+- **D)** 440 — Multiplicas por 2 dos veces.
 
-1. **Observa:** Los términos en posición impar (4, 9, 14, 19) y en posición par (26, 30, 34) siguen reglas distintas.
-2. **Regla:** Hay dos series intercaladas: la de las posiciones impares suma 5; la de las pares va + 4.
-3. **Aplica:** Toca la serie de las posiciones pares: 34 + 4 = 38
+1. **Observa:** Los pasos se alternan: 17 + 6 = 23, 23 × 2 = 46, y así sucesivamente.
+2. **Regla:** Se alternan dos operaciones: primero + 6, después × 2.
+3. **Aplica:** El último paso fue + 6, así que ahora toca × 2: 110 × 2 = 220
 
 - [ ] Revisada · Comentarios:
 
 ### 17. Nivel 5 · semilla `muestra-5-1`
 
-> ¿Qué número continúa la serie? 8, 12, 20, 32, 52, 84, ?
+> ¿Qué número continúa la serie? 11, 14, 18, 25, 37, 56, 84, ?
 
-- **A)** 168 — Duplicas el último término.
-- **B)** 136 ✔ correcta
-- **C)** 116 — Sumas la última diferencia (32) en vez de sumar los dos anteriores.
-- **D)** 104 — Duplicas el penúltimo término.
+- **A)** 123 ✔ correcta
+- **B)** 112 — Repites la última diferencia (28).
+- **C)** 121 — Repites el último aumento (9) sin aumentarlo en 2.
+- **D)** 134 — Sumas el aumento 11 dos veces.
 
-1. **Observa:** Desde el tercero, cada término coincide con la suma de los dos anteriores: 8 + 12 = 20.
-2. **Regla:** Cada número es la suma de los dos anteriores.
-3. **Aplica:** 52 + 84 = 136
+1. **Observa:** Las diferencias son 3, 4, 7, 12, 19, 28, y las diferencias entre ellas, 1, 3, 5, 7, 9: también crecen, 2 cada vez.
+2. **Regla:** La diferencia aumenta cada vez 2 más que la vez anterior.
+3. **Aplica:** Aumento siguiente: 9 + 2 = 11; diferencia: 28 + 11 = 39; 84 + 39 = 123
 
 - [ ] Revisada · Comentarios:
 
 ### 18. Nivel 5 · semilla `muestra-5-2`
 
-> ¿Qué número continúa la serie? 6, 3, 9, 12, 21, 33, ?
+> ¿Qué número continúa la serie? 6, 9, 13, 20, 32, 51, 79, ?
 
-- **A)** 55 — Error de cálculo: una unidad de más.
-- **B)** 66 — Duplicas el último término.
-- **C)** 54 ✔ correcta
-- **D)** 64 — Error de cálculo: una decena de más.
+- **A)** 116 — Repites el último aumento (9) sin aumentarlo en 2.
+- **B)** 107 — Repites la última diferencia (28).
+- **C)** 129 — Sumas el aumento 11 dos veces.
+- **D)** 118 ✔ correcta
 
-1. **Observa:** Desde el tercero, cada término coincide con la suma de los dos anteriores: 6 + 3 = 9.
-2. **Regla:** Cada número es la suma de los dos anteriores.
-3. **Aplica:** 21 + 33 = 54
+1. **Observa:** Las diferencias son 3, 4, 7, 12, 19, 28, y las diferencias entre ellas, 1, 3, 5, 7, 9: también crecen, 2 cada vez.
+2. **Regla:** La diferencia aumenta cada vez 2 más que la vez anterior.
+3. **Aplica:** Aumento siguiente: 9 + 2 = 11; diferencia: 28 + 11 = 39; 79 + 39 = 118
 
 - [ ] Revisada · Comentarios:
 
 ### 19. Nivel 5 · semilla `muestra-5-3`
 
-> ¿Qué número continúa la serie? 6, 8, 14, 22, 36, 58, ?
+> ¿Qué número continúa la serie? 4, 12, 13, 24, 22, 48, 31, 96, 40, ?
 
-- **A)** 116 — Duplicas el último término.
-- **B)** 104 — Error de cálculo: una decena de más.
-- **C)** 80 — Sumas la última diferencia (22) en vez de sumar los dos anteriores.
-- **D)** 94 ✔ correcta
+- **A)** 384 — Multiplicas por 2 dos veces.
+- **B)** 49 — Continúas la serie de las posiciones impares (40 + 9) cuando toca la de las pares.
+- **C)** 144 — Sumas la última diferencia de la serie par (48) en vez de multiplicar.
+- **D)** 192 ✔ correcta
 
-1. **Observa:** Desde el tercero, cada término coincide con la suma de los dos anteriores: 6 + 8 = 14.
-2. **Regla:** Cada número es la suma de los dos anteriores.
-3. **Aplica:** 36 + 58 = 94
+1. **Observa:** Los términos en posición impar (4, 13, 22, 31, 40) y en posición par (12, 24, 48, 96) siguen reglas distintas.
+2. **Regla:** Hay dos series intercaladas: la de las posiciones impares suma 9; la de las pares va × 2.
+3. **Aplica:** Toca la serie de las posiciones pares: 96 × 2 = 192
 
 - [ ] Revisada · Comentarios:
 
 ### 20. Nivel 5 · semilla `muestra-5-4`
 
-> ¿Qué número continúa la serie? 12, 7, 19, 26, 45, 71, ?
+> ¿Qué número continúa la serie? 16, 20, 25, 32, 42, 56, 75, ?
 
-- **A)** 116 ✔ correcta
-- **B)** 90 — Duplicas el penúltimo término.
-- **C)** 97 — Sumas la última diferencia (26) en vez de sumar los dos anteriores.
-- **D)** 142 — Duplicas el último término.
+- **A)** 94 — Repites la última diferencia (19).
+- **B)** 100 ✔ correcta
+- **C)** 99 — Repites el último aumento (5) sin aumentarlo en 1.
+- **D)** 106 — Sumas el aumento 6 dos veces.
 
-1. **Observa:** Desde el tercero, cada término coincide con la suma de los dos anteriores: 12 + 7 = 19.
-2. **Regla:** Cada número es la suma de los dos anteriores.
-3. **Aplica:** 45 + 71 = 116
+1. **Observa:** Las diferencias son 4, 5, 7, 10, 14, 19, y las diferencias entre ellas, 1, 2, 3, 4, 5: también crecen, 1 cada vez.
+2. **Regla:** La diferencia aumenta cada vez 1 más que la vez anterior.
+3. **Aplica:** Aumento siguiente: 5 + 1 = 6; diferencia: 19 + 6 = 25; 75 + 25 = 100
 
 - [ ] Revisada · Comentarios:

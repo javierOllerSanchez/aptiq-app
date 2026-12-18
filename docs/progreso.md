@@ -35,6 +35,7 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
   - el formulario de privacidad de anuncios no avisa si falla;
   - la imagen de compartir no limita el texto grande;
   - `privacidad.md` no cuenta las invitaciones y sigue diciendo 7 eventos (ahora son 8).
+- **Series de números (NUM.SERIE v5), a petición del propietario:** las terceras diferencias pasan al nivel 5 y las operaciones alternas al 4; el nivel 5 pasa de unos 960 a más de 1.800 enunciados distintos en 3.000 semillas; el nivel 4 no supera respuestas de 1.008; los distractores de fibonacci y de tercer orden ya no delatan la correcta por su posición. Pruebas nuevas para cada punto; `revisor-contenido` sin bloqueantes. Anotado sin corregir (anterior a esta fase): «multiplicaYSuma» del nivel 3 tiene los números más grandes del generador (hasta 3.034) y poca variedad (el nivel 3 da unos 1.290 enunciados distintos en 3.000).
 - **Capturas nuevas:** `fase-10-inicio.png`, `fase-10-inicio-aptitudes.png`, `fase-10-cuenta-nivel-logros.png`, `fase-10-inicio-texto-130.png` y `fase-10-inicio-texto-200.png`.
 - **Para el propietario en un móvil real:** la petición de reseña tras un logro; el aviso un día antes de que acabe la prueba gratuita; con TalkBack o VoiceOver, el aviso de logro y la fila del código usado.
 - **Pendiente del propietario:** revisión legal (privacidad con anuncios y bases de la promoción); cuenta de AdMob y sus ids; Play «Contiene anuncios»; decisión sobre ATT en iPhone; borrar los datos de prueba de invitaciones en producción.

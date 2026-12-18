@@ -1,72 +1,72 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`NUM.SERIE v4 > nivel 1: instantánea de una semilla fija (si cambia, subir version) 1`] = `
+exports[`NUM.SERIE v5 > nivel 1: instantánea de una semilla fija (si cambia, subir version) 1`] = `
 {
-  "answerIndex": 1,
+  "answerIndex": 0,
   "explanation": {
-    "apply": "75 + 7 = 82",
+    "apply": "52 + 9 = 61",
     "distractors": [
       {
-        "error": "Calculas mal la diferencia: + 5 en lugar de + 7.",
-        "optionIndex": 0,
+        "error": "Aplicas el paso + 9 dos veces seguidas.",
+        "optionIndex": 1,
       },
       {
-        "error": "Calculas mal la diferencia: + 4 en lugar de + 7.",
+        "error": "Calculas mal la diferencia: + 10 en lugar de + 9.",
         "optionIndex": 2,
       },
       {
-        "error": "Calculas mal la diferencia: + 6 en lugar de + 7.",
+        "error": "Calculas mal la diferencia: + 8 en lugar de + 9.",
         "optionIndex": 3,
       },
     ],
-    "observe": "Entre cada término y el siguiente hay siempre la misma diferencia: + 7.",
-    "rule": "Cada número es el anterior + 7.",
+    "observe": "Entre cada término y el siguiente hay siempre la misma diferencia: + 9.",
+    "rule": "Cada número es el anterior + 9.",
     "tip": "Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.",
   },
-  "id": "NUM.SERIE:4:muestra:1",
+  "id": "NUM.SERIE:5:muestra:1",
   "level": 1,
   "meta": {
     "expectedSeconds": 20,
     "family": "aritmetica",
-    "generatorVersion": "4",
+    "generatorVersion": "5",
   },
   "options": [
-    "80",
-    "82",
-    "79",
-    "81",
+    "61",
+    "70",
+    "62",
+    "60",
   ],
   "seed": "muestra",
   "stem": {
     "terms": [
-      47,
-      54,
-      61,
-      68,
-      75,
+      16,
+      25,
+      34,
+      43,
+      52,
     ],
-    "text": "¿Qué número continúa la serie? 47, 54, 61, 68, 75, ?",
+    "text": "¿Qué número continúa la serie? 16, 25, 34, 43, 52, ?",
   },
   "type": "NUM.SERIE",
 }
 `;
 
-exports[`NUM.SERIE v4 > nivel 2: instantánea de una semilla fija (si cambia, subir version) 1`] = `
+exports[`NUM.SERIE v5 > nivel 2: instantánea de una semilla fija (si cambia, subir version) 1`] = `
 {
-  "answerIndex": 2,
+  "answerIndex": 0,
   "explanation": {
     "apply": "81 × 3 = 243",
     "distractors": [
       {
-        "error": "Multiplicas por 4 en lugar de por 3.",
-        "optionIndex": 0,
-      },
-      {
-        "error": "Error de cálculo: una decena de más.",
+        "error": "Multiplicas por 3 dos veces.",
         "optionIndex": 1,
       },
       {
-        "error": "Multiplicas por 3 dos veces.",
+        "error": "Sumas la última diferencia (54) en vez de multiplicar: la diferencia no es constante.",
+        "optionIndex": 2,
+      },
+      {
+        "error": "Multiplicas por 4 en lugar de por 3.",
         "optionIndex": 3,
       },
     ],
@@ -74,18 +74,18 @@ exports[`NUM.SERIE v4 > nivel 2: instantánea de una semilla fija (si cambia, su
     "rule": "Cada número es el anterior × 3.",
     "tip": "Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.",
   },
-  "id": "NUM.SERIE:4:muestra:2",
+  "id": "NUM.SERIE:5:muestra:2",
   "level": 2,
   "meta": {
     "expectedSeconds": 30,
     "family": "geometrica",
-    "generatorVersion": "4",
+    "generatorVersion": "5",
   },
   "options": [
-    "324",
-    "253",
     "243",
     "729",
+    "135",
+    "324",
   ],
   "seed": "muestra",
   "stem": {
@@ -102,157 +102,157 @@ exports[`NUM.SERIE v4 > nivel 2: instantánea de una semilla fija (si cambia, su
 }
 `;
 
-exports[`NUM.SERIE v4 > nivel 3: instantánea de una semilla fija (si cambia, subir version) 1`] = `
+exports[`NUM.SERIE v5 > nivel 3: instantánea de una semilla fija (si cambia, subir version) 1`] = `
 {
-  "answerIndex": 3,
+  "answerIndex": 2,
   "explanation": {
-    "apply": "42 × 3 − 3 = 123",
+    "apply": "444 × 3 + 3 = 1335",
     "distractors": [
       {
-        "error": "Multiplicas por 3 pero olvidas el − 3.",
+        "error": "Sumas otra vez la última diferencia (297); no ves que se multiplica.",
         "optionIndex": 0,
       },
       {
-        "error": "Multiplicas por 4 en lugar de por 3.",
+        "error": "Multiplicas por 3 pero olvidas el + 3.",
         "optionIndex": 1,
       },
       {
-        "error": "Cambias el orden: haces − 3 antes de multiplicar.",
-        "optionIndex": 2,
+        "error": "Cambias el orden: haces + 3 antes de multiplicar.",
+        "optionIndex": 3,
       },
     ],
-    "observe": "Las diferencias crecen deprisa (1, 3, 9, 27): hay una multiplicación.",
-    "rule": "Cada número es el anterior × 3 − 3.",
+    "observe": "Las diferencias crecen deprisa (11, 33, 99, 297): hay una multiplicación.",
+    "rule": "Cada número es el anterior × 3 + 3.",
     "tip": "Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.",
   },
-  "id": "NUM.SERIE:4:muestra:3",
+  "id": "NUM.SERIE:5:muestra:3",
   "level": 3,
   "meta": {
     "expectedSeconds": 40,
     "family": "multiplicaYSuma",
-    "generatorVersion": "4",
+    "generatorVersion": "5",
   },
   "options": [
-    "126",
-    "165",
-    "117",
-    "123",
+    "741",
+    "1332",
+    "1335",
+    "1341",
   ],
   "seed": "muestra",
   "stem": {
     "terms": [
-      2,
-      3,
-      6,
+      4,
       15,
-      42,
+      48,
+      147,
+      444,
     ],
-    "text": "¿Qué número continúa la serie? 2, 3, 6, 15, 42, ?",
+    "text": "¿Qué número continúa la serie? 4, 15, 48, 147, 444, ?",
   },
   "type": "NUM.SERIE",
 }
 `;
 
-exports[`NUM.SERIE v4 > nivel 4: instantánea de una semilla fija (si cambia, subir version) 1`] = `
+exports[`NUM.SERIE v5 > nivel 4: instantánea de una semilla fija (si cambia, subir version) 1`] = `
 {
-  "answerIndex": 1,
+  "answerIndex": 0,
   "explanation": {
-    "apply": "Toca la serie de las posiciones pares: 72 + 7 = 79",
+    "apply": "El último paso fue + 8, así que ahora toca × 2: 64 × 2 = 128",
     "distractors": [
       {
-        "error": "Aplicas el paso de la serie par (+ 7) dos veces.",
-        "optionIndex": 0,
-      },
-      {
-        "error": "Continúas la serie de las posiciones impares (27 + 3) cuando toca la de las pares.",
-        "optionIndex": 2,
-      },
-      {
-        "error": "Calculas mal la diferencia: + 6 en lugar de + 7.",
-        "optionIndex": 3,
-      },
-    ],
-    "observe": "Los términos en posición impar (18, 21, 24, 27) y en posición par (58, 65, 72) siguen reglas distintas.",
-    "rule": "Hay dos series intercaladas: la de las posiciones impares suma 3; la de las pares va + 7.",
-    "tip": "Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.",
-  },
-  "id": "NUM.SERIE:4:muestra:4",
-  "level": 4,
-  "meta": {
-    "expectedSeconds": 50,
-    "family": "intercaladas",
-    "generatorVersion": "4",
-  },
-  "options": [
-    "86",
-    "79",
-    "30",
-    "78",
-  ],
-  "seed": "muestra",
-  "stem": {
-    "terms": [
-      18,
-      58,
-      21,
-      65,
-      24,
-      72,
-      27,
-    ],
-    "text": "¿Qué número continúa la serie? 18, 58, 21, 65, 24, 72, 27, ?",
-  },
-  "type": "NUM.SERIE",
-}
-`;
-
-exports[`NUM.SERIE v4 > nivel 5: instantánea de una semilla fija (si cambia, subir version) 1`] = `
-{
-  "answerIndex": 3,
-  "explanation": {
-    "apply": "16 + 25 = 41",
-    "distractors": [
-      {
-        "error": "Duplicas el último término.",
-        "optionIndex": 0,
-      },
-      {
-        "error": "Duplicas el penúltimo término.",
+        "error": "Aplicas otra vez + 8; no ves que las operaciones se alternan.",
         "optionIndex": 1,
       },
       {
-        "error": "Sumas la última diferencia (9) en vez de sumar los dos anteriores.",
+        "error": "Aplicas las dos operaciones en el mismo paso.",
         "optionIndex": 2,
       },
+      {
+        "error": "Multiplicas por 2 dos veces.",
+        "optionIndex": 3,
+      },
     ],
-    "observe": "Desde el tercero, cada término coincide con la suma de los dos anteriores: 5 + 2 = 7.",
-    "rule": "Cada número es la suma de los dos anteriores.",
+    "observe": "Los pasos se alternan: 2 + 8 = 10, 10 × 2 = 20, y así sucesivamente.",
+    "rule": "Se alternan dos operaciones: primero + 8, después × 2.",
     "tip": "Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.",
   },
-  "id": "NUM.SERIE:4:muestra:5",
-  "level": 5,
+  "id": "NUM.SERIE:5:muestra:4",
+  "level": 4,
   "meta": {
-    "expectedSeconds": 60,
-    "family": "fibonacci",
-    "generatorVersion": "4",
+    "expectedSeconds": 50,
+    "family": "operacionesAlternas",
+    "generatorVersion": "5",
   },
   "options": [
-    "50",
-    "32",
-    "34",
-    "41",
+    "128",
+    "72",
+    "136",
+    "256",
   ],
   "seed": "muestra",
   "stem": {
     "terms": [
-      5,
       2,
-      7,
-      9,
-      16,
-      25,
+      10,
+      20,
+      28,
+      56,
+      64,
     ],
-    "text": "¿Qué número continúa la serie? 5, 2, 7, 9, 16, 25, ?",
+    "text": "¿Qué número continúa la serie? 2, 10, 20, 28, 56, 64, ?",
+  },
+  "type": "NUM.SERIE",
+}
+`;
+
+exports[`NUM.SERIE v5 > nivel 5: instantánea de una semilla fija (si cambia, subir version) 1`] = `
+{
+  "answerIndex": 3,
+  "explanation": {
+    "apply": "Aumento siguiente: 6 + 1 = 7; diferencia: 23 + 7 = 30; 75 + 30 = 105",
+    "distractors": [
+      {
+        "error": "Repites el último aumento (6) sin aumentarlo en 1.",
+        "optionIndex": 0,
+      },
+      {
+        "error": "Sumas el aumento 7 dos veces.",
+        "optionIndex": 1,
+      },
+      {
+        "error": "Repites la última diferencia (23).",
+        "optionIndex": 2,
+      },
+    ],
+    "observe": "Las diferencias son 3, 5, 8, 12, 17, 23, y las diferencias entre ellas, 2, 3, 4, 5, 6: también crecen, 1 cada vez.",
+    "rule": "La diferencia aumenta cada vez 1 más que la vez anterior.",
+    "tip": "Calcula primero las diferencias entre términos seguidos. Si son iguales, es una suma constante; si crecen deprisa, prueba con multiplicaciones; si saltan arriba y abajo, mira las posiciones pares e impares por separado.",
+  },
+  "id": "NUM.SERIE:5:muestra:5",
+  "level": 5,
+  "meta": {
+    "expectedSeconds": 60,
+    "family": "diferenciasDeTercerOrden",
+    "generatorVersion": "5",
+  },
+  "options": [
+    "104",
+    "112",
+    "98",
+    "105",
+  ],
+  "seed": "muestra",
+  "stem": {
+    "terms": [
+      7,
+      10,
+      15,
+      23,
+      35,
+      52,
+      75,
+    ],
+    "text": "¿Qué número continúa la serie? 7, 10, 15, 23, 35, 52, 75, ?",
   },
   "type": "NUM.SERIE",
 }
