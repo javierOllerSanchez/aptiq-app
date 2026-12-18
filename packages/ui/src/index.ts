@@ -24,6 +24,8 @@ export * from './icon-button';
 export * from './question-grid';
 export * from './month-picker';
 export * from './reward';
+export * from './llama';
+export * from './racha';
 export * from './aptitude-tile';
 export * from './history';
 export * from './achievement';

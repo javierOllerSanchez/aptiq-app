@@ -11,6 +11,8 @@ export const tokens = {
     seal: '#E8432A',
     sealText: '#C2311B',
     white: '#FFFFFF',
+    // Centro de las ascuas de la racha (2026-12-18).
+    emberCore: '#F4FFC2',
   },
   // Casillas de aptitud de Inicio (2026-12-17): papel de color y símbolo propio de cada aptitud.
   aptitude: {
@@ -39,6 +41,13 @@ export const tokens = {
     onInkSecondary: 0.72,
     // Icono de un logro pendiente, apagado (2026-12-17).
     medalPending: 0.38,
+    // Racha con llama (2026-12-18).
+    flameShadow: 0.12,
+    flameGlowLow: 0.35,
+    flameGlowHigh: 0.6,
+    streakPastDay: 0.3,
+    perforation: 0.35,
+    emberRing: 0.5,
   },
   font: {
     ui: 'InstrumentSans',
@@ -118,6 +127,18 @@ export const tokens = {
     tabBar: 64,
     tabBubble: 48,
     tabBubbleGap: 6,
+    // Racha con llama y talón (2026-12-18).
+    flameChip: 22,
+    flame: 120,
+    flameScene: 200,
+    flameDash: 3,
+    ember: 6,
+    emberSmall: 4,
+    spark: 12,
+    sparkWidth: 2,
+    notch: 18,
+    talonGrid: 16,
+    talonHead: 48,
   },
   rotate: { stamp: -6 },
   glass: {
@@ -152,6 +173,14 @@ export const tokens = {
     burst: 700,
     burstDistance: 80,
     toast: 2600,
+    // Racha con llama (2026-12-18).
+    flameDraw: 360,
+    flameFill: 300,
+    flameIdle: 1600,
+    flameCoreIdle: 1100,
+    flameBurst: 800,
+    emberRise: 2000,
+    ripple: 650,
   },
 } as const;
 

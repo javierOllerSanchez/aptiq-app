@@ -98,7 +98,9 @@ En React Native: `expo-blur` (`BlurView`, intensidad equivalente) + capa de colo
 | `CountUp` | Cifra que cuenta hasta su valor en 600 ms ease-out (sin animación con «reducir movimiento»). |
 | `ProgressRing` | Anillo del objetivo de hoy (96, trazo 8): se rellena en 600 ms y, completo, el centro se pinta de `highlighter` con rebote. |
 | `WeekStrip` | Semana de lunes a domingo en burbujas de 28: `ink` con check `highlighter` si practicaste; hoy con borde `ink`. |
-| `StreakChip` | Racha: píldora con burbuja `highlighter` y número en mono que sube con rebote al crecer. |
+| `StreakChip` | Racha: píldora con la llama (`Llama`, 22) y número en mono que sube con rebote al crecer. Si hoy aún no has practicado, la llama está apagada: contorno discontinuo en `graphite`, sin relleno. En la cabecera la llama no arde (se ve muchas veces al día); al cerrar la ventana de la racha se enciende una vez. |
+| `Llama` | Llama de la racha (prototipo `racha.html`): contorno `ink` de 1,5, relleno `highlighter` y núcleo `ink` con forma de llama. Se enciende trazando el contorno, subiendo el relleno y brotando el núcleo. `viva`: se mece y el núcleo titila, con un halo `highlighter` muy suave detrás (excepción aprobada, ver decisiones). |
+| `RachaVentana` | Ventana de la racha como talón de examen (prototipo `racha.html`, caja B): cabecera mono «RACHA · Nº 0007 · VIE 18 DIC», troquel discontinuo con dos muescas, cuadrícula de 16, llama de 120 con sombra, ondas, estallido de ascuas, trazos y puntos, ascuas que suben en reposo, cifra que rueda, «Días seguidos», semana y botón «Seguir» en `ink` (el amarillo ya lo lleva la llama). Semana: racha actual en `ink` con tick `highlighter`; racha anterior en `ink` al 30 % con tick `paperCard`; día sin practicar con burbuja discontinua, raya `graphite` y letra tachada (sin rojo: no es un error, es un día suelto). Sale una vez al día, tras la primera práctica. Con «reducir movimiento», solo fundidos. |
 | `Burst` | Burbujas `ink` y `highlighter` que saltan desde lo conseguido (solo recompensas). |
 | `RewardToast` | Aviso de logro en `ink` que baja desde arriba y se va solo a los 2,6 s; en iOS se anuncia a VoiceOver. |
 | `AptitudeTile` | Casilla de aptitud (Inicio, prototipo `inicio-aptitudes.html`): papel del color de la aptitud y su símbolo propio de 76 en la esquina, al 24 % (16 % si es de Premium); nombre, acierto en mono, barra en el tono de la aptitud que se detiene antes del símbolo y, con Premium, nivel en burbujas de 12 en el tono de la aptitud, que también acaban antes del símbolo. La aptitud a reforzar lleva la barra en rojo (el acierto sigue en `ink`, por contraste AA) y una señal de aviso (triángulo con exclamación) en la esquina superior derecha, sin texto. Las de Premium, sin papel de color, con borde de su tono y el candado en una píldora de papel. Símbolos construidos como el logotipo: trazo grueso redondeado, burbujas y rectas, y una sola pieza marcada (rellena): % (Numérica), «ab» (Verbal), ojo (Atención), matriz de figuras (Abstracta) y cubo (Espacial). |
@@ -109,7 +111,7 @@ En React Native: `expo-blur` (`BlurView`, intensidad equivalente) + capa de colo
 ## 6. Pantallas de referencia
 
 ### Inicio (`prototipos/inicio-v2.html`, aprobado el 2026-11-25; sustituye a `inicio.html`)
-1. Cabecera: logotipo, racha (píldora con burbuja amarilla y número en mono) y botón «i».
+1. Cabecera: logotipo, racha (píldora con la llama y número en mono) y botón «i». Tras la primera práctica del día sale la ventana de la racha (`RachaVentana`); la celebración del objetivo espera a que se cierre.
 2. Oposición y mes del examen en mono.
 3. `GlassCard` «Objetivo de hoy»: anillo con las preguntas respondidas hoy (de 12), Sesión de hoy y botón principal; debajo, la semana (una burbuja por día, marcada si practicaste).
 4. Tarjeta de nivel: cifra grande y barra hacia el nivel siguiente.

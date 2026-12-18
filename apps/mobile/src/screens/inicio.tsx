@@ -7,10 +7,12 @@ import {
   Burst,
   Button,
   CountUp,
+  type DiaRacha,
   entrada,
   GlassCard,
   Logo,
   PaperBackground,
+  RachaVentana,
   ProgressRing,
   RewardToast,
   StreakChip,
@@ -42,6 +44,9 @@ import { Loading } from '@/screens/loading';
 import { TabSpacer } from '@/screens/tab-spacer';
 import { sonar } from '@/sound/sound';
 import { pedirResenaTrasLogro } from '@/share/resena';
+
+/** Día en que ya se enseñó la ventana de la racha: sale una vez al día, tras la primera práctica. */
+export const AJUSTE_RACHA_VISTA = 'racha_vista';
 
 /** Día en que ya se celebró el objetivo de hoy: la recompensa sale una vez al día. */
 export const AJUSTE_CELEBRADO = 'objetivo_celebrado';
@@ -88,9 +93,39 @@ export function semanaDe(hoy: string, practicados: readonly string[]) {
   const hechos = new Set(practicados);
   return DIAS.map(([letra, nombre], i) => {
     const dia = addDays(lunes, i);
-    return { letra, nombre, hecho: hechos.has(dia), hoy: dia === hoy };
+    return { dia, letra, nombre, hecho: hechos.has(dia), hoy: dia === hoy };
   });
 }
+
+/**
+ * Semana de la ventana de la racha: días de la racha actual, días practicados de una racha
+ * anterior, días sin practicar desde que empezaste (la racha se rompió ahí) y días aún vacíos.
+ */
+export function semanaRacha(
+  hoy: string,
+  practicados: readonly string[],
+  racha: number,
+): DiaRacha[] {
+  const desde = addDays(hoy, -(racha - 1));
+  const primero = [...practicados].sort()[0] ?? hoy;
+  return semanaDe(hoy, practicados).map(({ dia, letra, nombre, hecho, hoy: esHoy }) => ({
+    letra,
+    nombre,
+    hoy: esHoy,
+    estado: hecho
+      ? dia >= desde && racha > 0
+        ? 'racha'
+        : 'antes'
+      : dia < hoy && dia >= primero
+        ? 'fallo'
+        : 'vacio',
+  }));
+}
+
+const DIAS_CORTOS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+/** «2026-12-20» → «Dom 20 dic», para el talón de la racha. */
+export const fechaTalon = (dia: string) =>
+  `${DIAS_CORTOS[semanaDe(dia, []).findIndex((d) => d.hoy)]} ${Number(dia.slice(8, 10))} ${MESES[Number(dia.slice(5, 7)) - 1]!.slice(0, 3)}`;
 
 export { haciaSiguiente } from '@/screens/tarjeta-nivel';
 
@@ -114,6 +149,9 @@ export function Inicio() {
   const [avisoLogro, setAvisoLogro] = useState(false);
   // Burbujas: salen cuando el anillo termina de llenarse, no al empezar.
   const [estallido, setEstallido] = useState(0);
+  // Ventana de la racha (una vez al día) y encendido de la llama de la cabecera al cerrarla.
+  const [verRacha, setVerRacha] = useState(false);
+  const [encenderChip, setEncenderChip] = useState(0);
   const nivel = progreso?.semanas[progreso.semanas.length - 1] ?? null;
   const { plan } = usePlan();
   const reduce = useReducedMotion();
@@ -129,7 +167,8 @@ export function Inicio() {
         loadProgress(store),
         store.getSetting('fecha'),
         store.getSetting(AJUSTE_CELEBRADO),
-      ]).then(async ([raw, p, f, celebrado]) => {
+        store.getSetting(AJUSTE_RACHA_VISTA),
+      ]).then(async ([raw, p, f, celebrado, rachaVista]) => {
         setHayTest(raw !== null);
         setProgreso(p);
         setFecha(f);
@@ -140,6 +179,11 @@ export function Inicio() {
             avisoFinPrueba(plan, Date.now()),
             `Llevas ${p.totalRespondidas} preguntas respondidas y una racha de ${dias}.`,
           ).catch(() => {});
+        }
+        // Primera práctica de hoy: ventana de la racha (una vez al día; antes que el objetivo).
+        if (p.racha > 0 && p.diasPractica.includes(p.hoy) && rachaVista !== p.hoy) {
+          await store.setSetting(AJUSTE_RACHA_VISTA, p.hoy);
+          setVerRacha(true);
         }
         // Objetivo cumplido hoy y aún sin celebrar: recompensa (una vez al día).
         if (p.hoyRespondidas >= HOY_PREGUNTAS && celebrado !== p.hoy) {
@@ -155,9 +199,20 @@ export function Inicio() {
     }, [store, plan]),
   );
 
-  // La recompensa llega cuando el anillo termina de llenarse.
+  // Al abrirse la ventana de la racha: sonido y vibración.
   useEffect(() => {
-    if (!celebra) return;
+    if (!verRacha) return;
+    void sonar(store, 'objetivo');
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, [verRacha, store]);
+  const cerrarRacha = useCallback(() => {
+    setVerRacha(false);
+    setEncenderChip((n) => n + 1);
+  }, []);
+
+  // La recompensa llega cuando el anillo termina de llenarse (y después de la ventana de la racha).
+  useEffect(() => {
+    if (!celebra || verRacha) return;
     const t = setTimeout(
       () => {
         void sonar(store, 'objetivo');
@@ -168,11 +223,11 @@ export function Inicio() {
       reduce ? 0 : tokens.motion.countUp,
     );
     return () => clearTimeout(t);
-  }, [celebra, reduce, store]);
+  }, [celebra, verRacha, reduce, store]);
 
   // Logro nuevo: aviso con su icono, sonido y vibración, después del objetivo si coinciden.
   useEffect(() => {
-    if (!logros.length || objetivoEnCurso) return;
+    if (!logros.length || objetivoEnCurso || verRacha) return;
     const t = setTimeout(
       () => {
         void sonar(store, 'objetivo');
@@ -182,7 +237,7 @@ export function Inicio() {
       reduce ? 0 : tokens.motion.spring,
     );
     return () => clearTimeout(t);
-  }, [logros, objetivoEnCurso, reduce, store]);
+  }, [logros, objetivoEnCurso, verRacha, reduce, store]);
 
   const hechas = Math.min(progreso?.hoyRespondidas ?? 0, HOY_PREGUNTAS);
   const cumplido = hechas >= HOY_PREGUNTAS;
@@ -231,7 +286,13 @@ export function Inicio() {
         >
           <Logo />
           <View style={styles.cabeceraDerecha}>
-            {progreso && progreso.racha > 0 && <StreakChip dias={progreso.racha} />}
+            {progreso && progreso.racha > 0 && (
+              <StreakChip
+                dias={progreso.racha}
+                hoy={progreso.diasPractica.includes(progreso.hoy)}
+                enciende={encenderChip}
+              />
+            )}
             <NivelChip nivel={hayTest && nivel ? nivel.global : null} />
             <InfoFormato />
           </View>
@@ -322,7 +383,9 @@ export function Inicio() {
                 style={[styles.cifras, styles.datos]}
                 accessible
                 accessibilityLabel={cifrasSimulacro()
-                  .map(([n, unidad]) => (n === null ? `${unidad}: pendiente de confirmar` : `${n} ${unidad}`))
+                  .map(([n, unidad]) =>
+                    n === null ? `${unidad}: pendiente de confirmar` : `${n} ${unidad}`,
+                  )
                   .join(', ')}
               >
                 {cifrasSimulacro().map(([n, unidad]) => (
@@ -392,6 +455,13 @@ export function Inicio() {
         </Animated.View>
         <TabSpacer />
       </PaperBackground>
+      <RachaVentana
+        visible={verRacha}
+        dias={progreso.racha}
+        semana={semanaRacha(progreso.hoy, progreso.diasPractica, progreso.racha)}
+        fecha={fechaTalon(progreso.hoy)}
+        onClose={cerrarRacha}
+      />
       <RewardToast
         visible={aviso}
         titulo="Objetivo de hoy cumplido"

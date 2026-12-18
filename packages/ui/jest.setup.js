@@ -11,7 +11,14 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: { View, Text, createAnimatedComponent: id },
     Text,
-    useSharedValue: (value) => ({ value, set(v) { this.value = v; } }),
+    useSharedValue: (value) => ({ value, set(v) { this.value = v; }, get() { return this.value; } }),
+    // Interpolación lineal por tramos, como la real sin extrapolar.
+    interpolate: (x, ent, sal) => {
+      if (x <= ent[0]) return sal[0];
+      for (let i = 1; i < ent.length; i++)
+        if (x <= ent[i]) return sal[i - 1] + ((x - ent[i - 1]) / (ent[i] - ent[i - 1])) * (sal[i] - sal[i - 1]);
+      return sal[sal.length - 1];
+    },
     useAnimatedStyle: (fn) => fn(),
     useAnimatedProps: (fn) => fn(),
     useDerivedValue: (fn) => ({ value: fn() }),

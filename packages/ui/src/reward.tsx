@@ -16,6 +16,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { withAlpha } from './color';
 import { Icon } from './icon';
+import { Llama } from './llama';
 import { easeOut } from './motion';
 import { Text } from './text';
 
@@ -158,8 +159,22 @@ function DiaBurbuja({ hecho, hoy, rebota }: { hecho: boolean; hoy: boolean; rebo
   );
 }
 
-/** Racha: píldora con burbuja de subrayador y el número, que sube con un rebote al crecer. */
-export function StreakChip({ dias }: { dias: number }) {
+/**
+ * Racha: píldora con la llama y el número, que sube con un rebote al crecer. Si hoy aún no has
+ * practicado, la llama está apagada (solo el contorno). En la cabecera la llama no arde: se ve
+ * muchas veces al día; el encendido animado es de la ventana de la racha (2026-12-18).
+ */
+export function StreakChip({
+  dias,
+  hoy = true,
+  enciende = 0,
+}: {
+  dias: number;
+  /** ¿Has practicado hoy? */
+  hoy?: boolean;
+  /** Al cambiar, la llama se enciende (al cerrar la ventana de la racha). */
+  enciende?: number;
+}) {
   const reduce = useReducedMotion();
   const antes = useRef(dias);
   const y = useSharedValue(0);
@@ -178,9 +193,9 @@ export function StreakChip({ dias }: { dias: number }) {
     <View
       style={styles.racha}
       accessible
-      accessibilityLabel={`Racha de ${dias} ${dias === 1 ? 'día' : 'días'}`}
+      accessibilityLabel={`Racha de ${dias} ${dias === 1 ? 'día' : 'días'}${hoy ? '' : '. Practica hoy para mantenerla'}`}
     >
-      <View style={styles.rachaBurbuja} />
+      <Llama ancho={size.flameChip} apagada={!hoy} enciende={enciende} />
       <Animated.View style={anim}>
         <Text variant="timer">{dias}</Text>
       </Animated.View>
@@ -353,21 +368,14 @@ const styles = StyleSheet.create({
   racha: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.s,
+    gap: spacing.xs,
     minHeight: size.touchMin - spacing.xs,
-    paddingHorizontal: spacing.m,
+    paddingLeft: spacing.s,
+    paddingRight: spacing.m,
     borderRadius: radius.pill,
     borderWidth: border.default,
     borderColor: color.ink,
     overflow: 'hidden',
-  },
-  rachaBurbuja: {
-    width: size.streakBubble,
-    height: size.streakBubble,
-    borderRadius: radius.pill,
-    backgroundColor: color.highlighter,
-    borderWidth: border.selected,
-    borderColor: color.ink,
   },
   burst: {
     position: 'absolute',

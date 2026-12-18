@@ -5,7 +5,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createMemoryStore } from '@/data/memory-store';
 import { diaLocal } from '@/progress/data';
 
-import { AJUSTE_CELEBRADO, haciaSiguiente, Inicio, semanaDe } from './inicio';
+import {
+  AJUSTE_CELEBRADO,
+  AJUSTE_RACHA_VISTA,
+  fechaTalon,
+  haciaSiguiente,
+  Inicio,
+  semanaDe,
+  semanaRacha,
+} from './inicio';
 
 // Fase 6 · T7 (ENT-02, PRO-03): racha, cuenta atrás y Sesión de hoy en Inicio.
 
@@ -126,4 +134,55 @@ test('con 12 preguntas respondidas hoy, la recompensa se apunta una sola vez al 
   );
   expect(await screen.findByText('Objetivo cumplido')).toBeOnTheScreen();
   expect(await mockStore.getSetting(AJUSTE_CELEBRADO)).toBe(diaLocal(Date.now()));
+});
+
+// Racha con llama y talón (2026-12-18).
+
+test('semana de la racha: racha actual, racha anterior, día sin practicar y días por venir', () => {
+  // Domingo 29: practicó L y M, falló el X y practicó de J a hoy (racha de 4).
+  const practicados = [
+    '2026-11-23',
+    '2026-11-24',
+    '2026-11-26',
+    '2026-11-27',
+    '2026-11-28',
+    '2026-11-29',
+  ];
+  expect(semanaRacha('2026-11-29', practicados, 4).map((d) => d.estado)).toEqual([
+    'antes',
+    'antes',
+    'fallo',
+    'racha',
+    'racha',
+    'racha',
+    'racha',
+  ]);
+  // Miércoles 25, primera práctica de la historia: L y M no cuentan como fallos; J–D aún vacíos.
+  expect(semanaRacha('2026-11-25', ['2026-11-25'], 1).map((d) => d.estado)).toEqual([
+    'vacio',
+    'vacio',
+    'racha',
+    'vacio',
+    'vacio',
+    'vacio',
+    'vacio',
+  ]);
+});
+
+test('fecha del talón: día de la semana, día y mes abreviados', () => {
+  expect(fechaTalon('2026-12-20')).toBe('Dom 20 dic');
+  expect(fechaTalon('2026-11-25')).toBe('Mié 25 nov');
+});
+
+test('tras la primera práctica del día sale la ventana de la racha, una sola vez', async () => {
+  mockStore = createMemoryStore();
+  await mockStore.saveSession({ id: 'hoy', creada: Date.now(), questions: [q] });
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <Inicio />
+    </SafeAreaProvider>,
+  );
+  expect(await screen.findByText('Días seguidos')).toBeOnTheScreen();
+  expect(await mockStore.getSetting(AJUSTE_RACHA_VISTA)).toBe(diaLocal(Date.now()));
+  await fireEvent.press(screen.getByRole('button', { name: 'Seguir' }));
 });
