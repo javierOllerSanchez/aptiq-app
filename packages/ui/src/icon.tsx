@@ -34,6 +34,17 @@ const icons = {
     circles: [[16.5, 12, 4.5]],
     fills: ['M12 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'],
   },
+  pencil: { paths: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'] },
+  camera: { paths: ['M3 8h4l2-3h6l2 3h4v11H3z'], circles: [[12, 13, 3.5]] },
+  // Galería: marco con montañas y el sol marcado.
+  galeria: {
+    paths: [
+      'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z',
+      'M3 16l5-5 5 5 3-3 5 5',
+    ],
+    circles: [[16, 9, 1.8]],
+    fills: ['M14.2 9a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0'],
+  },
   invite: { paths: ['M2 21c0-4 3-7 7-7s7 3 7 7', 'M19 8v6M16 11h6'], circles: [[9, 8, 4]] },
   settings: {
     paths: [

@@ -27,6 +27,7 @@ export * from './reward';
 export * from './llama';
 export * from './racha';
 export * from './aviso-punto';
+export * from './avatar';
 export * from './rotulo';
 export * from './invitar-ventana';
 export * from './aptitude-tile';

@@ -160,3 +160,21 @@
 - Opción A del prototipo `docs/prototipos/inicio-sesion-hoy.html`, elegida por el propietario: al cumplir, el anillo muestra un tick (fuera «Objetivo cumplido» y «12 de 12»), la línea queda en «Mañana, otra» y las acciones son dos botones con icono propio y una palabra: «Premium» (infinito con bola marcada) y «Anuncio» (pantalla con play marcado y barra de reproducción). El lector de pantalla lee la acción completa.
 - Iconos propios: mismo trazo que el resto y una pieza rellena en amarillo, como la «p» del logotipo (`fills` en `Icon`).
 - «historial» y «cuenta» se dibujan con las piezas del logotipo (`Rotulo`): círculos de radio 20, palos, trazo 9 sobre 120, al tamaño del logotipo de Inicio y una sola letra en amarillo. Se trazan una vez al abrir; con «reducir movimiento», aparecen dibujados. Sin dependencias nuevas.
+
+## 2026-12-19 · Perfil (nombre, usuario y foto) al menor coste
+
+Opción A del prototipo `docs/prototipos/cuenta-perfil.html`, elegida por el propietario, con el encargo de que guardar el perfil cueste lo mínimo.
+
+- **Foto por defecto:** no se guarda en ningún sitio. Es un dibujo (`Avatar` en `packages/ui`) que sale de la oposición: tricornio para Guardia Civil. Coste 0.
+- **Nombre y usuario:** dos ajustes (`perfil_nombre`, `perfil_usuario`) en la tabla `ajuste` que ya existe y ya se sincroniza. Son unos 60 bytes por persona, sin tabla nueva ni llamadas extra, y solo se sube lo que cambia.
+- **Foto propia:** se recorta en cuadrado, se reduce a 256 × 256 y se guarda en JPEG al 70 % (unos 15 KB) **solo en el móvil**, en la carpeta de documentos de la app. Hoy no sube a Supabase, porque nadie más la ve todavía: coste 0. Al cambiarla o quitarla, se borra la anterior. En otro móvil sale la de la oposición.
+- **Cuando llegue el ranking (pendiente, no se crea nada aún):**
+  - tabla `perfil_publico (user_id pk, usuario citext unique, nombre, foto_v smallint)` con RLS de lectura pública y escritura solo propia;
+  - la foto en un bucket de Storage con **un archivo por persona** (`avatares/<user_id>.jpg`) que se sobrescribe, con un límite de 50 KB y solo `image/jpeg` en la configuración del bucket, y servida por la CDN con caché larga y `?v=foto_v` para refrescarla;
+  - con el plan gratuito de Supabase (1 GB), eso da para unas 65.000 fotos.
+- **Piezas nuevas, oficiales de Expo:**
+  - `expo-image-picker` elige la foto;
+  - `expo-image-manipulator` la reduce antes de guardarla;
+  - `expo-file-system` la guarda fuera de la caché.
+
+  La galería usa el selector del sistema, sin pedir permiso de fotos. Solo la cámara pide permiso, y el micrófono queda bloqueado.

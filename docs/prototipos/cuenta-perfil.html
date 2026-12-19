@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Perfil de Cuenta y avatares por oposición</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFEEE9; --card:#FBFAF6; --ink:#121316; --graphite:#5E6066; --gs:#4A4C52; --line:#D9D7CF; --hl:#DBFF3E;
+    --ui:'Instrument Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace; --out:cubic-bezier(.23,1,.32,1); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px 64px; background:#E4E3DD; font-family:var(--ui); color:var(--ink); }
+  h2 { font-size:22px; margin:0 auto 8px; max-width:1240px; }
+  .intro { font-size:14px; color:var(--gs); margin:0 auto 24px; max-width:1240px; line-height:1.5; }
+  .fila { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; margin-bottom:56px; }
+  .col { width:375px; }
+  .col h1 { font-size:17px; margin:0 0 4px; }
+  .col > p { font-size:13px; color:var(--gs); margin:0 0 12px; line-height:1.45; }
+  .lienzo { padding:16px; border-radius:28px; background-color:var(--paper);
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px); background-size:24px 24px; }
+  .mono { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gs); }
+  .tarjeta { position:relative; padding:20px; border-radius:24px; background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.95); box-shadow:0 12px 30px rgba(18,19,22,.12); }
+  .chip { display:inline-flex; align-items:center; height:28px; padding:0 10px; border:1.5px solid var(--ink); border-radius:999px; font-family:var(--mono); font-weight:600; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  .chip.hl { background:var(--hl); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .av { position:relative; flex:none; border-radius:50%; cursor:pointer; transition:transform .16s var(--out); }
+  .av:active { transform:scale(.96); }
+  .av svg, .av img { display:block; border-radius:50%; }
+  .lapiz { position:absolute; right:-2px; bottom:-2px; width:30px; height:30px; border-radius:50%; background:var(--ink); border:2.5px solid var(--card); display:grid; place-items:center; }
+  .nombre { font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+  .usuario { font-family:var(--mono); font-weight:500; font-size:13px; color:var(--gs); }
+  .sub { font-size:13px; color:var(--gs); }
+  .fila-dato { display:flex; border-top:1px solid var(--line); margin:16px -20px -20px; }
+  .dato { flex:1; padding:12px 0 14px; text-align:center; }
+  .dato + .dato { border-left:1px solid var(--line); }
+  .dato b { display:block; font-size:20px; }
+  .dato span { font-family:var(--mono); font-weight:600; font-size:10.5px; letter-spacing:.1em; color:var(--gs); }
+  .galeria { display:flex; gap:22px; justify-content:center; flex-wrap:wrap; margin:0 auto 56px; max-width:1000px; }
+  .galeria figure { margin:0; text-align:center; width:140px; }
+  .galeria figcaption { font-size:13px; margin-top:10px; line-height:1.35; color:var(--gs); }
+  .galeria figcaption b { display:block; color:var(--ink); }
+  /* Hoja de edición */
+  .hoja { border-radius:28px 28px 0 0; background:var(--card); padding:12px 20px 24px; box-shadow:0 -8px 30px rgba(18,19,22,.12); }
+  .asa { width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 16px; }
+  .campo { margin-top:14px; }
+  .campo label { display:block; margin-bottom:6px; }
+  .campo .in { height:52px; border-radius:14px; border:1.5px solid var(--line); background:#fff; display:flex; align-items:center; padding:0 14px; font-size:17px; }
+  .campo .in.foco { border-color:var(--ink); }
+  .campo .in .pre { font-family:var(--mono); color:var(--gs); margin-right:2px; }
+  .ayuda { font-size:12.5px; color:var(--gs); margin-top:6px; }
+  .btn { height:54px; border-radius:14px; border:1.5px solid var(--ink); font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--hl); width:100%; margin-top:20px; font-family:inherit; }
+  .opciones-foto { display:flex; gap:12px; justify-content:center; margin-top:14px; }
+  .of { width:64px; text-align:center; font-size:12px; color:var(--gs); }
+  .of .c { width:56px; height:56px; margin:0 auto 6px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; background:#fff; }
+  .of.sel .c { border:2.5px solid var(--ink); }
+</style>
+</head>
+<body>
+
+<h2>1 · Avatar por defecto según la oposición</h2>
+<p class="intro">El estilo de la silueta que mandaste (busto plano sobre un círculo), con los colores de Aptiq: fondo grafito, busto en papel y el elemento de la profesión en tinta, con un único detalle en amarillo. En la app solo existe Guardia Civil; los demás quedan dibujados para cuando lleguen esas oposiciones.</p>
+<div class="galeria" id="galeria"></div>
+
+<h2>2 · Caja de perfil</h2>
+<p class="intro">Fuera el correo como título: manda el nombre, con el usuario debajo. El lápiz sobre la foto indica que se puede cambiar. El correo y «Practicando desde» pasan a Ajustes, donde ya está la cuenta.</p>
+<div class="fila">
+  <div class="col">
+    <h1>A · Nombre y usuario</h1>
+    <p>Compacta, como ahora, pero con jerarquía clara: foto grande, nombre, @usuario y las dos etiquetas.</p>
+    <div class="lienzo"><div class="tarjeta" style="display:flex;gap:16px;align-items:center">
+      <div class="av" data-av="gc" data-t="84"><span class="lapiz">${LAPIZ}</span></div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+        <div class="nombre">Javier Oller</div>
+        <div class="usuario">@javioller</div>
+        <div class="chips" style="margin-top:6px"><span class="chip">Guardia Civil</span><span class="chip hl">Premium</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <h1>B · Ficha con cifras</h1>
+    <p>La misma cabecera y, debajo, una fila con tres datos que luego verá quien mire tu perfil en el ranking. Más «carné», ocupa algo más.</p>
+    <div class="lienzo"><div class="tarjeta">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div class="av" data-av="gc" data-t="76"><span class="lapiz">${LAPIZ}</span></div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+          <div class="nombre">Javier Oller</div>
+          <div class="usuario">@javioller</div>
+          <div class="chips" style="margin-top:6px"><span class="chip">Guardia Civil</span><span class="chip hl">Premium</span></div>
+        </div>
+      </div>
+      <div class="fila-dato">
+        <div class="dato"><b>1,1</b><span>NIVEL</span></div>
+        <div class="dato"><b>2</b><span>RACHA</span></div>
+        <div class="dato"><b>146</b><span>PREGUNTAS</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <h1>Sin nombre todavía</h1>
+    <p>Hasta que lo rellene, la caja invita a hacerlo en una línea, sin mostrar el correo.</p>
+    <div class="lienzo"><div class="tarjeta" style="display:flex;gap:16px;align-items:center">
+      <div class="av" data-av="gc" data-t="84"><span class="lapiz">${LAPIZ}</span></div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+        <div class="nombre">Tu perfil</div>
+        <div class="sub">Pon tu nombre y tu usuario</div>
+        <div class="chips" style="margin-top:6px"><span class="chip">Guardia Civil</span><span class="chip">Plan gratuito</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<h2>3 · Al tocar la foto: editar perfil</h2>
+<p class="intro">Una hoja desde abajo. Arriba, la foto: la de tu oposición o una de la galería del móvil. Debajo, nombre y usuario. La nota deja claro que hoy solo se ve en tu móvil y que se usará en el ranking cuando llegue.</p>
+<div class="fila">
+  <div class="col"><div class="lienzo" style="padding:40px 0 0;overflow:hidden">
+    <div class="hoja">
+      <div class="asa"></div>
+      <div style="display:flex;justify-content:center"><div class="av" data-av="gc" data-t="104"><span class="lapiz" style="width:36px;height:36px">${CAMARA}</span></div></div>
+      <div class="opciones-foto">
+        <div class="of sel"><div class="c" data-av="gc" data-t="44"></div>Guardia Civil</div>
+        <div class="of"><div class="c">${GALERIA}</div>Galería</div>
+        <div class="of"><div class="c">${CAMARA_T}</div>Cámara</div>
+      </div>
+      <div class="campo"><label class="mono">Nombre</label><div class="in foco">Javier Oller</div></div>
+      <div class="campo"><label class="mono">Usuario</label><div class="in"><span class="pre">@</span>javioller</div>
+        <div class="ayuda">Letras, números y «_». Se usará en el ranking cuando llegue; hoy solo lo ves tú.</div></div>
+      <button class="btn">Guardar</button>
+    </div>
+  </div></div>
+</div>
+
+<script>
+const C = { ink:'#121316', graphite:'#5E6066', card:'#FBFAF6', hl:'#DBFF3E', line:'#D9D7CF' };
+// Busto común (vista 100): cabeza y hombros recortados por el círculo, como la silueta de referencia.
+const busto = (id) => `<clipPath id="c${id}"><circle cx="50" cy="50" r="50"/></clipPath>
+  <circle cx="50" cy="50" r="50" fill="${C.graphite}"/>
+  <g clip-path="url(#c${id})" fill="${C.card}">
+    <circle cx="50" cy="41" r="16"/>
+    <path d="M18 100C18 76 32 62 50 62S82 76 82 100Z"/>
+  </g>`;
+// Elementos de cada profesión, encima del busto.
+const PROF = {
+  gc: ['Guardia Civil', 'Tricornio de charol con su ala trasera; el escudo, en amarillo.', `
+    <path d="M28 27L31 9Q50 4 69 9L72 27Z" fill="${C.ink}"/>
+    <path d="M35 30C35 19 42 15 50 15S65 19 65 30Z" fill="${C.ink}" stroke="${C.card}" stroke-width="1.6"/>
+    <path d="M26 27Q50 37 74 27L73 32Q50 43 27 32Z" fill="${C.ink}" stroke="${C.card}" stroke-width="1.2"/>
+    <path d="M47 19h6v5l-3 2-3-2z" fill="${C.hl}"/>
+    <path d="M40 66L50 76L60 66" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`],
+  pn: ['Policía Nacional', 'Gorra de plato con visera; la placa, en amarillo.', `
+    <ellipse cx="50" cy="22" rx="24" ry="8" fill="${C.ink}"/>
+    <path d="M32 22h36v9H32z" fill="${C.ink}"/>
+    <path d="M33 31C40 35 60 35 67 31L66 35C58 38 42 38 34 35Z" fill="${C.ink}"/>
+    <circle cx="50" cy="26" r="3.5" fill="${C.hl}"/>
+    <path d="M40 66L50 76L60 66" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`],
+  pl: ['Policía Local', 'Gorra con la banda ajedrezada, el rasgo que la distingue.', `
+    <path d="M32 18C32 13 40 11 50 11S68 13 68 18v6H32z" fill="${C.ink}"/>
+    <g>${[0,1,2,3,4,5].map(i=>`<rect x="${32+i*6}" y="24" width="6" height="4" fill="${i%2?C.card:C.ink}"/><rect x="${32+i*6}" y="28" width="6" height="4" fill="${i%2?C.ink:C.card}"/>`).join('')}</g>
+    <path d="M32 24h36v8H32z" fill="none" stroke="${C.ink}" stroke-width="1.5"/>
+    <path d="M33 32C40 36 60 36 67 32L66 36C58 39 42 39 34 36Z" fill="${C.ink}"/>
+    <circle cx="50" cy="17.5" r="2.6" fill="${C.hl}"/>`],
+  bo: ['Bomberos', 'Casco con cresta; el casco entero en amarillo, como los de verdad.', `
+    <path d="M31 32C31 18 39 10 50 10S69 18 69 32Z" fill="${C.hl}" stroke="${C.ink}" stroke-width="2.5"/>
+    <path d="M50 10V32" stroke="${C.ink}" stroke-width="3"/>
+    <path d="M26 33C34 30 66 30 74 33L73 36C65 34 35 34 27 36Z" fill="${C.ink}"/>
+    <path d="M38 66v14M62 66v14" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`],
+  et: ['Fuerzas Armadas', 'Boina ladeada con el emblema en amarillo.', `
+    <path d="M30 27C28 17 40 10 54 11S74 19 70 27C60 23 40 23 30 27Z" fill="${C.ink}"/>
+    <path d="M31 26C40 23 60 23 69 26v4C60 27 40 27 31 30Z" fill="${C.ink}"/>
+    <path d="M38 20l3-3 3 3-3 3z" fill="${C.hl}"/>`],
+};
+let n = 0;
+function avatar(k, t) {
+  const id = n++;
+  return `<svg width="${t}" height="${t}" viewBox="0 0 100 100" role="img" aria-label="Foto de perfil">${busto(id)}${PROF[k][2]}</svg>`;
+}
+document.getElementById('galeria').innerHTML = Object.keys(PROF).map((k, i) =>
+  `<figure><div style="display:inline-block;${i ? 'opacity:.85' : ''}">${avatar(k, 112)}</div><figcaption><b>${PROF[k][0]}${i ? '' : ' · ya en la app'}</b>${PROF[k][1]}</figcaption></figure>`).join('');
+
+const LAPIZ = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${C.card}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>`;
+const CAMARA = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${C.card}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+const CAMARA_T = CAMARA.replace(C.card, C.ink).replace('18" height="18', '24" height="24').replace('2.2', '2');
+const GALERIA = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.8" fill="${C.hl}"/></svg>`;
+document.body.innerHTML = document.body.innerHTML.replaceAll('${LAPIZ}', LAPIZ).replaceAll('${CAMARA}', CAMARA).replaceAll('${CAMARA_T}', CAMARA_T).replaceAll('${GALERIA}', GALERIA);
+document.querySelectorAll('[data-av]').forEach((el) => el.insertAdjacentHTML('afterbegin', avatar(el.dataset.av, +el.dataset.t)));
+</script>
+</body>
+</html>

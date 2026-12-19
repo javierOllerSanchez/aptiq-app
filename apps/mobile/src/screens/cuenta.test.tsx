@@ -121,8 +121,11 @@ test('con sesión: correo, estado de sincronización y cerrar sesión', async ()
     syncNow,
   };
   await wrap(<Cuenta />);
-  expect(await screen.findByText('ana@correo.es')).toBeOnTheScreen();
+  // El correo ya no está en la ficha (manda el nombre): vive en Ajustes › Tu cuenta.
+  expect(await screen.findByText('Tu perfil')).toBeOnTheScreen();
+  expect(screen.queryByText('ana@correo.es')).toBeNull();
   await wrap(<Ajustes />);
+  expect(await screen.findByText('ana@correo.es')).toBeOnTheScreen();
   expect(screen.getByText('2 cambios pendientes de subir')).toBeOnTheScreen();
   expect(syncNow).toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: /Cerrar sesión/ }));
@@ -287,4 +290,35 @@ test('Cuenta: invitar con aviso mientras no has invitado, y ajustes, arriba a la
   await mockStore.setSetting('invitacion_compartida', '1');
   await wrap(<Cuenta />);
   expect(await screen.findByRole('button', { name: 'Invitar a un compañero' })).toBeOnTheScreen();
+});
+
+test('perfil: al tocar la foto se editan nombre y usuario, que se limpian al guardar', async () => {
+  mockAuth = {
+    auth: null,
+    session: null,
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  await fireEvent.press(await screen.findByRole('button', { name: /^Editar perfil/ }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre'), '  Ana   García ');
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), '@Ana.G');
+  expect(screen.getByLabelText('Usuario').props.value).toBe('anag');
+  await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
+  expect(await screen.findByText('Ana García')).toBeOnTheScreen();
+  expect(screen.getByText('@anag')).toBeOnTheScreen();
+});
+
+test('perfil: un usuario demasiado corto no se puede guardar', async () => {
+  mockAuth = {
+    auth: null,
+    session: null,
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  await fireEvent.press(await screen.findByRole('button', { name: /^Editar perfil/ }));
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), 'ab');
+  expect(screen.getByText('Mínimo 3 caracteres.')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
 });

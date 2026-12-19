@@ -124,7 +124,10 @@ export const tokens = {
     tileSymbol: 76,
     // Cuenta v2: icono de cada ajuste y avatar de la ficha.
     settingsIcon: 36,
-    avatar: 64,
+    avatar: 80,
+    avatarEdit: 28,
+    avatarLarge: 104,
+    avatarChoice: 56,
     // Barra de pestañas (2026-12-01): alto, burbuja que abarca el icono activo y holgura de la muesca.
     tabBar: 64,
     tabBubble: 48,

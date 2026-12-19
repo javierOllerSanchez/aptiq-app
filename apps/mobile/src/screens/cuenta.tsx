@@ -2,7 +2,6 @@ import { tokens } from '@aptiq/tokens';
 import {
   Button,
   entrada,
-  GlassCard,
   Icon,
   IconTile,
   AvisoPunto,
@@ -28,6 +27,7 @@ import { fechaCorta } from '@/history/rows';
 import { usePlan } from '@/purchases/provider';
 import { AyudaLegal, PieLegal } from '@/screens/ayuda-legal';
 import { FechaExamen } from '@/screens/fecha-examen';
+import { FichaPerfil } from '@/screens/perfil';
 import { BarraVolver } from '@/screens/invitaciones';
 import { faltaInvitar } from '@/invitaciones/invitaciones';
 import { Logros } from '@/screens/logros';
@@ -46,7 +46,6 @@ export function Cuenta() {
   const { auth, session } = useAuth();
   const { plan } = usePlan();
   const reduce = useReducedMotion();
-  const conSesion = !!auth && !!session;
   let orden = 0;
   const entra = () => entrada(orden++, reduce);
 
@@ -57,7 +56,7 @@ export function Cuenta() {
         <Acciones invitar={!!auth} />
       </Animated.View>
       <Animated.View entering={entra()}>
-        <Perfil email={conSesion ? (session?.user.email ?? '') : null} premium={plan.premium} />
+        <FichaPerfil premium={plan.premium} />
       </Animated.View>
       <Animated.View entering={entra()}>
         <TarjetaNivel />
@@ -178,62 +177,6 @@ function Etiqueta({ children }: { children: string }) {
     <Text variant="label" color="graphite" accessibilityRole="header">
       {children}
     </Text>
-  );
-}
-
-/** Ficha del opositor: inicial, correo o «Aún sin cuenta», desde cuándo practica y su plan. */
-function Perfil({ email, premium }: { email: string | null; premium: boolean }) {
-  const store = useStore();
-  const [desde, setDesde] = useState<number | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      Promise.all([store.sessions(), store.attempts()]).then(([s, a]) => {
-        const fechas = [...s.map((x) => x.creada), ...a.map((x) => x.empezado)];
-        setDesde(fechas.length ? Math.min(...fechas) : null);
-      });
-    }, [store]),
-  );
-  const inicial = email ? email.trim().charAt(0).toUpperCase() : '?';
-  const detalle = !email
-    ? 'Tu progreso se guarda solo en este móvil'
-    : desde
-      ? `Practicando desde el ${fechaCorta(desde)}`
-      : 'Cuenta creada';
-  return (
-    <GlassCard style={styles.perfil}>
-      <View
-        style={styles.avatar}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Text variant="questionTitle" color="highlighter" maxFontSizeMultiplier={1}>
-          {inicial}
-        </Text>
-        <View style={styles.avatarPunto} />
-      </View>
-      <View style={styles.flex}>
-        <Text variant="bodyStrong" numberOfLines={1}>
-          {email ?? 'Aún sin cuenta'}
-        </Text>
-        <Text variant="caption" color="graphiteStrong">
-          {detalle}
-        </Text>
-        <View style={styles.chips}>
-          <Chip>Guardia Civil</Chip>
-          <Chip destacado={premium}>{premium ? 'Premium' : 'Plan gratuito'}</Chip>
-        </View>
-      </View>
-    </GlassCard>
-  );
-}
-
-function Chip({ children, destacado = false }: { children: string; destacado?: boolean }) {
-  return (
-    <View style={[styles.chip, destacado && styles.chipDestacado]}>
-      <Text variant="label" maxFontSizeMultiplier={1.2}>
-        {children}
-      </Text>
-    </View>
   );
 }
 
@@ -382,6 +325,34 @@ function GuardarProgreso() {
 }
 
 /** Con sesión: sincronización, plan, exportar, cerrar sesión y borrar cuenta. */
+/** Con qué correo entras y desde cuándo practicas (antes, en la ficha de Cuenta). */
+function Correo() {
+  const store = useStore();
+  const { session } = useAuth();
+  const [desde, setDesde] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      Promise.all([store.sessions(), store.attempts()]).then(([s, a]) => {
+        const fechas = [...s.map((x) => x.creada), ...a.map((x) => x.empezado)];
+        setDesde(fechas.length ? Math.min(...fechas) : null);
+      });
+    }, [store]),
+  );
+  return (
+    <View style={styles.fila} accessible>
+      <IconTile name="mail" />
+      <View style={styles.flex}>
+        <Text variant="bodyStrong" numberOfLines={1}>
+          {session?.user.email ?? ''}
+        </Text>
+        <Text variant="caption" color="graphite">
+          {desde ? `Practicando desde el ${fechaCorta(desde)}` : 'Cuenta creada'}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function TuCuenta() {
   const { auth, status, syncNow } = useAuth();
   const [saliendo, setSaliendo] = useState(false);
@@ -431,6 +402,7 @@ function TuCuenta() {
   return (
     <>
       <SettingsGroup>
+        <Correo />
         <View style={styles.fila} accessible accessibilityLiveRegion="polite">
           <IconTile name="cloud" />
           <View style={styles.flex}>
@@ -536,40 +508,6 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1 },
   seccion: { gap: tokens.spacing.s },
-  perfil: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.l },
-  avatar: {
-    width: tokens.size.avatar,
-    height: tokens.size.avatar,
-    borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarPunto: {
-    position: 'absolute',
-    right: -tokens.border.selected,
-    bottom: -tokens.border.selected,
-    width: tokens.size.streakBubble,
-    height: tokens.size.streakBubble,
-    borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.highlighter,
-    borderWidth: tokens.border.selected,
-    borderColor: tokens.color.ink,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: tokens.spacing.xs,
-    marginTop: tokens.spacing.s,
-  },
-  chip: {
-    paddingHorizontal: tokens.spacing.s,
-    paddingVertical: tokens.spacing.xs / 2,
-    borderRadius: tokens.radius.pill,
-    borderWidth: tokens.border.default,
-    borderColor: tokens.color.ink,
-  },
-  chipDestacado: { backgroundColor: tokens.color.highlighter },
   premium: {
     gap: tokens.spacing.m,
     padding: tokens.spacing.xl,
