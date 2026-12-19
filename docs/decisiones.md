@@ -178,3 +178,8 @@ Opción A del prototipo `docs/prototipos/cuenta-perfil.html`, elegida por el pro
   - `expo-file-system` la guarda fuera de la caché.
 
   La galería usa el selector del sistema, sin pedir permiso de fotos. Solo la cámara pide permiso, y el micrófono queda bloqueado.
+
+## 2026-12-19 · Datos de cada tipo fuera de la frase
+
+- **Decisión:** el enunciado se queda en la instrucción y los datos se pintan con su forma: orden alfabético en fichas, comparar datos en tabla de dos columnas, códigos letra sobre símbolo con la palabra buscada en casillas vacías, cálculo directo como operación aparte. Problemas con texto (regla de tres, porcentajes) y figuras, igual que antes.
+- **Motivo:** se lee de un vistazo, como en la hoja del examen. Solo cambia cómo se ve: el motor y el texto que oye el lector de pantalla no cambian.

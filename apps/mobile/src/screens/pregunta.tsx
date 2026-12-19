@@ -4,6 +4,8 @@ import { Figure, Text } from '@aptiq/ui';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { datosDe } from '@/screens/datos-pregunta';
+
 /**
  * «¿Qué número continúa la serie? 7, 19, 55, ?» → pregunta y términos, para pintarlos en casillas
  * (`SeriesTile`, guía §5). Solo series de números o letras en una línea; si no encaja, null.
@@ -35,12 +37,19 @@ export function Pregunta({ item }: { item: Item }) {
   const termino = Math.min(tokens.size.figureOption, (ancho - n * tokens.spacing.xs) / (n + 1));
   const serie = draw ? null : partirSerie(item.stem.text);
   const lista = draw || serie ? null : partirDatos(item.stem.text);
+  const datos = draw || serie || lista ? null : datosDe(item);
   return (
     <View
       style={styles.card}
       onLayout={(e) => setAncho(e.nativeEvent.layout.width - 2 * tokens.spacing.xl)}
     >
-      <Enunciado texto={serie?.pregunta ?? lista?.pregunta ?? item.stem.text} />
+      <Enunciado texto={serie?.pregunta ?? lista?.pregunta ?? datos?.pregunta ?? item.stem.text} />
+      {datos && (
+        // El lector de pantalla oye el enunciado completo del motor.
+        <View accessible accessibilityLabel={item.stem.text}>
+          {datos.bloque}
+        </View>
+      )}
       {lista && (
         <View style={styles.casillas} accessible accessibilityLabel={lista.datos.join(', ')}>
           {lista.datos.map((d) => (
