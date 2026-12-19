@@ -34,6 +34,18 @@ const icons = {
     circles: [[16.5, 12, 4.5]],
     fills: ['M12 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'],
   },
+  // Muro de pago v2 (2026-12-19): niveles altos, repaso de fallos y sin anuncios.
+  niveles: {
+    paths: ['M5 19v-4M10 19v-8M15 19V8'],
+    fills: ['M17.5 5a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1Z'],
+  },
+  repaso: {
+    paths: ['M4 12a8 8 0 1 0 2.5-5.8', 'M4 4v4h4'],
+    fills: ['M12 9.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z'],
+  },
+  sinAnuncios: {
+    paths: ['M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', 'M4 4l16 16'],
+  },
   // Pregunta v2 (2026-12-19): método (libro con una línea marcada) y regla (bombilla).
   metodo: {
     paths: [

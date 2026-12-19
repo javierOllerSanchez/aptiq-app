@@ -56,19 +56,22 @@ test('muestra los tres planes con el pase de 6 meses elegido y sin prueba gratui
     screen.getByRole('radio', { name: 'Mensual, Se cancela cuando quieras, 4,99 €' }),
   ).toBeOnTheScreen();
   expect(screen.queryByText(/días gratis/)).toBeNull();
+  // Opción A: el botón lleva el precio del plan elegido; las ventajas, en iconos.
+  expect(screen.getByRole('button', { name: 'Continuar · 19,99 €' })).toBeOnTheScreen();
+  expect(screen.getByText('Niveles 3 a 5')).toBeOnTheScreen();
 });
 
 test('el mensual explica que se renueva', async () => {
   await pintar();
   await fireEvent.press(await screen.findByRole('radio', { name: /^Mensual/ }));
-  expect(screen.getByText(/4,99 € al mes. Se renueva automáticamente/)).toBeOnTheScreen();
+  expect(screen.getByText(/4,99 € al mes. Se renueva/)).toBeOnTheScreen();
 });
 
 test('al elegir un pase el texto dice que no se renueva, y al comprarlo se cierra', async () => {
   await pintar();
   await fireEvent.press(await screen.findByRole('radio', { name: /^Pase 12 meses/ }));
   expect(screen.getByText(/No se renueva/)).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Continuar/ }));
   expect(mockRouter.back).toHaveBeenCalled();
 });
 
@@ -81,7 +84,7 @@ test('sin red explica qué pasa y no cierra', async () => {
     }),
   };
   await pintar();
-  await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
+  await fireEvent.press(await screen.findByRole('button', { name: /^Continuar/ }));
   expect(await screen.findByText(/No hay conexión/)).toBeOnTheScreen();
   expect(mockRouter.back).not.toHaveBeenCalled();
 });
