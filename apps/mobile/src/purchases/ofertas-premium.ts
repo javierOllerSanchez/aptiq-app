@@ -11,7 +11,7 @@ export function paseParaExamen(
 ): { periodo: Periodo; meses: number } | null {
   if (diasExamen === null || diasExamen < 0) return null;
   const meses = Math.max(1, Math.ceil(diasExamen / 30));
-  return { periodo: meses <= 3 ? 'tres-meses' : meses <= 6 ? 'seis-meses' : 'anual', meses };
+  return { periodo: meses <= 6 ? 'seis-meses' : 'doce-meses', meses };
 }
 
 /** Momento del aviso de fin de prueba (PAY-05): un día antes de que acabe; null si ya pasó o no hay prueba. */

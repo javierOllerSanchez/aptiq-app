@@ -9,6 +9,7 @@ import {
   type Item,
   type Level,
   levelHistory,
+  NIVEL_GRATIS,
   streak,
   type TypeCode,
   typeCodes,
@@ -135,7 +136,12 @@ export async function startToday(store: Store, now: number, premium: boolean): P
     dia: p.hoy,
     due,
     fallos: p.fallos,
-    levels: p.levels,
+    // Plan gratuito: hasta el nivel 2 (tabla «Monetización»).
+    levels: premium
+      ? p.levels
+      : (Object.fromEntries(
+          Object.entries(p.levels).map(([t, l]) => [t, Math.min(l, NIVEL_GRATIS)]),
+        ) as typeof p.levels),
     usedSeeds: await store.usedSeeds(),
   });
   return generarSinRepetir(store, specs);

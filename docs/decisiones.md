@@ -183,3 +183,9 @@ Opción A del prototipo `docs/prototipos/cuenta-perfil.html`, elegida por el pro
 
 - **Decisión:** el enunciado se queda en la instrucción y los datos se pintan con su forma: orden alfabético en fichas, comparar datos en tabla de dos columnas, códigos letra sobre símbolo con la palabra buscada en casillas vacías, cálculo directo como operación aparte. Problemas con texto (regla de tres, porcentajes) y figuras, igual que antes.
 - **Motivo:** se lee de un vistazo, como en la hoja del examen. Solo cambia cómo se ve: el motor y el texto que oye el lector de pantalla no cambian.
+
+## 2026-12-19 · Precios y plan gratis nuevos
+
+- **Decisión:** tres planes: mensual 4,99 € (se renueva), pase 6 meses 19,99 € (pago único, destacado) y pase 12 meses 29,99 € (pago único). Fuera el anual que se renueva, el pase de 3 meses y la prueba de 7 días. El plan gratis abre todos los tipos hasta el nivel 2 (antes, tres tipos básicos), con 1 Sesión de hoy al día y 1 simulacro a la semana.
+- **Motivo:** más baratos que la competencia (OpositaTest psicotécnicos 6,79 €/mes; apps específicas de Guardia Civil 10–30 €/mes; academias 30–90 €/mes), que además suele incluir temario. El anual que se renueva cobra a quien ya terminó su oposición; los pases siguen la preparación de una convocatoria. Ver lo mejor de la app (cubos, códigos, figuras) en gratis convence más que esconder tipos.
+- **En la tienda (lo hace el propietario):** en Play Console, en la suscripción `premium`: mensual a 4,99 €; plan de prepago de 6 meses a 19,99 €; nuevo plan de prepago de 12 meses a 29,99 €; desactivar el anual y el de 3 meses. En RevenueCat, en la oferta por defecto: quitar `$rc_annual` y `$rc_three_month` y añadir un paquete personalizado `pase_12_meses` con el plan de 12 meses. Quien ya tenga un anual lo conserva.

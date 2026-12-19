@@ -74,7 +74,7 @@ export {
   ANUNCIOS_DIA,
   type PlanInput,
   type RecompensaAnuncio,
-  TIPOS_GRATIS,
+  NIVEL_GRATIS,
 } from './plan/limits';
 export { buildToday, HOY_PREGUNTAS, type TodayInput } from './session/today';
 export { addDays, type DayResult, daysBetween, dueTypes, INTERVALOS } from './review/spaced';

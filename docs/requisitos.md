@@ -120,13 +120,13 @@ Prioridad: **Imprescindible** (MVP), **Importante** (justo después del lanzamie
 | | Gratis | Premium |
 | --- | --- | --- |
 | Sesión de hoy | 1 al día | Ilimitada |
-| Práctica por tipo | 3 tipos básicos | Todos los tipos y niveles |
+| Práctica por tipo | Todos los tipos, niveles 1 y 2 | Todos los tipos y niveles |
 | Simulacros con formato oficial | 1 a la semana | Ilimitados |
 | Explicaciones paso a paso | En todo lo que respondes | En todo lo que respondes |
 | Desglose y repaso de fallos | Del último simulacro | Historial completo y repetición espaciada |
 | Nivel estimado | Global | Por aptitud y tipo |
 
-Precios orientativos (a validar): mensual 7,99 €, pase 3 meses 19,99 €, pase 6 meses 29,99 €, anual 39,99 € (destacado, 7 días de prueba). El muro de pago se ofrece al terminar un simulacro, en una tarjeta del resultado debajo de la nota (decisión del 2026-11-25), nunca en el primer arranque. Los precios se configuran en RevenueCat, no en el código.
+Precios (decisión del 2026-12-19, a validar con opositores): mensual 4,99 € (se renueva), pase 6 meses 19,99 € (pago único, destacado) y pase 12 meses 29,99 € (pago único). Sin prueba gratuita: el plan gratis hace de prueba. La Sesión de hoy del plan gratis también llega hasta el nivel 2; los simulacros siguen el formato oficial sin límite de nivel. El muro de pago se ofrece al terminar un simulacro, en una tarjeta del resultado debajo de la nota (decisión del 2026-11-25), nunca en el primer arranque. Los precios se configuran en RevenueCat, no en el código.
 
 ## Riesgos principales
 

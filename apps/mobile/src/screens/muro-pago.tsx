@@ -16,9 +16,11 @@ const NOMBRES: Record<Periodo, string> = {
   mensual: 'Mensual',
   'tres-meses': 'Pase 3 meses',
   'seis-meses': 'Pase 6 meses',
+  'doce-meses': 'Pase 12 meses',
 };
-const ORDEN: Periodo[] = ['anual', 'mensual', 'tres-meses', 'seis-meses'];
-const esPase = (o: Oferta) => o.periodo === 'tres-meses' || o.periodo === 'seis-meses';
+// El pase de 6 meses va primero y elegido (2026-12-19); el anual y el de 3 meses solo si la tienda aún los ofrece.
+const ORDEN: Periodo[] = ['seis-meses', 'doce-meses', 'mensual', 'tres-meses', 'anual'];
+const esPase = (o: Oferta) => o.periodo !== 'mensual' && o.periodo !== 'anual';
 
 const MENSAJES: Record<Exclude<Resultado, 'ok'>, string | null> = {
   cancelada: null, // La persona lo ha decidido: no hay nada que explicar.
@@ -158,10 +160,10 @@ export function MuroPago() {
           {ofertas.map((o) => {
             const on = o.id === elegida;
             const detalle = esPase(o)
-              ? 'Pago único, no se renueva'
+              ? ['Pago único', o.porMes && `${o.porMes} al mes`].filter(Boolean).join(' · ')
               : o.periodo === 'anual'
                 ? o.porMes && `${o.porMes} al mes`
-                : null;
+                : 'Se cancela cuando quieras';
             return (
               <PressScale
                 key={o.id}

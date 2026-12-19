@@ -17,7 +17,7 @@ export interface Plan {
 
 export const PLAN_GRATIS: Plan = { premium: false, hasta: null, renueva: false, gestionUrl: null };
 
-export type Periodo = 'mensual' | 'anual' | 'tres-meses' | 'seis-meses';
+export type Periodo = 'mensual' | 'anual' | 'tres-meses' | 'seis-meses' | 'doce-meses';
 
 export interface Oferta {
   /** Identificador del paquete en RevenueCat. */

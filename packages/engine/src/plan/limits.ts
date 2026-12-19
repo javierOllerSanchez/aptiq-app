@@ -1,9 +1,13 @@
 import { mondayOf } from '../progress/history';
 import { addDays } from '../review/spaced';
 import { type TypeCode, typeCodes } from '../taxonomy';
+import type { Level } from '../types';
 
-/** Tipos abiertos en el plan gratuito (decisión del propietario, fase 7). */
-export const TIPOS_GRATIS: readonly TypeCode[] = ['NUM.SERIE', 'DAT.COMPARA', 'VER.ORDEN'];
+/**
+ * Nivel más alto del plan gratuito: todos los tipos, hasta este nivel (decisión del propietario,
+ * 2026-12-19; antes, tres tipos básicos). Los simulacros no se limitan: son el formato oficial.
+ */
+export const NIVEL_GRATIS: Level = 2;
 
 export interface PlanInput {
   premium: boolean;
@@ -23,18 +27,34 @@ export interface Allowance {
   /** Lunes en que vuelve el simulacro gratuito; null si ya está disponible. */
   proximoSimulacro: string | null;
   tipos: readonly TypeCode[];
+  /** Nivel más alto de las preguntas de práctica y de la Sesión de hoy. */
+  nivelMax: Level;
 }
 
 /** Qué puede hacer el usuario hoy (tabla «Monetización»): gratis 1 Sesión de hoy al día y 1 simulacro por semana. */
-export function allowance({ premium, hoy, sesionHoyHecha, sesionExtra = false, diasSimulacro }: PlanInput): Allowance {
-  if (premium) return { sesionHoy: true, simulacro: true, proximoSimulacro: null, tipos: typeCodes };
+export function allowance({
+  premium,
+  hoy,
+  sesionHoyHecha,
+  sesionExtra = false,
+  diasSimulacro,
+}: PlanInput): Allowance {
+  if (premium)
+    return {
+      sesionHoy: true,
+      simulacro: true,
+      proximoSimulacro: null,
+      tipos: typeCodes,
+      nivelMax: 5,
+    };
   const lunes = mondayOf(hoy);
   const simulacro = !diasSimulacro.some((d) => mondayOf(d) === lunes);
   return {
     sesionHoy: !sesionHoyHecha || sesionExtra,
     simulacro,
     proximoSimulacro: simulacro ? null : addDays(lunes, 7),
-    tipos: TIPOS_GRATIS,
+    tipos: typeCodes,
+    nivelMax: NIVEL_GRATIS,
   };
 }
 

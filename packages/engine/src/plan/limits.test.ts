@@ -3,20 +3,21 @@ import { expect, test } from 'vitest';
 
 import { addDays } from '../review/spaced';
 import { typeCodes } from '../taxonomy';
-import { allowance, anuncio, ANUNCIOS_DIA, TIPOS_GRATIS } from './limits';
+import { allowance, anuncio, ANUNCIOS_DIA, NIVEL_GRATIS } from './limits';
 
 // Fase 7 · T1 (PAY-01, tabla «Monetización»): qué permite el plan gratuito.
 
 const base = { premium: false, hoy: '2026-11-18', sesionHoyHecha: false, diasSimulacro: [] };
 
-test('gratis: tres tipos básicos, 1 Sesión de hoy al día y 1 simulacro a la semana', () => {
-  expect(TIPOS_GRATIS).toEqual(['NUM.SERIE', 'DAT.COMPARA', 'VER.ORDEN']);
+test('gratis: todos los tipos hasta el nivel 2, 1 Sesión de hoy al día y 1 simulacro a la semana', () => {
+  expect(NIVEL_GRATIS).toBe(2);
   const a = allowance(base);
   expect(a).toEqual({
     sesionHoy: true,
     simulacro: true,
     proximoSimulacro: null,
-    tipos: TIPOS_GRATIS,
+    tipos: typeCodes,
+    nivelMax: 2,
   });
 });
 
@@ -42,7 +43,13 @@ test('Premium: todo abierto, sin límites', () => {
     sesionHoyHecha: true,
     diasSimulacro: ['2026-11-18'],
   });
-  expect(a).toEqual({ sesionHoy: true, simulacro: true, proximoSimulacro: null, tipos: typeCodes });
+  expect(a).toEqual({
+    sesionHoy: true,
+    simulacro: true,
+    proximoSimulacro: null,
+    tipos: typeCodes,
+    nivelMax: 5,
+  });
 });
 
 test('propiedad: con un simulacro hecho, el próximo es siempre un lunes de 1 a 7 días después', () => {

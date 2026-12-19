@@ -9,6 +9,9 @@ const PERIODOS: Partial<Record<PACKAGE_TYPE, Periodo>> = {
   [PACKAGE_TYPE.SIX_MONTH]: 'seis-meses',
 };
 
+/** Identificador del paquete del pase de 12 meses en RevenueCat (paquete personalizado). */
+export const PASE_12 = 'pase_12_meses';
+
 /** Compras reales con RevenueCat (PAY-01, PAY-02, PAY-03). `clave` es la clave pública del SDK, no un secreto. */
 export function createRevenueCat(clave: string): PurchasesApi {
   Purchases.configure({ apiKey: clave });
@@ -20,7 +23,8 @@ export function createRevenueCat(clave: string): PurchasesApi {
       const actual = (await Purchases.getOfferings()).current;
       paquetes = actual?.availablePackages ?? [];
       return paquetes.flatMap((p): Oferta[] => {
-        const periodo = PERIODOS[p.packageType];
+        // El pase de 12 meses es un paquete propio: `$rc_annual` es el anual que se renueva.
+        const periodo = p.identifier === PASE_12 ? 'doce-meses' : PERIODOS[p.packageType];
         return periodo
           ? [
               {

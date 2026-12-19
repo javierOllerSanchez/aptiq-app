@@ -40,24 +40,33 @@ beforeEach(() => {
   mockApi = createLocalPurchases();
 });
 
-test('muestra los cuatro planes con el anual elegido y su prueba gratuita', async () => {
+test('muestra los tres planes con el pase de 6 meses elegido y sin prueba gratuita', async () => {
   await pintar();
   expect(
     await screen.findByRole('radio', {
-      name: 'Anual, 7 días gratis, 3,33 € al mes, 39,99 €',
+      name: 'Pase 6 meses, Pago único · 3,33 € al mes, 19,99 €',
       checked: true,
     }),
   ).toBeOnTheScreen();
-  expect(screen.getAllByRole('radio')).toHaveLength(4);
-  expect(screen.getByRole('button', { name: 'Probar 7 días gratis' })).toBeOnTheScreen();
+  expect(screen.getAllByRole('radio')).toHaveLength(3);
   expect(
-    screen.getByText(/Si no cancelas antes de que acaben los 7 días, se cobran 39,99 € al año/),
+    screen.getByRole('radio', { name: 'Pase 12 meses, Pago único · 2,50 € al mes, 29,99 €' }),
   ).toBeOnTheScreen();
+  expect(
+    screen.getByRole('radio', { name: 'Mensual, Se cancela cuando quieras, 4,99 €' }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText(/días gratis/)).toBeNull();
+});
+
+test('el mensual explica que se renueva', async () => {
+  await pintar();
+  await fireEvent.press(await screen.findByRole('radio', { name: /^Mensual/ }));
+  expect(screen.getByText(/4,99 € al mes. Se renueva automáticamente/)).toBeOnTheScreen();
 });
 
 test('al elegir un pase el texto dice que no se renueva, y al comprarlo se cierra', async () => {
   await pintar();
-  await fireEvent.press(await screen.findByRole('radio', { name: /^Pase 3 meses/ }));
+  await fireEvent.press(await screen.findByRole('radio', { name: /^Pase 12 meses/ }));
   expect(screen.getByText(/No se renueva/)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
   expect(mockRouter.back).toHaveBeenCalled();
@@ -72,7 +81,7 @@ test('sin red explica qué pasa y no cierra', async () => {
     }),
   };
   await pintar();
-  await fireEvent.press(await screen.findByRole('button', { name: 'Probar 7 días gratis' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
   expect(await screen.findByText(/No hay conexión/)).toBeOnTheScreen();
   expect(mockRouter.back).not.toHaveBeenCalled();
 });
@@ -107,11 +116,11 @@ test('al pie enlaza Términos de uso y Privacidad de la web (Apple, norma 3.1.2)
 });
 
 test('desde la oferta de Inicio llega elegido el pase recomendado (PAY-04)', async () => {
-  mockParams = { plan: 'tres-meses' };
+  mockParams = { plan: 'doce-meses' };
   await pintar();
   expect(
     await screen.findByRole('radio', {
-      name: 'Pase 3 meses, Pago único, no se renueva, 19,99 €',
+      name: 'Pase 12 meses, Pago único · 2,50 € al mes, 29,99 €',
       checked: true,
     }),
   ).toBeOnTheScreen();

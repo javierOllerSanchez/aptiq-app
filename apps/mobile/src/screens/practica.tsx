@@ -1,4 +1,4 @@
-import { type Item, taxonomy, type TypeCode } from '@aptiq/engine';
+import { type Item, type Level, taxonomy, type TypeCode } from '@aptiq/engine';
 import { tokens } from '@aptiq/tokens';
 import {
   Button,
@@ -86,7 +86,8 @@ export function Practica() {
           aptitude: aptitud,
           types: permitidos,
           sessionSeed: `p-${Date.now()}`,
-          levelFor: (t) => levels[t],
+          // Plan gratuito: hasta el nivel 2 (tabla «Monetización»).
+          levelFor: (t) => Math.min(levels[t], a.nivelMax) as Level,
         }),
       );
     })();

@@ -4,10 +4,10 @@ import { avisoFinPrueba, paseParaExamen } from './ofertas-premium';
 
 test('el pase recomendado depende de lo que falta para el examen', () => {
   expect(paseParaExamen(null)).toBeNull();
-  expect(paseParaExamen(20)).toEqual({ periodo: 'tres-meses', meses: 1 });
-  expect(paseParaExamen(90)).toEqual({ periodo: 'tres-meses', meses: 3 });
+  expect(paseParaExamen(20)).toEqual({ periodo: 'seis-meses', meses: 1 });
+  expect(paseParaExamen(90)).toEqual({ periodo: 'seis-meses', meses: 3 });
   expect(paseParaExamen(150)).toEqual({ periodo: 'seis-meses', meses: 5 });
-  expect(paseParaExamen(400)).toEqual({ periodo: 'anual', meses: 14 });
+  expect(paseParaExamen(400)).toEqual({ periodo: 'doce-meses', meses: 14 });
 });
 
 test('el aviso de fin de prueba es un día antes y solo en la prueba', () => {

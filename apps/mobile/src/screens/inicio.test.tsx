@@ -66,7 +66,7 @@ test('sin fecha de examen no hay cuenta atrás', async () => {
   expect(screen.queryByText(/examen en/)).toBeNull();
 });
 
-test('plan gratuito: candados, Sesión de hoy hecha y simulacro de la semana gastado llevan al muro (fase 7)', async () => {
+test('plan gratuito: sin candados (todos los tipos), Sesión de hoy hecha y simulacro de la semana gastado llevan al muro (fase 7)', async () => {
   mockStore = createMemoryStore();
   await mockStore.setSetting('sesion_hoy', diaLocal(Date.now()));
   await mockStore.saveAttempt({
@@ -84,10 +84,12 @@ test('plan gratuito: candados, Sesión de hoy hecha y simulacro de la semana gas
   expect(await screen.findByText(/Próximo gratuito el lunes/)).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Empezar' })).toBeNull();
   expect(screen.getByText('Mañana, otra')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Otra sesión, sin límites, con Premium' })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Abstracta, incluido en Premium' }));
-  expect(router.push).toHaveBeenCalledWith('/muro-pago');
-  expect(screen.getByRole('button', { name: /^Numérica, / })).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: 'Otra sesión, sin límites, con Premium' }),
+  ).toBeOnTheScreen();
+  // Desde 2026-12-19 el plan gratuito tiene todos los tipos (hasta el nivel 2): ninguna aptitud cerrada.
+  expect(screen.queryByRole('button', { name: /incluido en Premium/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Abstracta, / })).toBeOnTheScreen();
 });
 
 // Fase 10 · ADS-01: con la Sesión de hoy hecha, otra con un anuncio.
@@ -100,7 +102,9 @@ test('plan gratuito: un anuncio abre otra Sesión de hoy', async () => {
       <Inicio />
     </SafeAreaProvider>,
   );
-  await fireEvent.press(await screen.findByRole('button', { name: 'Otra sesión viendo un anuncio' }));
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Otra sesión viendo un anuncio' }),
+  );
   expect(router.push).toHaveBeenCalledWith('/practica');
   expect(await mockStore.getSetting('sesion_extra')).toBe(diaLocal(Date.now()));
 });
