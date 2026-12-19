@@ -2,9 +2,11 @@ import { tokens } from '@aptiq/tokens';
 import {
   Button,
   entrada,
-  GlassCard,
   Icon,
   IconTile,
+  AvisoPunto,
+  PressScale,
+  Rotulo,
   ListRow,
   PaperBackground,
   SettingsGroup,
@@ -25,8 +27,13 @@ import { fechaCorta } from '@/history/rows';
 import { usePlan } from '@/purchases/provider';
 import { AyudaLegal, PieLegal } from '@/screens/ayuda-legal';
 import { FechaExamen } from '@/screens/fecha-examen';
+import { FichaPerfil } from '@/screens/perfil';
+import { BarraVolver } from '@/screens/invitaciones';
+import { faltaInvitar } from '@/invitaciones/invitaciones';
+import { Logros } from '@/screens/logros';
 import { Recordatorio } from '@/screens/recordatorio';
 import { Sonidos } from '@/screens/sonidos';
+import { TarjetaNivel } from '@/screens/tarjeta-nivel';
 import { TabSpacer } from '@/screens/tab-spacer';
 import { TuPlan } from '@/screens/tu-plan';
 
@@ -39,19 +46,23 @@ export function Cuenta() {
   const { auth, session } = useAuth();
   const { plan } = usePlan();
   const reduce = useReducedMotion();
-  const conSesion = !!auth && !!session;
   let orden = 0;
   const entra = () => entrada(orden++, reduce);
 
   return (
     <PaperBackground scroll style={styles.content}>
-      <Animated.View entering={entra()}>
-        <Text variant="screenTitle" accessibilityRole="header">
-          Cuenta
-        </Text>
+      <Animated.View entering={entra()} style={styles.cabecera}>
+        <Rotulo texto="cuenta" marcada={5} etiqueta="Cuenta" />
+        <Acciones invitar={!!auth} />
       </Animated.View>
       <Animated.View entering={entra()}>
-        <Perfil email={conSesion ? (session?.user.email ?? '') : null} premium={plan.premium} />
+        <FichaPerfil premium={plan.premium} />
+      </Animated.View>
+      <Animated.View entering={entra()}>
+        <TarjetaNivel />
+      </Animated.View>
+      <Animated.View entering={entra()}>
+        <Logros />
       </Animated.View>
       {!plan.premium && (
         <Animated.View entering={entra()}>
@@ -69,6 +80,66 @@ export function Cuenta() {
         </Text>
       )}
 
+      <TabSpacer />
+    </PaperBackground>
+  );
+}
+
+/**
+ * Invitar y ajustes, arriba a la derecha (prototipo `cuenta-invitar.html`, 2026-12-18), en una
+ * píldora como la de la racha y el nivel de Inicio. Invitar lleva un punto rojo con onda
+ * mientras no hayas invitado a nadie.
+ */
+function Acciones({ invitar }: { invitar: boolean }) {
+  const store = useStore();
+  const [aviso, setAviso] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (invitar) faltaInvitar(store).then(setAviso);
+    }, [invitar, store]),
+  );
+  return (
+    <View style={styles.acciones}>
+      {invitar && (
+        <>
+          <PressScale
+            accessibilityRole="button"
+            accessibilityLabel={
+              aviso
+                ? 'Invitar a un compañero. Aún no has invitado a nadie'
+                : 'Invitar a un compañero'
+            }
+            onPress={() => router.push('/invitar')}
+            style={styles.accion}
+          >
+            <Icon name="invite" />
+            {aviso && <AvisoPunto />}
+          </PressScale>
+          <View style={styles.separador} />
+        </>
+      )}
+      <PressScale
+        accessibilityRole="button"
+        accessibilityLabel="Ajustes"
+        onPress={() => router.push('/ajustes')}
+        style={styles.accion}
+      >
+        <Icon name="settings" />
+      </PressScale>
+    </View>
+  );
+}
+
+/** Ajustes (desde el engranaje de Cuenta): preferencias, tu cuenta o tu plan, ayuda y privacidad. */
+export function Ajustes() {
+  const { auth, session } = useAuth();
+  const reduce = useReducedMotion();
+  const conSesion = !!auth && !!session;
+  let orden = 0;
+  const entra = () => entrada(orden++, reduce);
+  return (
+    <PaperBackground scroll style={styles.content}>
+      <BarraVolver titulo="Ajustes" />
       <Animated.View entering={entra()} style={styles.seccion}>
         <Etiqueta>Preferencias</Etiqueta>
         <SettingsGroup>
@@ -109,62 +180,6 @@ function Etiqueta({ children }: { children: string }) {
   );
 }
 
-/** Ficha del opositor: inicial, correo o «Aún sin cuenta», desde cuándo practica y su plan. */
-function Perfil({ email, premium }: { email: string | null; premium: boolean }) {
-  const store = useStore();
-  const [desde, setDesde] = useState<number | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      Promise.all([store.sessions(), store.attempts()]).then(([s, a]) => {
-        const fechas = [...s.map((x) => x.creada), ...a.map((x) => x.empezado)];
-        setDesde(fechas.length ? Math.min(...fechas) : null);
-      });
-    }, [store]),
-  );
-  const inicial = email ? email.trim().charAt(0).toUpperCase() : '?';
-  const detalle = !email
-    ? 'Tu progreso se guarda solo en este móvil'
-    : desde
-      ? `Practicando desde el ${fechaCorta(desde)}`
-      : 'Cuenta creada';
-  return (
-    <GlassCard style={styles.perfil}>
-      <View
-        style={styles.avatar}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Text variant="questionTitle" color="highlighter" maxFontSizeMultiplier={1}>
-          {inicial}
-        </Text>
-        <View style={styles.avatarPunto} />
-      </View>
-      <View style={styles.flex}>
-        <Text variant="bodyStrong" numberOfLines={1}>
-          {email ?? 'Aún sin cuenta'}
-        </Text>
-        <Text variant="caption" color="graphiteStrong">
-          {detalle}
-        </Text>
-        <View style={styles.chips}>
-          <Chip>Guardia Civil</Chip>
-          <Chip destacado={premium}>{premium ? 'Premium' : 'Plan gratuito'}</Chip>
-        </View>
-      </View>
-    </GlassCard>
-  );
-}
-
-function Chip({ children, destacado = false }: { children: string; destacado?: boolean }) {
-  return (
-    <View style={[styles.chip, destacado && styles.chipDestacado]}>
-      <Text variant="label" maxFontSizeMultiplier={1.2}>
-        {children}
-      </Text>
-    </View>
-  );
-}
-
 /** Premium como tarjeta de tinta (solo con el plan gratuito): el único amarillo grande de Cuenta. */
 function TarjetaPremium() {
   const { api } = usePlan();
@@ -191,6 +206,7 @@ function TarjetaPremium() {
           'Sesión de hoy y simulacros ilimitados',
           'Las cinco aptitudes y todos los niveles',
           'Nivel por aptitud e historial completo',
+          'Sin anuncios',
         ].map((v) => (
           <View key={v} style={styles.ventaja}>
             <View style={styles.punto} />
@@ -309,6 +325,34 @@ function GuardarProgreso() {
 }
 
 /** Con sesión: sincronización, plan, exportar, cerrar sesión y borrar cuenta. */
+/** Con qué correo entras y desde cuándo practicas (antes, en la ficha de Cuenta). */
+function Correo() {
+  const store = useStore();
+  const { session } = useAuth();
+  const [desde, setDesde] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      Promise.all([store.sessions(), store.attempts()]).then(([s, a]) => {
+        const fechas = [...s.map((x) => x.creada), ...a.map((x) => x.empezado)];
+        setDesde(fechas.length ? Math.min(...fechas) : null);
+      });
+    }, [store]),
+  );
+  return (
+    <View style={styles.fila} accessible>
+      <IconTile name="mail" />
+      <View style={styles.flex}>
+        <Text variant="bodyStrong" numberOfLines={1}>
+          {session?.user.email ?? ''}
+        </Text>
+        <Text variant="caption" color="graphite">
+          {desde ? `Practicando desde el ${fechaCorta(desde)}` : 'Cuenta creada'}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function TuCuenta() {
   const { auth, status, syncNow } = useAuth();
   const [saliendo, setSaliendo] = useState(false);
@@ -358,6 +402,7 @@ function TuCuenta() {
   return (
     <>
       <SettingsGroup>
+        <Correo />
         <View style={styles.fila} accessible accessibilityLiveRegion="polite">
           <IconTile name="cloud" />
           <View style={styles.flex}>
@@ -440,42 +485,29 @@ function TuCuenta() {
 
 const styles = StyleSheet.create({
   content: { gap: tokens.spacing.l },
-  flex: { flex: 1 },
-  seccion: { gap: tokens.spacing.s },
-  perfil: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.l },
-  avatar: {
-    width: tokens.size.avatar,
-    height: tokens.size.avatar,
-    borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarPunto: {
-    position: 'absolute',
-    right: -tokens.border.selected,
-    bottom: -tokens.border.selected,
-    width: tokens.size.streakBubble,
-    height: tokens.size.streakBubble,
-    borderRadius: tokens.radius.pill,
-    backgroundColor: tokens.color.highlighter,
-    borderWidth: tokens.border.selected,
-    borderColor: tokens.color.ink,
-  },
-  chips: {
+  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  acciones: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: tokens.spacing.xs,
-    marginTop: tokens.spacing.s,
-  },
-  chip: {
-    paddingHorizontal: tokens.spacing.s,
-    paddingVertical: tokens.spacing.xs / 2,
+    alignItems: 'center',
+    minHeight: tokens.size.touchMin,
     borderRadius: tokens.radius.pill,
     borderWidth: tokens.border.default,
     borderColor: tokens.color.ink,
+    backgroundColor: tokens.color.paperCard,
   },
-  chipDestacado: { backgroundColor: tokens.color.highlighter },
+  accion: {
+    width: tokens.size.touchMin + tokens.spacing.xs,
+    height: tokens.size.touchMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  separador: {
+    width: tokens.border.hairline,
+    height: tokens.size.icon,
+    backgroundColor: tokens.color.line,
+  },
+  flex: { flex: 1 },
+  seccion: { gap: tokens.spacing.s },
   premium: {
     gap: tokens.spacing.m,
     padding: tokens.spacing.xl,

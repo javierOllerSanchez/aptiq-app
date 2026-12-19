@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Dónde va el nivel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFEEE9; --card:#FBFAF6; --ink:#121316; --graphite:#5E6066; --gs:#4A4C52; --line:#D9D7CF; --hl:#DBFF3E;
+    --ui:'Instrument Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px 16px; background:#E4E3DD; font-family:var(--ui); color:var(--ink);
+    display:flex; flex-wrap:wrap; gap:28px; justify-content:center; }
+  .col h1 { font-size:18px; margin:0 0 4px; }
+  .col > p { font-size:13px; color:var(--gs); margin:0 0 12px; max-width:375px; line-height:1.45; }
+  .tel { width:375px; padding:20px 20px 28px; border-radius:32px; background-color:var(--paper);
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px);
+    background-size:24px 24px; display:flex; flex-direction:column; gap:16px; }
+  .mono { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--graphite); }
+  .cab { display:flex; align-items:center; justify-content:space-between; min-height:44px; }
+  .logo { font-weight:700; font-size:26px; letter-spacing:-.03em; }
+  .info { width:22px; height:22px; border:2px solid var(--ink); border-radius:50%; }
+  .carta { padding:20px; border-radius:22px; background:var(--card); border:1px solid var(--line); }
+  .hoy { display:flex; gap:16px; align-items:center; }
+  .anillo { width:72px; height:72px; border-radius:50%; border:7px solid rgba(18,19,22,.1); display:grid; place-items:center; font-weight:700; font-size:20px; }
+  .hoy h2 { margin:0; font-size:21px; }
+  .btn { margin-top:14px; min-height:50px; border-radius:14px; border:1.5px solid var(--ink); background:var(--hl); font:700 16px var(--ui); display:grid; place-items:center; }
+  .sim { background:var(--ink); color:var(--paper); border-color:var(--ink); display:flex; justify-content:space-between; align-items:center; }
+  .sim strong { font-size:26px; letter-spacing:-.02em; } .sim .mono { color:rgba(239,238,233,.72); }
+  .sim .b { border:1.5px solid var(--paper); border-radius:14px; padding:10px 16px; font-weight:600; }
+  .rejilla { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .apt { height:92px; border-radius:18px; border:1px solid; padding:14px; font-weight:600; font-size:15px; display:flex; flex-direction:column; justify-content:space-between; }
+  .dots { display:flex; gap:4px; } .dots i { width:10px; height:10px; border-radius:50%; border:2px solid; opacity:.5; } .dots i.f { opacity:1; background:currentColor; }
+  .sub { font-size:13px; color:var(--gs); }
+  .chev { width:8px; height:8px; border-right:2px solid var(--ink); border-top:2px solid var(--ink); transform:rotate(45deg); }
+
+  /* A: encabezado de la sección de aptitudes */
+  .nivelA { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .nivelA .n { font-weight:700; font-size:30px; letter-spacing:-.02em; line-height:1; }
+  .nivelA .de { font-family:var(--mono); font-weight:600; font-size:13px; color:var(--graphite); }
+  .nivelA .sub { margin-left:auto; }
+  .mini { display:flex; gap:3px; margin-top:8px; } .mini b { flex:1; height:6px; border-radius:2px; background:rgba(18,19,22,.12); overflow:hidden; } .mini b i { display:block; height:100%; background:var(--ink); }
+
+  /* B: píldora en la cabecera */
+  .pildora { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:99px; border:1.5px solid var(--ink); background:var(--card); }
+  .pildora span { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.08em; color:var(--gs); }
+  .pildora strong { font-size:15px; }
+
+  /* C: fila fina */
+  .filaC { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:16px; background:var(--card); border:1px solid var(--line); }
+  .filaC .n { font-weight:700; font-size:21px; }
+  .filaC div { flex:1; }
+</style>
+</head>
+<body>
+
+<div class="col">
+  <h1>A · Con las aptitudes (recomendada)</h1>
+  <p>El nivel global encabeza la sección de aptitudes, que son las que lo forman. Desaparece una tarjeta y lo general y el detalle se leen juntos.</p>
+  <div class="tel">
+    <div class="cab"><span class="logo">aptiq</span><span class="info"></span></div>
+    <div class="carta"><div class="hoy"><div class="anillo">0</div><div><div class="mono">Objetivo de hoy</div><h2>Sesión de hoy</h2></div></div><div class="btn">Empezar sesión de hoy</div></div>
+    <div class="carta sim"><div><div class="mono">Simulacro oficial</div><strong>80</strong> <span class="mono">preg.</span> <strong>55</strong> <span class="mono">min</span></div><span class="b">Empezar</span></div>
+    <div>
+      <div class="mono">Tu nivel · orientativo</div>
+      <div class="nivelA" style="margin-top:6px"><span class="n">1,1</span><span class="de">DE 5</span><span class="sub">0,9 para el nivel 2</span></div>
+      <div class="mini"><b><i style="width:100%"></i></b><b><i style="width:10%"></i></b><b></b><b></b><b></b></div>
+    </div>
+    <div class="rejilla">
+      <div class="apt" style="background:#DCE5F3;border-color:#2D5AA026;color:#2D5AA0"><span style="color:var(--ink)">Numérica</span><span class="dots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="apt" style="background:#F3DFE6;border-color:#9C3F6526;color:#9C3F65"><span style="color:var(--ink)">Verbal</span><span class="dots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <h1>B · En la cabecera, como la racha</h1>
+  <p>Una píldora junto al logotipo; al tocarla abre Historial con la evolución. Inicio queda centrado en practicar.</p>
+  <div class="tel">
+    <div class="cab"><span class="logo">aptiq</span><span style="display:flex;gap:10px;align-items:center"><span class="pildora"><span>NIVEL</span><strong>1,1</strong></span><span class="info"></span></span></div>
+    <div class="carta"><div class="hoy"><div class="anillo">0</div><div><div class="mono">Objetivo de hoy</div><h2>Sesión de hoy</h2></div></div><div class="btn">Empezar sesión de hoy</div></div>
+    <div class="carta sim"><div><div class="mono">Simulacro oficial</div><strong>80</strong> <span class="mono">preg.</span> <strong>55</strong> <span class="mono">min</span></div><span class="b">Empezar</span></div>
+    <div class="mono">Practica por aptitud</div>
+    <div class="rejilla">
+      <div class="apt" style="background:#DCE5F3;border-color:#2D5AA026;color:#2D5AA0"><span style="color:var(--ink)">Numérica</span><span class="dots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="apt" style="background:#F3DFE6;border-color:#9C3F6526;color:#9C3F65"><span style="color:var(--ink)">Verbal</span><span class="dots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <h1>C · Fila fina</h1>
+  <p>Sigue en su sitio, pero en una sola línea con acceso a Historial. Ocupa un tercio de la tarjeta actual.</p>
+  <div class="tel">
+    <div class="cab"><span class="logo">aptiq</span><span class="info"></span></div>
+    <div class="carta"><div class="hoy"><div class="anillo">0</div><div><div class="mono">Objetivo de hoy</div><h2>Sesión de hoy</h2></div></div><div class="btn">Empezar sesión de hoy</div></div>
+    <div class="filaC"><span class="n">1,1</span><div><div class="mono">Tu nivel · de 5</div><div class="sub">0,9 para el nivel 2</div></div><span class="chev"></span></div>
+    <div class="carta sim"><div><div class="mono">Simulacro oficial</div><strong>80</strong> <span class="mono">preg.</span> <strong>55</strong> <span class="mono">min</span></div><span class="b">Empezar</span></div>
+    <div class="mono">Practica por aptitud</div>
+    <div class="rejilla">
+      <div class="apt" style="background:#DCE5F3;border-color:#2D5AA026;color:#2D5AA0"><span style="color:var(--ink)">Numérica</span><span class="dots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="apt" style="background:#F3DFE6;border-color:#9C3F6526;color:#9C3F65"><span style="color:var(--ink)">Verbal</span><span class="dots"><i class="f"></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

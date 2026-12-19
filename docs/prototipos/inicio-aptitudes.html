@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Símbolos de aptitud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EFEEE9; --card: #FBFAF6; --ink: #121316; --graphite: #5E6066; --graphite-s: #4A4C52;
+    --line: #D9D7CF; --seal: #E8432A; --seal-t: #C2311B;
+    --ui: 'Instrument Sans', system-ui, sans-serif; --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px; background: #E4E3DD; font-family: var(--ui); color: var(--ink); }
+  .fila { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+  .col h1, .muestra h1 { font-size: 18px; margin: 0 0 4px; }
+  .col p, .muestra p { font-size: 13px; color: var(--graphite-s); margin: 0 0 12px; max-width: 375px; line-height: 1.45; }
+  .muestra { max-width: 782px; margin: 0 auto 40px; }
+  .muestra p { max-width: none; }
+  .simbolos { display: flex; gap: 12px; }
+  .sim { flex: 1; padding: 20px 8px 14px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .sim span { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--graphite-s); }
+  .tel { width: 375px; padding: 24px 20px 32px; border-radius: 32px; background-color: var(--paper);
+    background-image: linear-gradient(rgba(18,19,22,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(18,19,22,.045) 1px, transparent 1px);
+    background-size: 24px 24px; }
+  .mono { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--graphite); }
+  .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .casilla { position: relative; overflow: hidden; min-height: 112px; padding: 16px; border-radius: 18px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px; border: 1px solid; }
+  .fondo { position: absolute; right: -10px; bottom: -10px; pointer-events: none; }
+  .casilla > :not(.fondo) { position: relative; }
+  .cab { display: flex; gap: 8px; align-items: flex-start; }
+  .cab strong { flex: 1; font-weight: 600; font-size: 17px; line-height: 1.2; }
+  .pct { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+  .pista { height: 8px; border-radius: 99px; overflow: hidden; }
+  .relleno { height: 100%; border-radius: 99px; }
+  .candado { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    padding: 4px 10px 4px 8px; border-radius: 99px; background: var(--card); }
+  .candado span { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; color: var(--graphite-s); }
+  .reforzar { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; color: var(--seal-t); }
+  .emblema { display: flex; flex-direction: column; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="muestra">
+  <h1>Símbolos propios de Aptiq</h1>
+  <p>Construidos como el logotipo: trazo grueso con puntas redondas, burbujas y rectas, y en cada uno una sola pieza «marcada» (rellena), igual que la burbuja marcada de la p. Numérica: porcentaje. Verbal: «ab» con las letras del logotipo. Atención: ojo con la pupila marcada. Abstracta: matriz de figuras con la respuesta marcada. Espacial: cubo con una cara marcada.</p>
+  <div class="simbolos" id="m"></div>
+</div>
+
+<div class="fila">
+  <div class="col">
+    <h1>B2 · Símbolo grande</h1>
+    <p>El símbolo entero, grande, asomando por la esquina. Se reconoce sin recortarlo.</p>
+    <div class="tel"><div class="mono">Practica por aptitud</div><div class="rejilla" id="b"></div></div>
+  </div>
+  <div class="col">
+    <h1>C · Emblema</h1>
+    <p>El símbolo pequeño y nítido junto al nombre, como un sello de cada aptitud. Más legible; menos decorativo.</p>
+    <div class="tel"><div class="mono">Practica por aptitud</div><div class="rejilla" id="c"></div></div>
+  </div>
+</div>
+
+<script>
+// Caja de 64. Trazo: lo que se dibuja con línea. Marca: la pieza rellena.
+const S = {
+  numerica: {
+    trazo: 'M50 10L14 54M37 46a9 9 0 1 0 18 0a9 9 0 1 0-18 0',
+    marca: 'M9 18a9 9 0 1 0 18 0a9 9 0 1 0-18 0',
+  },
+  verbal: {
+    trazo: 'M3 40a11 11 0 1 0 22 0a11 11 0 1 0-22 0M25 29v22M39 10v41',
+    marca: 'M39 40a11 11 0 1 0 22 0a11 11 0 1 0-22 0',
+  },
+  atencion: {
+    trazo: 'M5 32Q32 4 59 32Q32 60 5 32Z',
+    marca: 'M23 32a9 9 0 1 0 18 0a9 9 0 1 0-18 0',
+  },
+  abstracta: {
+    trazo: 'M8 18a10 10 0 1 0 20 0a10 10 0 1 0-20 0M46 8L56.5 27h-21ZM8.5 36.5h19v19h-19Z',
+    marca: 'M36 46a10 10 0 1 0 20 0a10 10 0 1 0-20 0',
+  },
+  espacial: {
+    trazo: 'M32 8L53 20V44L32 56L11 44V20ZM32 32V56',
+    marca: 'M32 8L53 20L32 32L11 20Z',
+  },
+};
+const APT = [
+  { id: 'numerica', label: 'Numérica', pct: 20, tint: '#DCE5F3', deep: '#2D5AA0' },
+  { id: 'verbal', label: 'Verbal', pct: 15, tint: '#F3DFE6', deep: '#9C3F65' },
+  { id: 'atencion', label: 'Atención y percepción', pct: 12, tint: '#DCEBDF', deep: '#2F7650', weak: true },
+  { id: 'abstracta', label: 'Abstracta', tint: '#E5DFF3', deep: '#5E47A0', locked: true },
+  { id: 'espacial', label: 'Espacial', tint: '#F3E3CF', deep: '#A3591F', locked: true },
+];
+const simbolo = (id, size, c, op = 1, cls = '') =>
+  `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 64 64" opacity="${op}">
+    <path d="${S[id].marca}" fill="${c}" stroke="${c}" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="${S[id].trazo}" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4C52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+function casilla(a, modo) {
+  const bg = a.locked ? 'transparent' : a.tint;
+  const borde = a.locked ? a.deep + '40' : a.deep + '26';
+  const cuerpo = a.locked
+    ? `<div class="candado">${LOCK}<span>PREMIUM</span></div>`
+    : `<div class="pista" style="${modo === 'b' ? 'margin-right:52px;' : ''}background:${a.deep}22"><div class="relleno" style="width:${a.pct}%;background:${a.weak ? 'var(--seal)' : a.deep}"></div></div>`
+      + (a.weak ? '<div class="reforzar">A REFORZAR</div>' : '');
+  const pct = a.locked ? '' : `<span class="pct" style="color:${a.weak ? 'var(--seal-t)' : 'var(--ink)'}">${a.pct} %</span>`;
+  const cab = modo === 'b'
+    ? `<div class="cab"><strong>${a.label}</strong>${pct}</div>`
+    : `<div class="emblema"><div class="cab">${simbolo(a.id, 32, a.deep, a.locked ? 0.55 : 1)}<span style="flex:1"></span>${pct}</div><strong style="font-weight:600;font-size:17px;line-height:1.2">${a.label}</strong></div>`;
+  const fondo = modo === 'b' ? simbolo(a.id, 76, a.deep, a.locked ? 0.16 : 0.24, 'fondo') : '';
+  return `<div class="casilla" style="background:${bg};border-color:${borde}">${fondo}${cab}${cuerpo}</div>`;
+}
+document.getElementById('m').innerHTML = APT.map((a) =>
+  `<div class="sim" style="background:${a.tint}">${simbolo(a.id, 72, a.deep)}<span>${a.label.split(' ')[0]}</span></div>`).join('');
+document.getElementById('b').innerHTML = APT.map((a) => casilla(a, 'b')).join('');
+document.getElementById('c').innerHTML = APT.map((a) => casilla(a, 'c')).join('');
+</script>
+</body>
+</html>

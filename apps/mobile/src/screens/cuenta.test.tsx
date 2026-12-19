@@ -3,7 +3,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createMemoryStore } from '@/data/memory-store';
 
-import { Cuenta } from './cuenta';
+import { Ajustes, Cuenta } from './cuenta';
+import { Invitar } from './invitaciones';
 import { Historial } from './historial';
 
 // Fase 5 · T5 (ONB-03, PRO-02). Router y sesión simulados.
@@ -32,6 +33,13 @@ jest.mock('@/purchases/provider', () => ({
     plan: { premium: mockPremium },
     api: jest.requireActual('@/purchases/local').createLocalPurchases(),
   }),
+}));
+
+const mockVerAnuncio = jest.fn(async () => 'sin-anuncio');
+jest.mock('@/anuncios/anuncios', () => ({
+  ...jest.requireActual('@/anuncios/anuncios'),
+  hayAnuncios: () => true,
+  verAnuncio: () => mockVerAnuncio(),
 }));
 
 const metrics = {
@@ -113,7 +121,11 @@ test('con sesión: correo, estado de sincronización y cerrar sesión', async ()
     syncNow,
   };
   await wrap(<Cuenta />);
-  expect(screen.getByText('ana@correo.es')).toBeOnTheScreen();
+  // El correo ya no está en la ficha (manda el nombre): vive en Ajustes › Tu cuenta.
+  expect(await screen.findByText('Tu perfil')).toBeOnTheScreen();
+  expect(screen.queryByText('ana@correo.es')).toBeNull();
+  await wrap(<Ajustes />);
+  expect(await screen.findByText('ana@correo.es')).toBeOnTheScreen();
   expect(screen.getByText('2 cambios pendientes de subir')).toBeOnTheScreen();
   expect(syncNow).toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: /Cerrar sesión/ }));
@@ -128,7 +140,7 @@ test('borrar cuenta: pide confirmación y, al confirmar, borra y vuelve al princ
     status: { lastSync: 1, pending: 0 },
     syncNow: () => {},
   };
-  await wrap(<Cuenta />);
+  await wrap(<Ajustes />);
   await fireEvent.press(screen.getByRole('button', { name: /^Borrar cuenta, Elimina/ }));
   expect(deleteAccount).not.toHaveBeenCalled();
   expect(screen.getByText('¿Borrar tu cuenta?')).toBeOnTheScreen();
@@ -181,4 +193,132 @@ test('plan gratuito: Historial muestra el último simulacro, oculta el resto y e
     }),
   );
   expect(mockPush).toHaveBeenCalledWith('/muro-pago');
+});
+
+// Fase 10 · ADS-01: con un anuncio, las estadísticas Premium hasta salir de Historial.
+test('plan gratuito: un anuncio visto enseña el historial completo y el nivel por aptitud', async () => {
+  mockPremium = false;
+  mockVerAnuncio.mockResolvedValueOnce('premio');
+  await mockStore.setSetting('niveles', JSON.stringify({ 'NUM.SERIE': 2, 'VER.ORDEN': 2 }));
+  await mockStore.saveSession({ id: 's1', creada: Date.UTC(2026, 10, 14, 10), questions: [q] });
+  await wrap(<Historial />);
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Ver tus estadísticas Premium con un anuncio' }),
+  );
+  expect(await screen.findByRole('button', { name: /Práctica · 1 pregunta/ })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: /^Numérica, nivel/ })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Historial completo/ })).toBeNull();
+});
+
+// Fase 10 · CRE-03.
+test('con cuenta: muestra el código propio y lo comparte', async () => {
+  const share = jest
+    .spyOn(jest.requireActual('react-native').Share, 'share')
+    .mockResolvedValue({ action: 'sharedAction' });
+  mockAuth = {
+    auth: {
+      codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-7KQ2' }),
+      exportData: jest.fn(),
+    },
+    session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Invitar />);
+  expect(await screen.findByText('APTIQ-7KQ2')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Compartir invitación' }));
+  expect(share).toHaveBeenCalledWith({ message: expect.stringContaining('APTIQ-7KQ2') });
+  // Compartido: el icono de invitar pierde el punto rojo.
+  await waitFor(async () => expect(await mockStore.getSetting('invitacion_compartida')).toBe('1'));
+});
+
+test('con cuenta: un código que no existe no se guarda; uno válido queda pendiente', async () => {
+  const usarInvitacion = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true, estado: 'no_existe' })
+    .mockResolvedValueOnce({ ok: true, estado: 'pendiente' });
+  mockAuth = {
+    auth: {
+      usarInvitacion,
+      codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-AAAA', companeros: 2 }),
+    },
+    session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Invitar />);
+  // Guarda cuántos compañeros empezaron con tu código (logros).
+  expect(await screen.findByText(/Han empezado con tu código: 2 compañeros/)).toBeOnTheScreen();
+  expect(await mockStore.getSetting('invitacion_companeros')).toBe('2');
+  await fireEvent.press(await screen.findByRole('button', { name: /^Tengo un código/ }));
+  const campo = screen.getByLabelText('Código de invitación');
+
+  await fireEvent.changeText(campo, 'xx');
+  await fireEvent.press(screen.getByRole('button', { name: 'Usar código' }));
+  expect(await screen.findByText(/tiene la forma APTIQ-7KQ2/)).toBeOnTheScreen();
+  expect(usarInvitacion).not.toHaveBeenCalled();
+
+  await fireEvent.changeText(campo, 'zzzz');
+  await fireEvent.press(screen.getByRole('button', { name: 'Usar código' }));
+  expect(await screen.findByText('Ese código no existe. Revísalo.')).toBeOnTheScreen();
+  expect(await mockStore.getSetting('invitacion')).toBeNull();
+
+  await fireEvent.changeText(campo, '7kq2');
+  await fireEvent.press(screen.getByRole('button', { name: 'Usar código' }));
+  expect(await screen.findByText(/Código APTIQ-7KQ2/)).toBeOnTheScreen();
+  expect(screen.getByText(/llega al terminar tu primera Sesión de hoy/)).toBeOnTheScreen();
+  expect(usarInvitacion).toHaveBeenLastCalledWith('APTIQ-7KQ2');
+});
+
+// Cuenta con iconos arriba (2026-12-18).
+test('Cuenta: invitar con aviso mientras no has invitado, y ajustes, arriba a la derecha', async () => {
+  mockAuth = {
+    auth: { codigoInvitacion: async () => ({ ok: true, codigo: 'APTIQ-7KQ2', companeros: 0 }) },
+    session: { user: { id: 'u1', email: 'ana@correo.es', created_at: '2026-11-01T00:00:00Z' } },
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  expect(
+    await screen.findByRole('button', {
+      name: 'Invitar a un compañero. Aún no has invitado a nadie',
+    }),
+  ).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Ajustes' })).toBeOnTheScreen();
+  // Las preferencias ya no están en Cuenta, sino en Ajustes.
+  expect(screen.queryByText('Preferencias')).toBeNull();
+  await mockStore.setSetting('invitacion_compartida', '1');
+  await wrap(<Cuenta />);
+  expect(await screen.findByRole('button', { name: 'Invitar a un compañero' })).toBeOnTheScreen();
+});
+
+test('perfil: al tocar la foto se editan nombre y usuario, que se limpian al guardar', async () => {
+  mockAuth = {
+    auth: null,
+    session: null,
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  await fireEvent.press(await screen.findByRole('button', { name: /^Editar perfil/ }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre'), '  Ana   García ');
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), '@Ana.G');
+  expect(screen.getByLabelText('Usuario').props.value).toBe('anag');
+  await fireEvent.press(screen.getByRole('button', { name: 'Guardar' }));
+  expect(await screen.findByText('Ana García')).toBeOnTheScreen();
+  expect(screen.getByText('@anag')).toBeOnTheScreen();
+});
+
+test('perfil: un usuario demasiado corto no se puede guardar', async () => {
+  mockAuth = {
+    auth: null,
+    session: null,
+    status: { lastSync: null, pending: 0 },
+    syncNow: () => {},
+  };
+  await wrap(<Cuenta />);
+  await fireEvent.press(await screen.findByRole('button', { name: /^Editar perfil/ }));
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), 'ab');
+  expect(screen.getByText('Mínimo 3 caracteres.')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
 });

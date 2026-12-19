@@ -120,6 +120,25 @@
 | 2026-11-25 | Las casillas de aptitud de Inicio mantienen la barra de acierto (no estaba en el prototipo `inicio-v2.html`) | Decisión del propietario: con el plan gratuito, sin nivel por aptitud, la casilla quedaba vacía |
 | 2026-11-25 | Barra de pestañas con muesca y burbuja sobre la activa, nombres bajo los iconos y animación de deslizamiento (referencia en imagen aportada por el propietario, adaptada a la marca) | Navegación más clara y viva; los nombres ayudan a quien llega nuevo |
 
+| 2026-11-26 | Fase 10 (crecimiento y monetización) antes de la beta; la beta sale con todas las funciones | Decisión del propietario |
+| 2026-11-26 | Invitaciones: 1 día de Premium para cada uno (tope 7 al año). Anuncios con recompensa: uno por hora, 3 al día, solo plan gratuito, nunca durante simulacro, práctica o explicación | Decisión del propietario sobre el plan `docs/planes/fase-10-crecimiento.md` |
+
+| 2026-11-26 | Dependencias nuevas de la fase 10: `react-native-view-shot` (imagen del resultado), `expo-sharing` (compartir un archivo en Android, que `Share` de React Native no admite) y `expo-store-review` (aviso oficial de valoración). TypeScript usa los tipos compilados de `react-native-view-shot` (ruta en `apps/mobile/tsconfig.json`) porque su código fuente no pasa nuestra configuración estricta | CRE-01 y CRE-02 |
+
+| 2026-12-01 | Barra de pestañas: la burbuja activa abarca el icono (tinta con el icono en subrayador) y se mueve con muelle y un leve estiramiento, con criterio de Emil Kowalski | Petición del propietario: más profesional y vistosa |
+| 2026-12-17 | Dependencia nueva `react-native-google-mobile-ads` 17.6.1 (AdMob y consentimiento UMP), prevista en el plan de la fase 10. Ids de prueba de Google en `app.json` y bloque de prueba solo en desarrollo; los reales irán en `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID`/`_IOS` y el `app.json` cuando el propietario cree la cuenta. Sin ATT en iPhone de momento (anuncios sin seguimiento) | ADS-01; sin ids reales la versión de tienda no enseña anuncios |
+| 2026-12-17 | Casillas de aptitud con identidad propia (prototipo `inicio-aptitudes.html`, opción B2 elegida por el propietario): cada aptitud con su color y un símbolo propio grande en la esquina, dibujado con el lenguaje del logotipo. Excepción a la regla de color: cinco colores de aptitud (`aptitude` en los tokens), solo en estas casillas. Símbolos vectoriales en código, no imágenes generadas | Petición del propietario: más identidad en Inicio sin perder la estética de papel y tinta |
+| 2026-12-17 | Tarjetas de Inicio con forma propia (prototipo `inicio-tarjetas.html`, aprobado tal cual): nivel como escala de 1 a 5, simulacro oficial como hoja en tinta con preguntas y minutos grandes, y la oferta del pase como billete con la cuenta atrás en la matriz. En las casillas de aptitud, «a reforzar» pasa a ser una señal de aviso sin texto | Petición del propietario: tres tarjetas monótonas; que se sepa dónde mirar |
+| 2026-12-17 | El nivel sale de Inicio (prototipo `inicio-nivel.html`, opción B): píldora «Nivel 1,1» en la cabecera, junto a la racha, que lleva a Cuenta, donde está la tarjeta «Tu nivel · orientativo» como era antes (cifra, lo que falta y barra; sin test, el botón para hacerlo). La escala de 1 a 5 del prototipo `inicio-tarjetas.html` se descarta | Decisión del propietario: la tarjeta de nivel no le convencía en Inicio |
+| 2026-12-17 | Los hitos pasan a llamarse «Logros» y salen de Historial a Cuenta (prototipo `cuenta-logros.html`, aprobado tal cual): medallas con icono propio de la app y aro de avance. El aviso salta al volver a Inicio en cuanto se consigue (antes, solo al abrir Historial), con el icono del logro, sonido y vibración, y al tocarlo lleva a Cuenta; si coincide con el objetivo de hoy, va después. Mismos seis logros y mismo ajuste guardado (`hitos_vistos`), así que no se vuelven a celebrar los ya conseguidos | Petición del propietario: mostrarlos de forma más profesional y avisar al conseguirlos |
+| 2026-12-17 | El simulacro de Inicio es una tarjeta de papel y solo pasa a tinta cuando el simulacro gratuito de la semana está agotado (acción «Ver Premium»). Se quita de Inicio, de momento, la oferta del pase según el mes del examen (PAY-04) | Decisión del propietario |
+| 2026-12-18 | El porcentaje de la aptitud «a reforzar» va en `ink`; el rojo queda en la barra y la señal de aviso. Con el texto del sistema al 125 % o más (la opción de 130 % de Android incluida), Inicio pone las aptitudes en una columna y el botón del simulacro debajo de las cifras | Revisión de interfaz del cierre de la fase 10: `sealText` sobre los papeles de aptitud da 4,32–4,45 (por debajo de AA) y con texto grande los nombres se partían a mitad de palabra |
+| 2026-12-18 | PAY-04 (oferta de pase según el mes del examen) se aplaza a una fase posterior; la lógica y sus pruebas se conservan | Decisión del propietario al cerrar la fase 10 |
+| 2026-12-18 | NUM.SERIE v5: las terceras diferencias pasan del nivel 4 al 5 («diferenciasDeTercerOrden»; antes «diferenciasDeSegundoOrden», así que las métricas por familia de la v4 no se suman con las de la v5) y las operaciones alternas bajan del 5 al 4. Nivel 5 con más variedad (fibonacci e intercaladas mixtas con más inicios y × 4). Distractores cambiados para que la posición de la correcta no la delate | Petición del propietario tras la revisión de contenido del cierre de la fase 10 |
+| 2026-12-18 | NUM.SERIE v6 (nivel 3): «multiplicaYSuma» con respuestas de como mucho 1.000 (× 3 solo con inicios y sumas pequeños; cinco términos, que el solucionador necesita) y sin los distractores simétricos; «× 3» una de cada cuatro veces, con (inicio, suma) uniforme entre los ~17 pares válidos; «diferenciasCrecientes» con más diferencias iniciales. Variedad: más de 1.400 enunciados de 3.000 (no 1.800), porque más exigiría números más grandes que los del nivel 4 | Petición del propietario tras la revisión de contenido |
+| 2026-12-18 | Racha con llama y ventana en forma de talón de examen (prototipo `racha.html`, caja B elegida por el propietario, «añade el diseño del tablon a la app»). **Excepción a la guía:** la llama viva lleva un halo `highlighter` muy suave y las ascuas un centro claro (`emberCore` #F4FFC2), aunque la guía prohíbe brillos y manchas de luz; se limita a esta ventana, que se ve una vez al día. El botón «Seguir» va en `ink` (nueva variante `ink` de `Button`) para que la llama sea el único protagonista amarillo. Un día sin practicar se marca con burbuja discontinua y letra tachada, sin rojo | Propietario, iterando el prototipo el 2026-12-18 |
+| 2026-12-18 | Cuenta con invitar y ajustes arriba a la derecha (prototipo `cuenta-invitar.html`): píldora con dos iconos; Ajustes e Invitar pasan a pantallas propias. Punto rojo con onda en invitar mientras no hayas compartido tu código ni tengas compañeros (rojo de estado: algo pendiente). Tres logros nuevos: 1, 3 y 7 compañeros que empiezan con tu código (el tope anual de la recompensa). Ventana para invitar, opción C «Tu código en tinta», elegida por el propietario: sale una vez, con cuenta y sin haber invitado, cuando no coincide con otra celebración. La función `invitacion` devuelve además cuántos compañeros han empezado (`companeros`) | Propietario, 2026-12-18 |
+
 ## Pendientes (las decide el propietario)
 
 - [x] Logotipo: p marcada (decidido el 2026-11-12)
@@ -135,3 +154,50 @@
 - [ ] Precios definitivos y prueba con 5–8 opositores
 - [ ] Consulta legal: propiedad intelectual y aviso de independencia
 - [ ] Marca «Aptiq» en la OEPM y la EUIPO, y dominio
+
+## 2026-12-18 · Tarjeta «Sesión de hoy» con iconos y títulos con el trazo del logotipo
+
+- Opción A del prototipo `docs/prototipos/inicio-sesion-hoy.html`, elegida por el propietario: al cumplir, el anillo muestra un tick (fuera «Objetivo cumplido» y «12 de 12»), la línea queda en «Mañana, otra» y las acciones son dos botones con icono propio y una palabra: «Premium» (infinito con bola marcada) y «Anuncio» (pantalla con play marcado y barra de reproducción). El lector de pantalla lee la acción completa.
+- Iconos propios: mismo trazo que el resto y una pieza rellena en amarillo, como la «p» del logotipo (`fills` en `Icon`).
+- «historial» y «cuenta» se dibujan con las piezas del logotipo (`Rotulo`): círculos de radio 20, palos, trazo 9 sobre 120, al tamaño del logotipo de Inicio y una sola letra en amarillo. Se trazan una vez al abrir; con «reducir movimiento», aparecen dibujados. Sin dependencias nuevas.
+
+## 2026-12-19 · Perfil (nombre, usuario y foto) al menor coste
+
+Opción A del prototipo `docs/prototipos/cuenta-perfil.html`, elegida por el propietario, con el encargo de que guardar el perfil cueste lo mínimo.
+
+- **Foto por defecto:** no se guarda en ningún sitio. Es un dibujo (`Avatar` en `packages/ui`) que sale de la oposición: tricornio para Guardia Civil. Coste 0.
+- **Nombre y usuario:** dos ajustes (`perfil_nombre`, `perfil_usuario`) en la tabla `ajuste` que ya existe y ya se sincroniza. Son unos 60 bytes por persona, sin tabla nueva ni llamadas extra, y solo se sube lo que cambia.
+- **Foto propia:** se recorta en cuadrado, se reduce a 256 × 256 y se guarda en JPEG al 70 % (unos 15 KB) **solo en el móvil**, en la carpeta de documentos de la app. Hoy no sube a Supabase, porque nadie más la ve todavía: coste 0. Al cambiarla o quitarla, se borra la anterior. En otro móvil sale la de la oposición.
+- **Cuando llegue el ranking (pendiente, no se crea nada aún):**
+  - tabla `perfil_publico (user_id pk, usuario citext unique, nombre, foto_v smallint)` con RLS de lectura pública y escritura solo propia;
+  - la foto en un bucket de Storage con **un archivo por persona** (`avatares/<user_id>.jpg`) que se sobrescribe, con un límite de 50 KB y solo `image/jpeg` en la configuración del bucket, y servida por la CDN con caché larga y `?v=foto_v` para refrescarla;
+  - con el plan gratuito de Supabase (1 GB), eso da para unas 65.000 fotos.
+- **Piezas nuevas, oficiales de Expo:**
+  - `expo-image-picker` elige la foto;
+  - `expo-image-manipulator` la reduce antes de guardarla;
+  - `expo-file-system` la guarda fuera de la caché.
+
+  La galería usa el selector del sistema, sin pedir permiso de fotos. Solo la cámara pide permiso, y el micrófono queda bloqueado.
+
+## 2026-12-19 · Datos de cada tipo fuera de la frase
+
+- **Decisión:** el enunciado se queda en la instrucción y los datos se pintan con su forma: orden alfabético en fichas, comparar datos en tabla de dos columnas, códigos letra sobre símbolo con la palabra buscada en casillas vacías, cálculo directo como operación aparte. Problemas con texto (regla de tres, porcentajes) y figuras, igual que antes.
+- **Motivo:** se lee de un vistazo, como en la hoja del examen. Solo cambia cómo se ve: el motor y el texto que oye el lector de pantalla no cambian.
+
+## 2026-12-19 · Precios y plan gratis nuevos
+
+- **Decisión:** tres planes: mensual 4,99 € (se renueva), pase 6 meses 19,99 € (pago único, destacado) y pase 12 meses 29,99 € (pago único). Fuera el anual que se renueva, el pase de 3 meses y la prueba de 7 días. El plan gratis abre todos los tipos hasta el nivel 2 (antes, tres tipos básicos), con 1 Sesión de hoy al día y 1 simulacro a la semana.
+- **Motivo:** más baratos que la competencia (OpositaTest psicotécnicos 6,79 €/mes; apps específicas de Guardia Civil 10–30 €/mes; academias 30–90 €/mes), que además suele incluir temario. El anual que se renueva cobra a quien ya terminó su oposición; los pases siguen la preparación de una convocatoria. Ver lo mejor de la app (cubos, códigos, figuras) en gratis convence más que esconder tipos.
+- **En la tienda (lo hace el propietario):** en Play Console, en la suscripción `premium`: mensual a 4,99 €; plan de prepago de 6 meses a 19,99 €; nuevo plan de prepago de 12 meses a 29,99 €; desactivar el anual y el de 3 meses. En RevenueCat, en la oferta por defecto: quitar `$rc_annual` y `$rc_three_month` y añadir un paquete personalizado `pase_12_meses` con el plan de 12 meses. Quien ya tenga un anual lo conserva.
+
+## 2026-12-19 · Muro de pago v2
+
+- **Decisión:** opción A del prototipo `muro-pago-v2.html`: título «Hasta el examen, sin límites», ventajas en cuatro iconos propios con dos palabras, el plan destacado (el primero, pase de 6 meses) como billete con el precio al mes grande y el total en la matriz, el resto en tarjetas pequeñas, botón «Continuar · precio» y Restaurar, Términos y Privacidad en una línea al pie.
+- **Motivo:** menos texto y el precio al mes, que es lo que compara un opositor, a la vista.
+
+## 2026-12-19 · Foco en psicotécnicos completos
+
+- **Decisión del propietario:** Aptiq se centra ahora solo en los psicotécnicos y añade todos los tipos, el formato de examen y las funciones que faltan para ser lo más profesional y cercano al examen real posible. La oposición completa (temario, físicas, inglés…) queda para una versión posterior (`docs/planes/roadmap-oposicion-completa.md`).
+- **Plan e investigación:** `docs/planes/psicotecnicos-completo.md`, con lo confirmado por fuentes oficiales, lo que entrena el mercado y el orden de fases.
+- **Regla:** los tipos sin fuente oficial entran como «entrenamiento» con aviso visible; nunca se afirma que salgan en un examen.
+- **Aviso:** otras apps (OpoMind, Apto) ya generan ejercicios sin repetición, así que eso no es una ventaja única. La diferencia es la fidelidad al examen oficial con fuente, el solucionador y el diagnóstico del error.

@@ -37,7 +37,24 @@
       "./plugins/with-windows-cmake",
       "expo-secure-store",
       "expo-notifications",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Aptiq usa tus fotos solo para tu foto de perfil.",
+          "cameraPermission": "Aptiq usa la cámara solo para tu foto de perfil.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

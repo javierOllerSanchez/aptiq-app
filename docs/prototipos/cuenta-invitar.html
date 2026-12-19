@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Cuenta con ajustes e invitar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFEEE9; --card:#FBFAF6; --ink:#121316; --graphite:#5E6066; --gs:#4A4C52; --line:#D9D7CF; --hl:#DBFF3E; --seal:#E8432A;
+    --ui:'Instrument Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+    --out:cubic-bezier(.23,1,.32,1); --muelle:cubic-bezier(.34,1.56,.64,1); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px 64px; background:#E4E3DD; font-family:var(--ui); color:var(--ink); }
+  .fila { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; margin-bottom:56px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  h2 { font-size:22px; margin:0 auto 20px; max-width:1240px; }
+  .col > p, .muestra > p { font-size:13px; color:var(--gs); margin:0 0 12px; max-width:375px; line-height:1.45; }
+  .muestra { max-width:800px; margin:0 auto 48px; } .muestra > p { max-width:none; }
+  .tel { position:relative; width:375px; height:760px; padding:20px 20px 28px; border-radius:32px; background-color:var(--paper); overflow:hidden;
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px);
+    background-size:24px 24px; display:flex; flex-direction:column; gap:16px; }
+  .mono { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--graphite); }
+  .carta { padding:20px; border-radius:22px; background:var(--card); border:1px solid var(--line); }
+  button { font:inherit; color:inherit; }
+  .ctrl { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .ctrl button, .ctrl label { font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+
+  /* Cabecera de Cuenta */
+  .cab { display:flex; align-items:center; justify-content:space-between; margin-top:28px; }
+  .titulo { font-weight:700; font-size:30px; letter-spacing:-.02em; margin:0; }
+  .grupo { display:flex; align-items:center; height:44px; border:1.5px solid var(--ink); border-radius:999px; background:var(--card); }
+  .grupo .sep { width:1px; height:22px; background:var(--line); }
+  .ib { position:relative; width:48px; height:44px; display:grid; place-items:center; border:0; background:none; cursor:pointer; border-radius:999px; transition:transform .15s var(--out); }
+  .ib:active { transform:scale(.94); }
+  .ib svg { width:22px; height:22px; }
+  .solo { width:44px; height:44px; border:0; }
+  /* Punto rojo con onda: estado «aún no has invitado a nadie» */
+  .punto { position:absolute; top:9px; right:11px; width:9px; height:9px; border-radius:50%; background:var(--seal); box-shadow:0 0 0 2px var(--card); }
+  .punto::before, .punto::after { content:''; position:absolute; inset:0; border-radius:50%; border:1.5px solid var(--seal); opacity:0; animation:onda 2.4s var(--out) infinite; }
+  .punto::after { animation-delay:.35s; }
+  @keyframes onda { 0% { transform:scale(1); opacity:.7; } 55% { transform:scale(3.2); opacity:0; } 100% { transform:scale(3.2); opacity:0; } }
+
+  .perfil { display:flex; gap:14px; align-items:center; }
+  .avatar { width:56px; height:56px; border-radius:50%; background:var(--ink); color:var(--hl); display:grid; place-items:center; font-weight:700; font-size:22px; flex:none; }
+  .sec { display:flex; justify-content:space-between; }
+  .rejilla { display:grid; grid-template-columns:repeat(3,1fr); row-gap:18px; column-gap:8px; }
+  .logro { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+  .logro span { font-size:13px; line-height:1.3; font-weight:600; }
+  .logro small { font-family:var(--mono); font-weight:600; font-size:12px; color:var(--graphite); }
+  .logro.pend span { color:var(--gs); font-weight:400; }
+  .medalla { position:relative; width:64px; height:64px; }
+  .medalla svg { position:absolute; inset:0; }
+  .nuevo { outline:1.5px dashed rgba(18,19,22,.35); outline-offset:6px; border-radius:12px; }
+
+  /* Listas de ajustes */
+  .barra { display:flex; align-items:center; gap:8px; margin-top:28px; }
+  .barra b { font-size:22px; }
+  .grupoaj { border-radius:22px; background:var(--card); border:1px solid var(--line); overflow:hidden; }
+  .filaaj { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 16px; border-top:1px solid var(--line); font-weight:600; font-size:17px; }
+  .filaaj:first-child { border-top:0; }
+  .filaaj small { display:block; font-weight:400; font-size:13px; color:var(--graphite); }
+  .filaaj .flex { flex:1; }
+  .filaaj svg { width:22px; height:22px; flex:none; }
+  .flecha { color:var(--graphite); }
+
+  /* Pantalla Invitar */
+  .codigo { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border:1.5px dashed rgba(18,19,22,.35); border-radius:14px; background:var(--card); }
+  .codigo b { font-family:var(--mono); font-size:26px; letter-spacing:.12em; }
+  .btn { height:54px; border-radius:14px; border:1.5px solid var(--ink); font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; background:none; width:100%; transition:transform .15s var(--out); }
+  .btn:active { transform:scale(.97); }
+  .btn.pri { background:var(--hl); }
+  .btn.tinta { background:var(--ink); color:var(--card); }
+  .btn.texto { border:0; height:44px; font-weight:600; }
+  .dias { display:flex; gap:6px; }
+  .dias i { flex:1; height:10px; border-radius:999px; background:rgba(18,19,22,.1); }
+  .dias i.on { background:var(--ink); }
+
+  /* Ventanas de invitación */
+  .velo { position:absolute; inset:0; background:rgba(18,19,22,.32); display:flex; align-items:center; padding:24px; }
+  .fondoapp { opacity:1; }
+  .ven { position:relative; width:100%; border-radius:22px; border:1.5px solid var(--ink); background:var(--card); overflow:hidden; text-align:center; }
+  .ven .cuerpo { padding:0 20px 20px; display:flex; flex-direction:column; gap:12px; }
+  .ven h3 { margin:4px 0 0; font-size:26px; letter-spacing:-.02em; line-height:1.15; }
+  .ven p { margin:0; font-size:16px; line-height:1.45; color:var(--gs); }
+  .ven .letra { font-size:13px; color:var(--graphite); }
+  .entra { animation:entra .45s var(--muelle) both; }
+  @keyframes entra { from { opacity:0; transform:scale(.92); } }
+
+  /* A · Talón partido */
+  .escenaA { position:relative; height:190px; display:flex; justify-content:center; align-items:center; }
+  .talon { position:relative; width:128px; height:150px; border:1.5px solid var(--ink); background:var(--card);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px); background-size:12px 12px; }
+  .talon.i { border-radius:16px 0 0 16px; border-right:1.5px dashed rgba(18,19,22,.35); }
+  .talon.d { border-radius:0 16px 16px 0; border-left:0; }
+  .talon b { font-size:44px; line-height:1; letter-spacing:-.03em; }
+  .talon .mark { position:relative; padding:0 12px; }
+  .talon .mark::before { content:''; position:absolute; left:0; right:0; bottom:2px; height:52%; border-radius:4px; background:var(--hl); z-index:-1; transform-origin:left; }
+  .talon .mark { z-index:0; }
+  .A.go .talon.i { animation:sepI .7s var(--muelle) .55s both; }
+  .A.go .talon.d { animation:sepD .7s var(--muelle) .55s both; }
+  @keyframes sepI { to { transform:translateX(-14px) translateY(-4px); } }
+  @keyframes sepD { to { transform:translateX(14px) translateY(4px); } }
+  .A.go .talon .mark::before { animation:subraya .35s var(--out) 1.05s both; }
+  .A.go .talon.d .mark::before { animation-delay:1.15s; }
+  @keyframes subraya { from { transform:scaleX(0); } }
+  .muesca { position:absolute; width:18px; height:18px; border-radius:50%; background:#7c7b77; border:1.5px solid var(--ink); }
+  .chispa { position:absolute; left:50%; top:50%; width:2px; height:10px; margin:-5px 0 0 -1px; background:var(--ink); border-radius:2px; opacity:0; }
+  .A.go .chispa { animation:chispa .55s var(--out) .6s both; }
+  @keyframes chispa { 0% { opacity:0; transform:rotate(var(--g)) translateY(0); } 20% { opacity:1; } 100% { opacity:0; transform:rotate(var(--g)) translateY(-46px); } }
+
+  /* B · Hoja compartida */
+  .escenaB { position:relative; height:200px; display:flex; align-items:center; justify-content:center; gap:22px; }
+  .hojita { width:110px; padding:12px 10px; border:1.5px solid var(--ink); border-radius:14px; background:var(--card); display:flex; flex-direction:column; gap:7px; }
+  .hojita .mono { font-size:10px; text-align:left; }
+  .burbs { display:flex; gap:6px; }
+  .burbs i { width:16px; height:16px; border-radius:50%; border:1.5px solid rgba(18,19,22,.25); }
+  .B.go .burbs i.f { animation:marca .3s var(--muelle) both; animation-delay:calc(.35s + var(--n) * .09s); }
+  @keyframes marca { from { background:transparent; border-color:rgba(18,19,22,.25); transform:scale(.6); } to { background:var(--ink); border-color:var(--ink); transform:scale(1); } }
+  .hojita.der .burbs i.f { animation-name:marcaHl; }
+  @keyframes marcaHl { from { background:transparent; transform:scale(.6); } to { background:var(--hl); border-color:var(--ink); transform:scale(1); } }
+  .enlace { position:absolute; left:50%; top:50%; width:60px; margin-left:-30px; }
+  .enlace path { stroke-dasharray:80; stroke-dashoffset:80; }
+  .B.go .enlace path { animation:traza .5s var(--out) 1.3s forwards; }
+  @keyframes traza { to { stroke-dashoffset:0; } }
+  .mas { position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px; border-radius:50%; background:var(--hl); border:1.5px solid var(--ink); display:grid; place-items:center; font-weight:700; font-size:20px; transform:scale(0); }
+  .B.go .mas { animation:brota .45s var(--muelle) 1.6s forwards; }
+  @keyframes brota { to { transform:scale(1); } }
+
+  /* C · Código en tinta */
+  .C .ven { background:var(--ink); color:var(--card); border-color:var(--ink); }
+  .C .ven p { color:rgba(251,250,246,.72); }
+  .C .ven .letra { color:rgba(251,250,246,.6); }
+  .C .mono { color:rgba(251,250,246,.72); }
+  .slot { display:flex; justify-content:center; gap:4px; margin:28px 0 6px; }
+  .slot span { width:30px; height:44px; overflow:hidden; border-radius:8px; border:1.5px solid rgba(251,250,246,.3); font-family:var(--mono); font-weight:600; font-size:24px; line-height:44px; }
+  .slot span.guion { border:0; width:14px; }
+  .slot span em { display:block; font-style:normal; }
+  .C.go .slot span em { animation:rueda .6s var(--out) both; animation-delay:calc(.3s + var(--n) * .06s); }
+  @keyframes rueda { from { transform:translateY(0); } }
+  .C .subr { position:relative; color:var(--card); font-weight:700; }
+  .C .subr::after { content:''; position:absolute; left:-2px; right:-2px; bottom:-3px; height:3px; border-radius:2px; background:var(--hl); transform-origin:left; }
+  .C.go .subr::after { animation:subraya .4s var(--out) 1.1s both; }
+  .btn.claro { background:var(--hl); color:var(--ink); border-color:var(--hl); }
+  .C .btn.texto { color:var(--card); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; }
+    .punto::before, .punto::after { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<h2>1 · Cuenta con los iconos arriba a la derecha</h2>
+<div class="fila">
+  <div class="col">
+    <h1>Cuenta</h1>
+    <p>Arriba a la derecha, una píldora como la de la racha y el nivel en Inicio: <b>invitar</b> y <b>ajustes</b>. Mientras no hayas invitado a nadie, el icono de invitar lleva un punto rojo con una onda que se repite. En Cuenta quedan tu perfil, tu nivel, los logros y Premium.</p>
+    <div class="tel">
+      <div class="cab">
+        <div class="titulo">Cuenta</div>
+        <div class="grupo">
+          <button class="ib" aria-label="Invitar a un compañero. Aún no has invitado a nadie" onclick="ver('invitar')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M16 11h6"/></svg>
+            <span class="punto"></span>
+          </button>
+          <span class="sep"></span>
+          <button class="ib" aria-label="Ajustes" onclick="ver('ajustes')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="carta perfil"><div class="avatar">S</div><div><b>support@…</b><div class="mono" style="margin-top:4px">Guardia Civil · Gratis</div></div></div>
+      <div class="carta" style="padding:16px 20px"><div class="mono">Tu nivel · orientativo</div><b style="font-size:30px">1,1</b></div>
+      <div class="sec"><span class="mono">Logros</span><span class="mono">2 de 9</span></div>
+      <div class="carta"><div class="rejilla" id="rejilla"></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h1 id="t2">Ajustes (icono del engranaje)</h1>
+    <p id="p2">Se abre como pantalla con «atrás». Recoge todo lo que antes iba debajo de los logros: preferencias, tu cuenta o tu plan, y ayuda y privacidad.</p>
+    <div class="tel" id="ajustes">
+      <div class="barra"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><b>Ajustes</b></div>
+      <span class="mono">Preferencias</span>
+      <div class="grupoaj">
+        <div class="filaaj"><div class="flex">Recordatorio diario<small>A las 20:00</small></div><span class="flecha">›</span></div>
+        <div class="filaaj"><div class="flex">Sonidos</div><span class="mono">Sí</span></div>
+        <div class="filaaj"><div class="flex">Fecha del examen<small>Febrero de 2027</small></div><span class="flecha">›</span></div>
+      </div>
+      <span class="mono">Tu cuenta</span>
+      <div class="grupoaj">
+        <div class="filaaj"><div class="flex">Sincronización<small>Al día</small></div></div>
+        <div class="filaaj"><div class="flex">Exportar mis datos</div><span class="flecha">›</span></div>
+        <div class="filaaj"><div class="flex">Cerrar sesión</div></div>
+        <div class="filaaj" style="color:#C2311B"><div class="flex">Borrar cuenta</div></div>
+      </div>
+      <span class="mono">Ayuda y privacidad</span>
+      <div class="grupoaj">
+        <div class="filaaj"><div class="flex">Ayuda</div><span class="flecha">›</span></div>
+        <div class="filaaj"><div class="flex">Privacidad y términos</div><span class="flecha">›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h1>Invitar (icono de la persona con +)</h1>
+    <p>También es una pantalla con «atrás». Tu código, el botón de compartir, cuántos días de Premium llevas este año (tope de 7) y «Tengo un código». Al entrar la primera vez, el punto rojo desaparece del todo cuando invitas a alguien.</p>
+    <div class="tel" id="invitar">
+      <div class="barra"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg><b>Invitar</b></div>
+      <div class="carta" style="display:flex;flex-direction:column;gap:14px">
+        <span class="mono">Tu código</span>
+        <div class="codigo"><b>APT-7K2Q</b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></div>
+        <div style="font-size:16px;line-height:1.45;color:var(--gs)">Cuando tu compañero empiece a practicar con tu código, <b style="color:var(--ink)">cada uno tiene 1 día de Premium</b>.</div>
+        <button class="btn pri">Compartir invitación</button>
+      </div>
+      <div class="sec"><span class="mono">Premium ganado este año</span><span class="mono">0 de 7 días</span></div>
+      <div class="dias"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="mono" style="margin-top:8px">¿Te han invitado?</span>
+      <div class="grupoaj"><div class="filaaj"><div class="flex">Tengo un código<small>De quien te invitó a Aptiq</small></div><span class="flecha">›</span></div></div>
+    </div>
+  </div>
+</div>
+
+<h2>2 · Logros de invitar</h2>
+<div class="muestra">
+  <p>Tres logros nuevos, con el mismo dibujo que los seis que ya hay (trazo grueso y una pieza marcada). Las metas siguen el tope de la recompensa: 1, 3 y 7 compañeros (7 días de Premium al año). Conseguido, a la izquierda; pendiente, a la derecha, con el aro de avance.</p>
+  <div class="rejilla" id="iconos" style="grid-template-columns:repeat(3,1fr);max-width:520px;margin:0 auto"></div>
+</div>
+
+<h2>3 · Ventana para invitar (sale una vez, la primera vez que abres la app sin haber invitado a nadie)</h2>
+<div class="ctrl" style="justify-content:center"><button onclick="repetir()">Repetir animaciones</button></div>
+<div class="fila">
+  <div class="col A" id="A">
+    <h1>A · Talón partido</h1>
+    <p>Sigue el lenguaje de la racha: un talón con troquel que se parte en dos mitades, una para ti y otra para tu compañero, y cada «1 día» se subraya. Muy de la casa.</p>
+    <div class="tel"><div class="velo"><div class="ven entra">
+      <div class="escenaA">
+        <div class="talon i"><span class="mono">Tú</span><b><span class="mark">1</span></b><span class="mono">día Premium</span></div>
+        <div class="talon d"><span class="mono">Tu compañero</span><b><span class="mark">1</span></b><span class="mono">día Premium</span></div>
+        <div id="chispasA"></div>
+      </div>
+      <div class="cuerpo">
+        <h3>Prepárate con un compañero</h3>
+        <p>Invítalo con tu código. Cuando empiece a practicar, cada uno tiene 1 día de Premium.</p>
+        <button class="btn pri">Invitar</button>
+        <button class="btn texto">Ahora no</button>
+        <span class="letra">Hasta 7 días de Premium al año.</span>
+      </div>
+    </div></div></div>
+  </div>
+
+  <div class="col B" id="B">
+    <h1>B · Dos hojas de respuestas</h1>
+    <p>Tu hoja y la de tu compañero se rellenan a la vez y se unen con un «+». Cuenta la idea de estudiar juntos sin texto extra.</p>
+    <div class="tel"><div class="velo"><div class="ven entra">
+      <div class="escenaB">
+        <div class="hojita"><span class="mono">Tú</span>
+          <div class="burbs"><i class="f" style="--n:0"></i><i></i><i class="f" style="--n:1"></i><i></i></div>
+          <div class="burbs"><i></i><i class="f" style="--n:2"></i><i></i><i></i></div>
+          <div class="burbs"><i></i><i></i><i></i><i class="f" style="--n:3"></i></div>
+          <div class="burbs"><i class="f" style="--n:4"></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="hojita der"><span class="mono">Tu compañero</span>
+          <div class="burbs"><i></i><i class="f" style="--n:5"></i><i></i><i></i></div>
+          <div class="burbs"><i class="f" style="--n:6"></i><i></i><i></i><i></i></div>
+          <div class="burbs"><i></i><i></i><i class="f" style="--n:7"></i><i></i></div>
+          <div class="burbs"><i></i><i class="f" style="--n:8"></i><i></i><i></i></div>
+        </div>
+        <div class="mas">+</div>
+      </div>
+      <div class="cuerpo">
+        <h3>Estudiar con alguien se nota</h3>
+        <p>Invita a un compañero de oposición. Cuando empiece, <b style="color:var(--ink)">1 día de Premium para cada uno</b>.</p>
+        <button class="btn pri">Invitar a un compañero</button>
+        <button class="btn texto">Ahora no</button>
+        <span class="letra">Hasta 7 días de Premium al año.</span>
+      </div>
+    </div></div></div>
+  </div>
+
+  <div class="col C" id="C">
+    <h1>C · Tu código en tinta</h1>
+    <p>Ventana en tinta con tu código, que entra letra a letra como un contador. Es la más directa: el código ya está ahí para compartirlo.</p>
+    <div class="tel"><div class="velo"><div class="ven entra">
+      <div class="slot" id="slot"></div>
+      <span class="mono">Tu código de invitación</span>
+      <div class="cuerpo" style="margin-top:16px">
+        <h3>Invita y ganáis los dos</h3>
+        <p>Cuando tu compañero empiece con tu código, tenéis <span class="subr">1 día de Premium</span> cada uno.</p>
+        <button class="btn claro">Compartir código</button>
+        <button class="btn texto">Ahora no</button>
+        <span class="letra">Hasta 7 días de Premium al año.</span>
+      </div>
+    </div></div></div>
+  </div>
+</div>
+
+<h2>4 · El punto rojo con onda, de cerca</h2>
+<div class="muestra" style="text-align:center">
+  <p style="text-align:left">Rojo de estado (seal), 9 px, con un borde del color de la tarjeta para separarlo del icono. Dos ondas salen cada 2,4 s y se apagan; entre ondas hay una pausa para que no canse. Con «reducir movimiento», solo el punto, quieto. Desaparece en cuanto invitas a alguien.</p>
+  <div style="display:inline-flex;gap:32px;align-items:center;transform:scale(2);transform-origin:top center;margin:20px 0 80px">
+    <div class="grupo">
+      <button class="ib" aria-label="Invitar"><svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M16 11h6"/></svg><span class="punto"></span></button>
+      <span class="sep"></span>
+      <button class="ib" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Logros: caja de 64, trazo 5,5 (como cuenta-logros.html).
+const L = [
+  { titulo:'Primer simulacro', ok:true, trazo:'M16 6h32v52H16ZM24 40h16M24 50h10', marca:'M25 22a7 7 0 1 0 14 0a7 7 0 1 0-14 0' },
+  { titulo:'Racha de 3 días', ok:true, trazo:'M5 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0M25 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0M19 32h6M39 32h6', marca:'M45 32a7 7 0 1 0 14 0a7 7 0 1 0-14 0' },
+  { titulo:'100 preguntas', p:.64, trazo:'M6 20l6-6v36M21 41a9 9 0 1 0 18 0a9 9 0 1 0-18 0', marca:'M43 41a9 9 0 1 0 18 0a9 9 0 1 0-18 0' },
+  { titulo:'Racha de 7 días', p:.43, trazo:'M8 14h48v42H8ZM20 8v6M44 8v6M25 34h14l-8 14', marca:'M8 14h48v12H8Z' },
+  { titulo:'Nivel 3 en una aptitud', p:.37, trazo:'M8 42h12v14H8ZM26 28h12v28H26Z', marca:'M44 12h12v44H44Z' },
+  { titulo:'Llegar a la nota mínima', p:.2, trazo:'M16 24a16 16 0 1 0 32 0a16 16 0 1 0-32 0M22 37v21l10-6 10 6V37', marca:'M25 24a7 7 0 1 0 14 0a7 7 0 1 0-14 0' },
+];
+// Nuevos: invitar a 1, 3 y 7 compañeros.
+const INV = [
+  { titulo:'Primer compañero', nuevo:true, p:0,
+    trazo:'M8 30a8 8 0 1 0 16 0a8 8 0 1 0-16 0M2 58c0-9 6-15 14-15s14 6 14 15M34 58c0-9 6-15 14-15s14 6 14 15',
+    marca:'M40 30a8 8 0 1 0 16 0a8 8 0 1 0-16 0' },
+  { titulo:'3 compañeros', nuevo:true, p:0,
+    trazo:'M4 26a7 7 0 1 0 14 0a7 7 0 1 0-14 0M46 26a7 7 0 1 0 14 0a7 7 0 1 0-14 0M2 52c0-8 4-13 9-13s9 5 9 13M44 52c0-8 4-13 9-13s9 5 9 13M20 58c0-10 5-16 12-16s12 6 12 16',
+    marca:'M24 24a8 8 0 1 0 16 0a8 8 0 1 0-16 0' },
+  { titulo:'7 compañeros', nuevo:true, p:0,
+    trazo:'M6 14h52v36H6ZM32 14v36M14 26h8M42 26h8M14 38h8',
+    marca:'M42 36h8v6h-8Z' },
+];
+const icono = (l, trazo, marca, tam) => `<svg width="${tam}" height="${tam}" viewBox="0 0 64 64" style="position:static">
+  <path d="${l.marca}" fill="${marca}" stroke="${marca}" stroke-width="5.5" stroke-linejoin="round"/>
+  <path d="${l.trazo}" fill="none" stroke="${trazo}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function medalla(l, d = 64) {
+  const r = d / 2, i = Math.round(d * .62), off = (d - i) / 2;
+  if (l.ok) return `<div class="medalla" style="width:${d}px;height:${d}px">
+    <svg width="${d}" height="${d}"><circle cx="${r}" cy="${r}" r="${r}" fill="#121316"/></svg>
+    <div style="position:absolute;left:${off}px;top:${off}px">${icono(l, '#EFEEE9', '#DBFF3E', i)}</div></div>`;
+  const rr = r - 2, c = 2 * Math.PI * rr;
+  return `<div class="medalla" style="width:${d}px;height:${d}px">
+    <svg width="${d}" height="${d}"><circle cx="${r}" cy="${r}" r="${rr}" fill="#FBFAF6" stroke="rgba(18,19,22,.12)" stroke-width="3"/>
+    <circle cx="${r}" cy="${r}" r="${rr}" fill="none" stroke="#121316" stroke-width="3" stroke-linecap="round"
+      stroke-dasharray="${c * (l.p || 0)} ${c}" transform="rotate(-90 ${r} ${r})"/></svg>
+    <div style="position:absolute;left:${off}px;top:${off}px;opacity:.38">${icono(l, '#121316', '#121316', i)}</div></div>`;
+}
+const celda = (l) => `<div class="logro ${l.ok ? '' : 'pend'}">${medalla(l)}<span>${l.titulo}</span>${l.ok ? '' : `<small>${Math.round((l.p || 0) * 100)} %</small>`}</div>`;
+document.getElementById('rejilla').innerHTML = [...L, ...INV].map(celda).join('');
+document.getElementById('iconos').innerHTML = INV.map((l) =>
+  `<figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:8px">
+     <div style="display:flex;gap:12px">${medalla({ ...l, ok:true })}${medalla({ ...l, ok:false, p:[0, .33, .43][INV.indexOf(l)] })}</div>
+     <figcaption style="font-size:13px;font-weight:600">${l.titulo}</figcaption></figure>`).join('');
+
+// Chispas del talón partido
+document.getElementById('chispasA').innerHTML = [-60, -30, 0, 30, 60, 150, 180, 210]
+  .map((g) => `<i class="chispa" style="--g:${g}deg"></i>`).join('');
+// Código que rueda: cada letra pasa por cuatro antes de quedarse.
+document.getElementById('slot').innerHTML = 'APT-7K2Q'.split('').map((ch, n) => ch === '-'
+  ? '<span class="guion">-</span>'
+  : `<span><em style="--n:${n};transform:translateY(-80%)">${['X', '3', 'M', 'Z', ch].map((x) => `<div>${x}</div>`).join('')}</em></span>`).join('');
+
+function repetir() {
+  for (const id of ['A', 'B', 'C']) {
+    const el = document.getElementById(id);
+    el.classList.remove('go');
+    el.querySelectorAll('.entra').forEach((v) => { v.style.animation = 'none'; v.offsetWidth; v.style.animation = ''; });
+    void el.offsetWidth;
+    el.classList.add('go');
+  }
+}
+function ver(id) { document.getElementById(id).scrollIntoView({ behavior:'smooth', block:'center' }); }
+repetir();
+</script>
+</body>
+</html>

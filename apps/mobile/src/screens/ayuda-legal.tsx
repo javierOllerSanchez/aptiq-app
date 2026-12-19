@@ -6,8 +6,10 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { permisoAnalitica, setPermisoAnalitica } from '@/analytics/analytics';
+import { privacidadAnuncios } from '@/anuncios/anuncios';
 import { useStore } from '@/data/provider';
 import { abrir, correoSoporte, urlDe, type Pagina } from '@/legal';
+import { usePlan } from '@/purchases/provider';
 
 /**
  * Ayuda y legal, al final de Cuenta con y sin sesión (SOP-03, NFR-05, NFR-08).
@@ -15,6 +17,7 @@ import { abrir, correoSoporte, urlDe, type Pagina } from '@/legal';
  */
 export function AyudaLegal() {
   const store = useStore();
+  const { plan } = usePlan();
   const [datos, setDatos] = useState(false);
 
   useFocusEffect(
@@ -70,6 +73,15 @@ export function AyudaLegal() {
           ios_backgroundColor={withAlpha(tokens.color.ink, tokens.opacity.pendingTick)}
         />
       </View>
+      {/* Consentimiento de los anuncios (UMP de Google): se puede cambiar cuando se quiera (ADS-01). */}
+      {!plan.premium && (
+        <ListRow
+          icon="eye"
+          label="Privacidad de los anuncios"
+          detail="Anuncios personalizados o no"
+          onPress={() => void privacidadAnuncios()}
+        />
+      )}
       {pagina(
         'privacidad',
         'Política de privacidad',

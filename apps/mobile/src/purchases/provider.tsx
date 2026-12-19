@@ -37,7 +37,13 @@ function crearApi(): PurchasesApi {
   return createRevenueCat(clave);
 }
 
-export function PurchasesProvider({ children, api: dada }: { children: ReactNode; api?: PurchasesApi }) {
+export function PurchasesProvider({
+  children,
+  api: dada,
+}: {
+  children: ReactNode;
+  api?: PurchasesApi;
+}) {
   const [api] = useState(() => dada ?? crearApi());
   const [plan, setPlan] = useState<Plan>(PLAN_GRATIS);
   const userId = useAuth().session?.user.id ?? null;
@@ -52,9 +58,7 @@ export function PurchasesProvider({ children, api: dada }: { children: ReactNode
     let vivo = true;
     const pedido = userId === null && anterior.current === null ? api.plan() : api.usuario(userId);
     anterior.current = userId;
-    pedido
-      .then((p) => vivo && setPlan(p))
-      .catch(() => {}); // Sin red se mantiene el último plan conocido; el oyente avisará al volver.
+    pedido.then((p) => vivo && setPlan(p)).catch(() => {}); // Sin red se mantiene el último plan conocido; el oyente avisará al volver.
     return () => {
       vivo = false;
     };

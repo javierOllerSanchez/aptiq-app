@@ -12,8 +12,11 @@ Fase 9 · T11 (NFR-05). Sale del código, no de suposiciones; debe coincidir con
 | Eventos de uso (7 fijos) con id anónimo, versión y sistema | Solo con permiso | PostHog (UE) | `src/analytics/analytics.ts` |
 | Informes de fallos (sin IP ni usuario) | Siempre, si hay DSN | Sentry (UE) | `src/app/_layout.tsx` |
 | Reporte de error en una pregunta (tipo, nivel, semilla, motivo, comentario) | Si lo envía | Supabase (UE), sin usuario | `src/reports/` |
+| Id de publicidad del móvil, datos del dispositivo y del anuncio; consentimiento (TCF) | Solo plan gratuito, al pulsar «… con un anuncio» | Google AdMob (EE. UU.) | `src/anuncios/admob.ts` |
 
-No hay anuncios, ni seguimiento entre apps, ni localización, ni contactos, ni fotos.
+Anuncios solo con recompensa y voluntarios (ADS-01), con el aviso de consentimiento europeo de Google antes del primero; se cambia en Cuenta → Privacidad de los anuncios. Sin localización, contactos ni fotos.
+
+**Pendiente antes de activar los anuncios** (sin los ids de AdMob del propietario la versión de tienda no enseña ninguno): Play «Contiene anuncios: Sí»; en la tabla de Google, «Dispositivo u otros ID» compartido con Google para publicidad; en Apple, «Identificadores → ID de dispositivo» y «Datos de uso → Datos publicitarios» para publicidad de terceros, y decidir si se pide el permiso de seguimiento (ATT); rehacer `apps/web/privacidad.html` con el abogado.
 
 ## Google Play · Seguridad de los datos
 
@@ -47,5 +50,6 @@ No hay anuncios, ni seguimiento entre apps, ni localización, ni contactos, ni f
 ## Por confirmar con el abogado
 
 - Sentry sin pedir permiso (interés legítimo).
+- Anuncios: texto de la política con AdMob como responsable propio de sus datos y el aviso de consentimiento de Google (UMP).
 - Si el id de compras de RevenueCat para usuarios sin cuenta cuenta como «vinculado».
 - Al borrar la cuenta no se borra aún el registro de RevenueCat (pendiente, ver `docs/progreso.md`).

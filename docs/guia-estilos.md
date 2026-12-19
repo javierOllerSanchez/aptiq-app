@@ -29,6 +29,8 @@ Reglas:
 - **Un solo protagonista amarillo por pantalla** (normalmente el botón principal). El resto de amarillos son indicadores pequeños (casilla actual, burbuja del icono, pestaña activa en icono).
 - **El amarillo nunca es color de texto** sobre papel. Siempre como fondo con texto `ink`, o como icono sobre `ink`.
 - **El rojo solo comunica estado**, nunca decora.
+- **Tarjeta de tinta:** solo la del simulacro oficial en Inicio y solo con el simulacro gratuito de la semana agotado (entonces la acción es «Ver Premium»); el resto del tiempo es una tarjeta `paperCard` con preguntas y minutos grandes. En tinta: fondo `ink`, texto `paper` (secundario al 72 %) y botón `onInk` (borde y texto `paper`). Es la única tarjeta oscura de la pantalla.
+- **Excepción: colores de aptitud** (`aptitude` en los tokens), solo en las casillas de aptitud de Inicio. Cada aptitud tiene un papel de color (`tint`) y un tono oscuro (`deep`) para su símbolo y su barra: Numérica azul, Verbal frambuesa, Atención verde, Abstracta violeta y Espacial ocre. El texto sigue en `ink`; «a reforzar» se marca en rojo con la barra y la señal de aviso, y su porcentaje va en `ink` (el rojo `sealText` no llega al contraste AA sobre los papeles de aptitud).
 - Prohibido: degradados de color, brillos o neón, manchas de luz de fondo, texto con degradado, modo oscuro por defecto, emojis.
 - Excepción (2026-11-25): el fundido de `paper` transparente a `paper` opaco bajo la barra de pestañas. No es un degradado de color: hace que el contenido se desvanezca en el papel.
 
@@ -79,7 +81,7 @@ En React Native: `expo-blur` (`BlurView`, intensidad equivalente) + capa de colo
 | `ProgressTicks` | Una casilla por pregunta, 12 de alto, separación 3. Respondidas `ink`, actual `highlighter` con borde `ink` 1,5, pendientes `ink` al 12 %. |
 | `LevelBubbles` | 10 burbujas de 22: rellenas `ink`, vacías con borde `ink` al 25 %. |
 | `GlassCard` | Receta de cristal. Radio 24. Para resúmenes. |
-| `TabBar` | Barra flotante de 64 en blanco al 88 % (alternativa sin desenfoque del cristal), radio 22, 3 pestañas con icono (Inicio, Historial, Cuenta); solo la activa muestra su nombre en mono. Sobre la activa, una muesca de 56 × 14 con una burbuja `highlighter` de borde `ink`; la muesca y la burbuja se deslizan a la pestaña nueva (muelle sin rebote), el icono sube, pasa de `graphite` a `ink` y su nombre aparece debajo con fundido, y vibra levemente. Con «reducir movimiento», sin desplazamientos. (2026-11-25, referencia del propietario; antes: pastilla `ink` con icono `highlighter`.) |
+| `TabBar` | Barra flotante de 64 en blanco al 88 % (alternativa sin desenfoque del cristal), radio 22, 3 pestañas con icono (Inicio, Historial, Cuenta). La activa: una burbuja `ink` de 48 con borde `paperCard` abarca el icono, que pasa a `highlighter`, acunada en una muesca de la barra; solo la activa muestra su nombre en mono, al pie. Al cambiar: la burbuja viaja con un muelle (rebote leve) y se estira al arrancar y se asienta al llegar; el icono nuevo sube a la burbuja 80 ms después y el viejo cae a su sitio; vibración leve. Con «reducir movimiento», sin desplazamientos ni estiramiento. (2026-12-01; criterio de Emil Kowalski.) |
 | `Timer` | Píldora de cristal con icono de reloj y tiempo en mono 15. |
 | `Stamp` | «APTO» en Bricolage 800 color `seal`, doble borde, girado −6°. En Resultado (más pequeño que la nota) y, reducido, en las fichas de simulacro de Historial. |
 | `SourceNote` | Icono de documento + «Formato según la convocatoria oficial: …» con la cita del perfil (p. ej. «BOE-A-2026-9982, bases 6.1.2.a, 7.3 y 7.8»). No menciona exámenes publicados: la Guardia Civil no publica el cuestionario de aptitudes. Obligatorio en cada simulacro. |
@@ -96,18 +98,22 @@ En React Native: `expo-blur` (`BlurView`, intensidad equivalente) + capa de colo
 | `CountUp` | Cifra que cuenta hasta su valor en 600 ms ease-out (sin animación con «reducir movimiento»). |
 | `ProgressRing` | Anillo del objetivo de hoy (96, trazo 8): se rellena en 600 ms y, completo, el centro se pinta de `highlighter` con rebote. |
 | `WeekStrip` | Semana de lunes a domingo en burbujas de 28: `ink` con check `highlighter` si practicaste; hoy con borde `ink`. |
-| `StreakChip` | Racha: píldora con burbuja `highlighter` y número en mono que sube con rebote al crecer. |
+| `StreakChip` | Racha: píldora con la llama (`Llama`, 22) y número en mono que sube con rebote al crecer. Si hoy aún no has practicado, la llama está apagada: contorno discontinuo en `graphite`, sin relleno. En la cabecera la llama no arde (se ve muchas veces al día); al cerrar la ventana de la racha se enciende una vez. |
+| `Llama` | Llama de la racha (prototipo `racha.html`): contorno `ink` de 1,5, relleno `highlighter` y núcleo `ink` con forma de llama. Se enciende trazando el contorno, subiendo el relleno y brotando el núcleo. `viva`: se mece y el núcleo titila, con un halo `highlighter` muy suave detrás (excepción aprobada, ver decisiones). |
+| `AvisoPunto` | Punto rojo `seal` de 9 con borde `paperCard` y dos ondas que salen y se apagan cada 2,4 s, con pausa. Solo para algo pendiente (invitar a un compañero). Con «reducir movimiento», el punto quieto. |
+| `InvitarVentana` | Ventana para invitar (prototipo `cuenta-invitar.html`, opción C): tarjeta `ink` con el código en casillas mono que ruedan letra a letra, «Invita y ganáis los dos», «1 día de Premium» en `highlighter`, botón principal «Compartir código» y «Ahora no». Sale una vez. |
+| `RachaVentana` | Ventana de la racha como talón de examen (prototipo `racha.html`, caja B): cabecera mono «RACHA · Nº 0007 · VIE 18 DIC», troquel discontinuo con dos muescas, cuadrícula de 16, llama de 120 con sombra, ondas, estallido de ascuas, trazos y puntos, ascuas que suben en reposo, cifra que rueda, «Días seguidos», semana y botón «Seguir» en `ink` (el amarillo ya lo lleva la llama). Semana: racha actual en `ink` con tick `highlighter`; racha anterior en `ink` al 30 % con tick `paperCard`; día sin practicar con burbuja discontinua, raya `graphite` y letra tachada (sin rojo: no es un error, es un día suelto). Sale una vez al día, tras la primera práctica. Con «reducir movimiento», solo fundidos. |
 | `Burst` | Burbujas `ink` y `highlighter` que saltan desde lo conseguido (solo recompensas). |
 | `RewardToast` | Aviso de logro en `ink` que baja desde arriba y se va solo a los 2,6 s; en iOS se anuncia a VoiceOver. |
-| `AptitudeTile` | Casilla de aptitud (Inicio): nombre, acierto en mono, barra de acierto y, con Premium, nivel en burbujas; candado si es de Premium. |
+| `AptitudeTile` | Casilla de aptitud (Inicio, prototipo `inicio-aptitudes.html`): papel del color de la aptitud y su símbolo propio de 76 en la esquina, al 24 % (16 % si es de Premium); nombre, acierto en mono, barra en el tono de la aptitud que se detiene antes del símbolo y, con Premium, nivel en burbujas de 12 en el tono de la aptitud, que también acaban antes del símbolo. La aptitud a reforzar lleva la barra en rojo (el acierto sigue en `ink`, por contraste AA) y una señal de aviso (triángulo con exclamación) en la esquina superior derecha, sin texto. Las de Premium, sin papel de color, con borde de su tono y el candado en una píldora de papel. Símbolos construidos como el logotipo: trazo grueso redondeado, burbujas y rectas, y una sola pieza marcada (rellena): % (Numérica), «ab» (Verbal), ojo (Atención), matriz de figuras (Abstracta) y cubo (Espacial). |
 | `ConsistencyCalendar` | Constancia de 5 semanas en burbujas (Historial). |
-| `MilestoneGrid` | Hitos como sellos `highlighter` (conseguidos) o discontinuos con barra (pendientes). |
+| `AchievementGrid` / `Medal` / `AchievementIcon` | Logros en Cuenta (prototipo `cuenta-logros.html`), tres por fila. Medalla de 64: conseguida, círculo `ink` con el icono en `paper` y su pieza marcada en `highlighter` (como el icono de la app); pendiente, `paperCard` con el icono al 38 % y un aro `ink` de 3 que se cierra con el avance, y el porcentaje debajo. Iconos propios en caja de 64 con trazo 5,5, como el logotipo: hoja con burbuja marcada (primer simulacro), tres burbujas enlazadas (racha de 3), «100» (100 preguntas), calendario con el 7 (racha de 7), barras que suben (nivel 3) y medalla (nota mínima). |
 | `SettingsGroup` / `IconTile` | Ajustes agrupados en tarjeta `paperCard`; cada fila con su icono en una casilla de papel de 36 (Cuenta). |
 
 ## 6. Pantallas de referencia
 
 ### Inicio (`prototipos/inicio-v2.html`, aprobado el 2026-11-25; sustituye a `inicio.html`)
-1. Cabecera: logotipo, racha (píldora con burbuja amarilla y número en mono) y botón «i».
+1. Cabecera: logotipo, racha (píldora con la llama y número en mono) y botón «i». Tras la primera práctica del día sale la ventana de la racha (`RachaVentana`); la celebración del objetivo espera a que se cierre.
 2. Oposición y mes del examen en mono.
 3. `GlassCard` «Objetivo de hoy»: anillo con las preguntas respondidas hoy (de 12), Sesión de hoy y botón principal; debajo, la semana (una burbuja por día, marcada si practicaste).
 4. Tarjeta de nivel: cifra grande y barra hacia el nivel siguiente.
@@ -178,7 +184,7 @@ Criterio de las skills de Emil Kowalski (`emil-design-eng`, `animate-expo`) con 
   - resultado: `CountUp` de la nota, barras que crecen escalonadas y el sello al final;
   - nivel: las burbujas se rellenan una tras otra;
   - hojas: suben desde abajo (250 ms) con el fondo oscurecido;
-  - pestañas: la muesca con su burbuja se desliza a la pestaña activa;
+  - pestañas: la burbuja que abarca el icono viaja con un muelle, se estira al arrancar y se asienta al llegar (rebote leve: es navegación, nunca el simulacro);
   - cronómetro: en el último minuto el tiempo pasa a `sealText` (estado).
 
 ### Recompensas (aprobado el 2026-11-25)

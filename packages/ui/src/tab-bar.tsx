@@ -5,9 +5,10 @@ import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
-  useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withDelay,
+  withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -32,19 +33,35 @@ const tabs: { key: Tab; icon: IconName; label: string }[] = [
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedText = Animated.Text;
-/** Muelle sin rebote: la muesca se desliza y frena suave (navegación, no recompensa). */
-const desliza = { duration: motion.spring, dampingRatio: 1 };
+
 const H = size.tabBar;
 const R = radius.nav;
-const A = size.tabNotch / 2;
-const D = size.tabNotchDepth;
+const B = size.tabBubble;
+/** Centro de la burbuja: asoma por encima de la barra, acunada en la muesca. */
+const CY = spacing.xs;
+/** Medio ancho y fondo de la muesca: la burbuja más su holgura. */
+const A = B / 2 + size.tabBubbleGap;
+const D = CY + A;
 /** Hombro de la muesca: lo que tarda el borde en empezar a bajar. */
-const S = spacing.m;
+const S = spacing.s;
+/** Lo que sube el icono activo para quedar dentro de la burbuja. */
+const SUBE = H / 2 - CY;
 
-/** Contorno de la barra con la muesca centrada en `cx` (se calcula en el hilo de animación). */
-function forma(w: number, cx: number) {
+// Criterio de Emil Kowalski: muelles para lo que se mueve (se pueden interrumpir a mitad),
+// rebote leve en la navegación y nunca en el simulacro.
+const desliza = { duration: motion.spring + motion.durationBase / 2, dampingRatio: 0.78 };
+const cae = { duration: motion.spring, dampingRatio: 0.7 };
+const asienta = { duration: motion.spring, dampingRatio: 0.5 };
+
+/** La muesca y la burbuja no se salen por las esquinas redondeadas. */
+function centrar(w: number, cx: number) {
   'worklet';
-  const x = Math.min(Math.max(cx, R + A + S), w - R - A - S);
+  return Math.min(Math.max(cx, R + A + S), w - R - A - S);
+}
+
+/** Contorno de la barra con la muesca en `x` (se calcula en el hilo de animación). */
+function forma(w: number, x: number) {
+  'worklet';
   return [
     `M ${R} 0`,
     `L ${x - A - S} 0`,
@@ -63,11 +80,11 @@ function forma(w: number, cx: number) {
 }
 
 /**
- * Barra de navegación flotante (2026-11-25, referencia aportada por el propietario): papel blanco
- * con una muesca sobre la pestaña activa y una burbuja de la hoja de respuestas dentro. La muesca y
- * la burbuja se deslizan a la pestaña nueva; el icono sube y su nombre aparece debajo (solo el de la
- * pestaña activa). Con
- * «reducir movimiento», todo cambia sin desplazarse.
+ * Barra de navegación flotante (2026-12-01): sobre la pestaña activa, una burbuja `ink` de la hoja
+ * de respuestas abarca el icono, que pasa a `highlighter`, acunada en una muesca de la barra. Al
+ * cambiar de pestaña la burbuja viaja con un muelle y se estira un poco mientras se mueve; el icono
+ * nuevo sube a la burbuja justo después y el viejo cae a su sitio. Solo la activa muestra su
+ * nombre. Con «reducir movimiento», todo cambia sin desplazarse.
  */
 export function TabBar({ active, onSelect }: { active: Tab; onSelect: (tab: Tab) => void }) {
   const reduce = useReducedMotion();
@@ -76,19 +93,33 @@ export function TabBar({ active, onSelect }: { active: Tab; onSelect: (tab: Tab)
   const [centros, setCentros] = useState<Partial<Record<Tab, number>>>({});
   const destino = centros[active];
   const cx = useSharedValue(-1);
+  const estira = useSharedValue(0);
 
   useEffect(() => {
     if (destino === undefined) return;
     // La primera vez se coloca sin animar: la barra no «llega» desde fuera al abrir la app.
-    cx.value = cx.value < 0 || reduce ? destino : withSpring(destino, desliza);
-  }, [destino, reduce, cx]);
+    if (cx.value < 0 || reduce) {
+      cx.value = destino;
+      return;
+    }
+    cx.value = withSpring(destino, desliza);
+    // Se estira al arrancar y se asienta con un leve vaivén al llegar (squash and stretch).
+    estira.value = withSequence(
+      withTiming(1, { duration: motion.durationFast, easing: easeOut }),
+      withSpring(0, asienta),
+    );
+  }, [destino, reduce, cx, estira]);
 
   const contorno = useAnimatedProps(() => ({
-    d: forma(ancho, cx.value < 0 ? ancho / 2 : cx.value),
+    d: forma(ancho, centrar(ancho, cx.value < 0 ? ancho / 2 : cx.value)),
   }));
   const burbuja = useAnimatedStyle(() => ({
     opacity: cx.value < 0 ? 0 : 1,
-    transform: [{ translateX: cx.value - size.tabDot / 2 }],
+    transform: [
+      { translateX: centrar(ancho, cx.value) - B / 2 },
+      { scaleX: 1 + 0.16 * estira.value },
+      { scaleY: 1 - 0.1 * estira.value },
+    ],
   }));
 
   return (
@@ -141,20 +172,31 @@ function Pestana({
   onLayout: (centro: number) => void;
   onPress: () => void;
 }) {
-  const on = useSharedValue(selected ? 1 : 0);
+  // Posición (muelle, puede pasarse un poco) y color (fundido, nunca pasa de 1) por separado.
+  const sube = useSharedValue(selected ? 1 : 0);
+  const tono = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
-    on.value = withTiming(selected ? 1 : 0, { duration: motion.durationSlow, easing: easeOut });
-  }, [selected, on]);
-  const k = useDerivedValue(() => on.value);
-  // Sin nombre, el icono baja al centro; al activarse sube y el nombre aparece debajo.
-  const sube = useAnimatedStyle(() => ({
-    transform: [{ translateY: reduce ? 0 : spacing.s * (1 - k.value) }],
-  }));
-  const tinta = useAnimatedStyle(() => ({ opacity: k.value }));
+    const v = selected ? 1 : 0;
+    if (reduce) {
+      sube.value = v;
+      tono.value = withTiming(v, { duration: motion.durationBase });
+      return;
+    }
+    // El icono nuevo espera a que llegue la burbuja; el viejo cae enseguida.
+    sube.value = selected ? withDelay(motion.stagger * 2, withSpring(1, cae)) : withSpring(0, cae);
+    tono.value = withDelay(
+      selected ? motion.stagger * 2 : 0,
+      withTiming(v, { duration: motion.durationBase, easing: easeOut }),
+    );
+  }, [selected, reduce, sube, tono]);
+
+  const icono = useAnimatedStyle(() => ({ transform: [{ translateY: -SUBE * sube.value }] }));
+  const encendido = useAnimatedStyle(() => ({ opacity: tono.value }));
   const nombre = useAnimatedStyle(() => ({
-    opacity: k.value,
-    transform: [{ translateY: reduce ? 0 : spacing.xs * (1 - k.value) }],
+    opacity: tono.value,
+    transform: [{ translateY: reduce ? 0 : spacing.xs * (1 - tono.value) }],
   }));
+
   return (
     <PressScale
       onPress={onPress}
@@ -164,16 +206,16 @@ function Pestana({
       accessibilityState={{ selected }}
       style={styles.pestana}
     >
-      <Animated.View style={sube}>
-        {/* Dos iconos superpuestos con fundido cruzado: gris inactivo, tinta activo. */}
+      <Animated.View style={icono}>
+        {/* Gris fuera; dentro de la burbuja, subrayador (fundido cruzado). */}
         <Icon name={icon} color="graphite" />
-        <Animated.View style={[StyleSheet.absoluteFill, tinta]}>
-          <Icon name={icon} color="ink" />
+        <Animated.View style={[StyleSheet.absoluteFill, encendido]}>
+          <Icon name={icon} color="highlighter" />
         </Animated.View>
       </Animated.View>
       <AnimatedText
         // Solo se ve el de la pestaña activa; el lector de pantalla oye todos por su etiqueta.
-        style={[textStyle('label'), { color: color.ink }, nombre]}
+        style={[textStyle('label'), styles.nombre, nombre]}
         importantForAccessibility="no"
         maxFontSizeMultiplier={1.2}
         numberOfLines={1}
@@ -188,27 +230,28 @@ const styles = StyleSheet.create({
   barra: {
     flexDirection: 'row',
     height: H,
-    // El contenido empieza bajo la muesca: la burbuja no toca el icono al subir.
-    paddingTop: D,
+    // Los centros de las pestañas quedan lejos de las esquinas: la muesca no las pisa.
+    paddingHorizontal: spacing.s,
     borderRadius: R,
     boxShadow: `0 ${glass.shadow.offsetY}px ${glass.shadow.radius}px ${withAlpha(glass.shadow.color, glass.shadow.opacity)}`,
   },
   burbuja: {
     position: 'absolute',
-    top: D / 2 - size.tabDot / 2 - border.hairline,
+    top: CY - B / 2,
     left: 0,
-    width: size.tabDot,
-    height: size.tabDot,
+    width: B,
+    height: B,
     borderRadius: radius.pill,
-    backgroundColor: color.highlighter,
+    backgroundColor: color.ink,
     borderWidth: border.selected,
-    borderColor: color.ink,
+    borderColor: color.paperCard,
   },
   pestana: {
     flex: 1,
     minHeight: size.touchMin,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs / 2,
   },
+  // Bajo la muesca, al pie de la barra.
+  nombre: { position: 'absolute', bottom: spacing.s, color: color.ink },
 });

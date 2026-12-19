@@ -11,10 +11,18 @@ import { PurchasesProvider, usePlan } from './provider';
 jest.mock('@/auth/provider', () => ({ useAuth: () => ({ session: null }) }));
 
 const info = (activo: object | null) =>
-  ({ entitlements: { active: activo ? { premium: activo } : {} }, managementURL: 'https://tienda' }) as unknown as CustomerInfo;
+  ({
+    entitlements: { active: activo ? { premium: activo } : {} },
+    managementURL: 'https://tienda',
+  }) as unknown as CustomerInfo;
 
 test('Premium sale solo del permiso «premium» de RevenueCat', () => {
-  expect(planDe(info(null))).toEqual({ premium: false, hasta: null, renueva: false, gestionUrl: 'https://tienda' });
+  expect(planDe(info(null))).toEqual({
+    premium: false,
+    hasta: null,
+    renueva: false,
+    gestionUrl: 'https://tienda',
+  });
   expect(planDe(info({ expirationDate: '2026-12-15T10:00:00Z', willRenew: true }))).toEqual({
     premium: true,
     hasta: Date.parse('2026-12-15T10:00:00Z'),
@@ -34,11 +42,11 @@ test('modo local: comprar un pase da Premium sin renovación y avisa a quien esc
   const api = createLocalPurchases();
   const vistos: boolean[] = [];
   api.escuchar((p) => vistos.push(p.premium));
-  const { resultado, plan } = await api.comprar('tres-meses');
+  const { resultado, plan } = await api.comprar('seis-meses');
   expect(resultado).toBe('ok');
   expect(plan).toMatchObject({ premium: true, renueva: false });
   expect(vistos).toEqual([true]);
-  expect((await api.comprar('anual')).plan.renueva).toBe(true);
+  expect((await api.comprar('mensual')).plan.renueva).toBe(true);
   expect((await api.comprar('no-existe')).resultado).toBe('error');
 });
 

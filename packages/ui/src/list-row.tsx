@@ -48,7 +48,8 @@ export function ListRow({
   danger?: boolean;
   /** Sin chevron: la fila informa o actúa sin abrir otra pantalla. */
   plain?: boolean;
-  onPress: () => void;
+  /** Sin acción: la fila solo informa y se lee como texto. */
+  onPress?: (() => void) | undefined;
 }) {
   const a11y = locked
     ? [label, detail, lockedLabel].filter(Boolean).join(', ')
@@ -56,7 +57,7 @@ export function ListRow({
   return (
     <PressScale
       onPress={onPress}
-      accessibilityRole={external ? 'link' : 'button'}
+      accessibilityRole={!onPress ? 'text' : external ? 'link' : 'button'}
       accessibilityLabel={a11y}
       style={styles.row}
     >

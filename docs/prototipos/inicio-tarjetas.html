@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Tarjetas de Inicio con identidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EFEEE9; --card: #FBFAF6; --ink: #121316; --graphite: #5E6066; --graphite-s: #4A4C52;
+    --line: #D9D7CF; --hl: #DBFF3E;
+    --ui: 'Instrument Sans', system-ui, sans-serif; --mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 16px; background: #E4E3DD; font-family: var(--ui); color: var(--ink);
+    display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+  .col h1 { font-size: 18px; margin: 0 0 4px; }
+  .col > p { font-size: 13px; color: var(--graphite-s); margin: 0 0 12px; max-width: 375px; line-height: 1.45; }
+  .tel { width: 375px; padding: 24px 20px 32px; border-radius: 32px; background-color: var(--paper);
+    background-image: linear-gradient(rgba(18,19,22,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(18,19,22,.045) 1px, transparent 1px);
+    background-size: 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .mono { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--graphite); }
+  .carta { padding: 20px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .grande { font-weight: 700; font-size: 52px; letter-spacing: -.03em; line-height: 1; }
+  .sub { font-size: 13px; color: var(--graphite-s); }
+  .fuerte { font-weight: 600; font-size: 17px; }
+  .btn { min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--ink); background: transparent;
+    font: 600 15px var(--ui); color: var(--ink); }
+  .pista { height: 8px; border-radius: 99px; background: rgba(18,19,22,.1); overflow: hidden; }
+  .pista i { display: block; height: 100%; width: 10%; background: var(--ink); border-radius: 99px; }
+
+  /* Nivel: escala de cinco casillas; la del nivel en curso se llena hacia el siguiente. */
+  .escala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .escala b { height: 12px; border-radius: 3px; background: rgba(18,19,22,.12); overflow: hidden; display: block; }
+  .escala b i { display: block; height: 100%; background: var(--ink); }
+  .escala span { font-family: var(--mono); font-weight: 600; font-size: 12px; color: var(--graphite); margin-top: 6px; display: block; }
+  .escala .meta span { color: var(--ink); }
+  .escala .meta b { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+  /* Simulacro: la hoja oficial, en tinta. */
+  .tinta { background: var(--ink); border-color: var(--ink); color: var(--paper); gap: 16px; }
+  .tinta .mono { color: rgba(239,238,233,.72); }
+  .datos { display: flex; gap: 24px; align-items: flex-end; }
+  .dato strong { display: block; font-weight: 700; font-size: 30px; letter-spacing: -.02em; line-height: 1; }
+  .dato span { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgba(239,238,233,.72); }
+  .btn-tinta { margin-left: auto; min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid var(--paper);
+    background: transparent; font: 600 15px var(--ui); color: var(--paper); white-space: nowrap; }
+
+  /* Pase: un billete con su matriz. */
+  .billete { position: relative; display: grid; grid-template-columns: 124px 1fr; padding: 0; gap: 0; overflow: hidden; }
+  .matriz { padding: 18px 16px; border-right: 1.5px dashed var(--line); display: flex; flex-direction: column; justify-content: center; }
+  .matriz strong { font-weight: 700; font-size: 30px; letter-spacing: -.02em; line-height: 1; }
+  .matriz span { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--graphite); margin-top: 4px; line-height: 1.35; }
+  .cuerpo { padding: 18px 16px 18px 18px; display: flex; align-items: center; gap: 8px; }
+  .cuerpo div { flex: 1; }
+  .precio { font-family: var(--mono); font-weight: 600; font-size: 15px; margin-top: 4px; display: block; }
+  .muesca { position: absolute; left: 116px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 1px solid var(--line); }
+  .muesca.arriba { top: -9px; } .muesca.abajo { bottom: -9px; }
+  .estado { font-size: 13px; color: rgba(239,238,233,.72); }
+</style>
+</head>
+<body>
+
+<div class="col">
+  <h1>Ahora</h1>
+  <p>Tres tarjetas iguales: etiqueta en mono, un dato y una acción. Nada dice dónde mirar primero.</p>
+  <div class="tel">
+    <div class="carta">
+      <div class="fila"><span class="mono">Tu nivel · orientativo</span><span class="mono">de 5</span></div>
+      <div class="fila"><span class="grande">1,1</span><span class="sub">0,9 para el nivel 2</span></div>
+      <div class="pista"><i></i></div>
+    </div>
+    <div class="carta"><div class="fila"><div><div class="mono">Simulacro oficial</div><div class="fuerte">80 preguntas · 55 min</div></div><button class="btn">Empezar</button></div></div>
+    <div class="carta"><div class="fila"><div><div class="mono">Quedan 3 meses para tu examen</div><div class="fuerte">Pase de 3 meses · 19,99 €</div></div><span>›</span></div></div>
+  </div>
+</div>
+
+<div class="col">
+  <h1>Propuesta · cada tarjeta con su forma</h1>
+  <p>Nivel: una escala de 1 a 5 donde ves en qué casilla estás y cuánto te falta. Simulacro: la hoja oficial en tinta, con sus datos grandes. Pase: un billete, con la cuenta atrás en la matriz.</p>
+  <div class="tel">
+    <div class="carta">
+      <span class="mono">Tu nivel · orientativo</span>
+      <div class="fila"><span class="grande">1,1</span><span class="sub">0,9 para el nivel 2</span></div>
+      <div class="escala">
+        <div><b><i style="width:100%"></i></b><span>1</span></div>
+        <div class="meta"><b><i style="width:10%"></i></b><span>2</span></div>
+        <div><b></b><span>3</span></div>
+        <div><b></b><span>4</span></div>
+        <div><b></b><span>5</span></div>
+      </div>
+    </div>
+
+    <div class="carta tinta">
+      <span class="mono">Simulacro oficial</span>
+      <div class="datos">
+        <div class="dato"><strong>80</strong><span>preguntas</span></div>
+        <div class="dato"><strong>55</strong><span>minutos</span></div>
+        <button class="btn-tinta">Empezar</button>
+      </div>
+    </div>
+
+    <div class="carta billete">
+      <i class="muesca arriba"></i><i class="muesca abajo"></i>
+      <div class="matriz"><strong>3</strong><span>meses para tu examen</span></div>
+      <div class="cuerpo"><div><div class="fuerte">Pase de 3 meses</div><span class="precio">19,99 €</span></div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <h1>Otros estados de la propuesta</h1>
+  <p>Simulacro gratuito ya usado esta semana, y simulacro a medias.</p>
+  <div class="tel">
+    <div class="carta tinta">
+      <span class="mono">Simulacro oficial</span>
+      <div class="datos">
+        <div class="estado">Próximo gratuito el lunes<br><strong style="color:var(--paper);font-size:17px;font-weight:600">21 de diciembre</strong></div>
+        <button class="btn-tinta">Ver Premium</button>
+      </div>
+    </div>
+    <div class="carta tinta">
+      <span class="mono">Simulacro oficial · a medias</span>
+      <div class="datos">
+        <div class="dato"><strong>80</strong><span>preguntas</span></div>
+        <div class="dato"><strong>55</strong><span>minutos</span></div>
+        <button class="btn-tinta">Continuar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

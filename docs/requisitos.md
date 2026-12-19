@@ -68,6 +68,12 @@ Prioridad: **Imprescindible** (MVP), **Importante** (justo después del lanzamie
 | PAY-01 | Pago | Suscripción con prueba gratuita, gestionada por App Store y Google Play | Imprescindible |
 | PAY-02 | Pago | Pase de pago único por oposición (3, 6 o 12 meses) | Imprescindible |
 | PAY-03 | Pago | Restaurar compras y gestionar la suscripción | Imprescindible |
+| PAY-04 | Pago | Oferta de pase según el mes del examen (aplazado tras la fase 10, decisión del propietario del 2026-12-18) | Deseable |
+| PAY-05 | Pago | Aviso antes de que acabe la prueba gratuita, con lo conseguido | Deseable |
+| CRE-01 | Crecimiento | Compartir el resultado de un simulacro como imagen (nota, sello APTO, marca) | Importante |
+| CRE-02 | Crecimiento | Pedir la reseña en la tienda después de un logro, con el aviso oficial | Importante |
+| CRE-03 | Crecimiento | Invitar con un código propio: 1 día de Premium para cada uno cuando el invitado empieza (tope 7 días al año) | Importante |
+| ADS-01 | Anuncios | Anuncio con recompensa, voluntario, solo en el plan gratuito: uno por hora, 3 recompensas al día (Sesión extra o estadísticas Premium una vez) | Importante |
 | SOP-01 | Soporte | Reportar un error en una pregunta desde la propia pregunta | Imprescindible |
 | SOP-02 | Soporte | Borrar la cuenta y los datos desde la app | Imprescindible |
 | SOP-03 | Soporte | Ayuda y contacto | Imprescindible |
@@ -114,13 +120,13 @@ Prioridad: **Imprescindible** (MVP), **Importante** (justo después del lanzamie
 | | Gratis | Premium |
 | --- | --- | --- |
 | Sesión de hoy | 1 al día | Ilimitada |
-| Práctica por tipo | 3 tipos básicos | Todos los tipos y niveles |
+| Práctica por tipo | Todos los tipos, niveles 1 y 2 | Todos los tipos y niveles |
 | Simulacros con formato oficial | 1 a la semana | Ilimitados |
 | Explicaciones paso a paso | En todo lo que respondes | En todo lo que respondes |
 | Desglose y repaso de fallos | Del último simulacro | Historial completo y repetición espaciada |
 | Nivel estimado | Global | Por aptitud y tipo |
 
-Precios orientativos (a validar): mensual 7,99 €, pase 3 meses 19,99 €, pase 6 meses 29,99 €, anual 39,99 € (destacado, 7 días de prueba). El muro de pago se ofrece al terminar un simulacro, en una tarjeta del resultado debajo de la nota (decisión del 2026-11-25), nunca en el primer arranque. Los precios se configuran en RevenueCat, no en el código.
+Precios (decisión del 2026-12-19, a validar con opositores): mensual 4,99 € (se renueva), pase 6 meses 19,99 € (pago único, destacado) y pase 12 meses 29,99 € (pago único). Sin prueba gratuita: el plan gratis hace de prueba. La Sesión de hoy del plan gratis también llega hasta el nivel 2; los simulacros siguen el formato oficial sin límite de nivel. El muro de pago se ofrece al terminar un simulacro, en una tarjeta del resultado debajo de la nota (decisión del 2026-11-25), nunca en el primer arranque. Los precios se configuran en RevenueCat, no en el código.
 
 ## Riesgos principales
 

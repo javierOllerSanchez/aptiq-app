@@ -1,6 +1,6 @@
 import { tokens } from '@aptiq/tokens';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   ReduceMotion,
   useAnimatedProps,
@@ -16,6 +16,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { withAlpha } from './color';
 import { Icon } from './icon';
+import { Llama } from './llama';
 import { easeOut } from './motion';
 import { Text } from './text';
 
@@ -158,8 +159,22 @@ function DiaBurbuja({ hecho, hoy, rebota }: { hecho: boolean; hoy: boolean; rebo
   );
 }
 
-/** Racha: píldora con burbuja de subrayador y el número, que sube con un rebote al crecer. */
-export function StreakChip({ dias }: { dias: number }) {
+/**
+ * Racha: píldora con la llama y el número, que sube con un rebote al crecer. Si hoy aún no has
+ * practicado, la llama está apagada (solo el contorno). En la cabecera la llama no arde: se ve
+ * muchas veces al día; el encendido animado es de la ventana de la racha (2026-12-18).
+ */
+export function StreakChip({
+  dias,
+  hoy = true,
+  enciende = 0,
+}: {
+  dias: number;
+  /** ¿Has practicado hoy? */
+  hoy?: boolean;
+  /** Al cambiar, la llama se enciende (al cerrar la ventana de la racha). */
+  enciende?: number;
+}) {
   const reduce = useReducedMotion();
   const antes = useRef(dias);
   const y = useSharedValue(0);
@@ -178,9 +193,9 @@ export function StreakChip({ dias }: { dias: number }) {
     <View
       style={styles.racha}
       accessible
-      accessibilityLabel={`Racha de ${dias} ${dias === 1 ? 'día' : 'días'}`}
+      accessibilityLabel={`Racha de ${dias} ${dias === 1 ? 'día' : 'días'}${hoy ? '' : '. Practica hoy para mantenerla'}`}
     >
-      <View style={styles.rachaBurbuja} />
+      <Llama ancho={size.flameChip} apagada={!hoy} enciende={enciende} />
       <Animated.View style={anim}>
         <Text variant="timer">{dias}</Text>
       </Animated.View>
@@ -241,11 +256,20 @@ export function RewardToast({
   titulo,
   detalle,
   onHide,
+  icono,
+  onPress,
+  pista,
 }: {
   visible: boolean;
   titulo: string;
   detalle?: string | undefined;
   onHide: () => void;
+  /** En lugar de la burbuja con ✓ (p. ej. el icono del logro). */
+  icono?: ReactNode;
+  /** Tocar el aviso (p. ej. ir a Cuenta a ver el logro). */
+  onPress?: () => void;
+  /** Qué pasa al pulsarlo, para el lector de pantalla. */
+  pista?: string;
 }) {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -285,26 +309,33 @@ export function RewardToast({
   );
   if (!montado) return null;
   return (
-    <Animated.View
-      style={[styles.aviso, { top: insets.top + spacing.s }, anim]}
-      accessible
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      accessibilityLabel={[titulo, detalle].filter(Boolean).join('. ')}
-    >
-      <View style={styles.avisoBurbuja}>
-        <Icon name="check" size={size.icon - spacing.xs} strokeWidth={border.selected * 1.5} />
-      </View>
-      <View style={styles.flex}>
-        <Text variant="bodyStrong" color="paperCard">
-          {titulo}
-        </Text>
-        {detalle !== undefined && (
-          <Text variant="caption" color="highlighter">
-            {detalle}
-          </Text>
+    <Animated.View style={[styles.aviso, { top: insets.top + spacing.s }, anim]}>
+      {/* El foco y la acción en el mismo elemento, para que el doble toque de TalkBack lo active. */}
+      <Pressable
+        onPress={onPress}
+        style={styles.avisoFila}
+        accessible
+        accessibilityRole={onPress ? 'button' : 'alert'}
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={[titulo, detalle].filter(Boolean).join('. ')}
+        {...(pista ? { accessibilityHint: pista } : {})}
+      >
+        {icono ?? (
+          <View style={styles.avisoBurbuja}>
+            <Icon name="check" size={size.icon - spacing.xs} strokeWidth={border.selected * 1.5} />
+          </View>
         )}
-      </View>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong" color="paperCard">
+            {titulo}
+          </Text>
+          {detalle !== undefined && (
+            <Text variant="caption" color="highlighter">
+              {detalle}
+            </Text>
+          )}
+        </View>
+      </Pressable>
     </Animated.View>
   );
 }
@@ -337,21 +368,14 @@ const styles = StyleSheet.create({
   racha: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.s,
+    gap: spacing.xs,
     minHeight: size.touchMin - spacing.xs,
-    paddingHorizontal: spacing.m,
+    paddingLeft: spacing.s,
+    paddingRight: spacing.m,
     borderRadius: radius.pill,
     borderWidth: border.default,
     borderColor: color.ink,
     overflow: 'hidden',
-  },
-  rachaBurbuja: {
-    width: size.streakBubble,
-    height: size.streakBubble,
-    borderRadius: radius.pill,
-    backgroundColor: color.highlighter,
-    borderWidth: border.selected,
-    borderColor: color.ink,
   },
   burst: {
     position: 'absolute',
@@ -379,13 +403,11 @@ const styles = StyleSheet.create({
     left: spacing.screenX,
     right: spacing.screenX,
     zIndex: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.m,
     padding: spacing.l,
     borderRadius: radius.card,
     backgroundColor: color.ink,
   },
+  avisoFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
   avisoBurbuja: {
     width: size.icon + spacing.s,
     height: size.icon + spacing.s,

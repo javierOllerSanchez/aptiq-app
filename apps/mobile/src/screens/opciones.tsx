@@ -24,6 +24,8 @@ export function Opciones({
   onPress?: (i: number) => void;
 }) {
   const [ancho, setAncho] = useState(0);
+  // Tras corregir, las que no cuentan se apagan.
+  const corregida = item.options.some((_, i) => stateOf(i) === 'correct');
   const draw = registry[item.type].generator.draw;
   const casilla = (ancho - gap) / 2;
   const figura = Math.min(tokens.size.figureOption, casilla - marco);
@@ -39,6 +41,7 @@ export function Opciones({
             letter={LETTERS[i] ?? ''}
             value={textoOpcion(item, i)}
             state={stateOf(i)}
+            apagada={corregida && stateOf(i) === 'empty'}
             {...(draw
               ? {
                   // Hasta medir el hueco, un espacio del mismo alto: la cuadrícula no salta.

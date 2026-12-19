@@ -11,10 +11,22 @@ export const tokens = {
     seal: '#E8432A',
     sealText: '#C2311B',
     white: '#FFFFFF',
+    // Centro de las ascuas de la racha (2026-12-18).
+    emberCore: '#F4FFC2',
+  },
+  // Casillas de aptitud de Inicio (2026-12-17): papel de color y símbolo propio de cada aptitud.
+  aptitude: {
+    numerica: { tint: '#DCE5F3', deep: '#2D5AA0' },
+    verbal: { tint: '#F3DFE6', deep: '#9C3F65' },
+    atencion: { tint: '#DCEBDF', deep: '#2F7650' },
+    abstracta: { tint: '#E5DFF3', deep: '#5E47A0' },
+    espacial: { tint: '#F3E3CF', deep: '#A3591F' },
   },
   opacity: {
     pressed: 0.85,
     disabled: 0.4,
+    // Pregunta v2: opciones que no cuentan tras corregir.
+    optionDimmed: 0.45,
     gridLine: 0.045,
     divider: 0.14,
     pendingTick: 0.12,
@@ -22,6 +34,22 @@ export const tokens = {
     barTrack: 0.1,
     scrim: 0.32,
     skeletonLow: 0.6,
+    aptitudeSymbol: 0.24,
+    aptitudeSymbolLocked: 0.16,
+    aptitudeTrack: 0.13,
+    aptitudeBorder: 0.15,
+    aptitudeBorderLocked: 0.25,
+    // Texto secundario en papel sobre la tarjeta de tinta del simulacro (2026-12-17).
+    onInkSecondary: 0.72,
+    // Icono de un logro pendiente, apagado (2026-12-17).
+    medalPending: 0.38,
+    // Racha con llama (2026-12-18).
+    flameShadow: 0.12,
+    flameGlowLow: 0.35,
+    flameGlowHigh: 0.6,
+    streakPastDay: 0.3,
+    perforation: 0.35,
+    emberRing: 0.5,
   },
   font: {
     ui: 'InstrumentSans',
@@ -40,6 +68,8 @@ export const tokens = {
     caption: { font: 'ui', weight: 400, size: 13, lineHeight: 1.4 },
     label: { font: 'mono', weight: 600, size: 12, letterSpacing: 0.1, uppercase: true },
     timer: { font: 'mono', weight: 600, size: 15 },
+    // Código de invitación en su ventana (2026-12-18).
+    code: { font: 'mono', weight: 600, size: 22 },
     formula: { font: 'mono', weight: 600, size: 13 },
     seal: { font: 'brand', weight: 800, size: 36, letterSpacing: 0.06, uppercase: true },
   },
@@ -69,6 +99,13 @@ export const tokens = {
     tickGap: 3,
     levelBubble: 22,
     levelGap: 6,
+    // Burbujas de nivel de la casilla de aptitud: caben antes del símbolo (2026-12-17).
+    levelBubbleSmall: 12,
+    levelGapSmall: 4,
+    // Medallas de logro (prototipo cuenta-logros, 2026-12-17).
+    medal: 64,
+    medalIcon: 40,
+    medalRing: 3,
     navHeight: 50,
     listRow: 52,
     bar: 8,
@@ -86,14 +123,32 @@ export const tokens = {
     particle: 10,
     streakBubble: 18,
     tileMin: 112,
+    tileSymbol: 76,
     // Cuenta v2: icono de cada ajuste y avatar de la ficha.
     settingsIcon: 36,
-    avatar: 64,
-    // Barra de pestañas con muesca (2026-11-25): alto, ancho y fondo de la muesca y burbuja activa.
+    avatar: 80,
+    avatarEdit: 28,
+    avatarLarge: 104,
+    avatarChoice: 56,
+    // Barra de pestañas (2026-12-01): alto, burbuja que abarca el icono activo y holgura de la muesca.
     tabBar: 64,
-    tabNotch: 56,
-    tabNotchDepth: 14,
-    tabDot: 12,
+    tabBubble: 48,
+    tabBubbleGap: 6,
+    // Racha con llama y talón (2026-12-18).
+    flameChip: 22,
+    flame: 120,
+    flameScene: 200,
+    flameDash: 3,
+    ember: 6,
+    emberSmall: 4,
+    spark: 12,
+    sparkWidth: 2,
+    notch: 18,
+    talonGrid: 16,
+    talonHead: 48,
+    // Punto de aviso de invitar y código de la ventana de invitar (2026-12-18).
+    noticeDot: 9,
+    codeSlot: 26,
   },
   rotate: { stamp: -6 },
   glass: {
@@ -122,12 +177,24 @@ export const tokens = {
     countUp: 600,
     pulse: 900,
     shake: 4,
+    /** Salto de la opción correcta al corregir (escala). */
+    optionPop: 1.02,
     // Recompensas (guía §8): muelle con rebote suave, burbujas y aviso. Nunca en el simulacro.
     spring: 400,
     springDamping: 0.6,
     burst: 700,
     burstDistance: 80,
     toast: 2600,
+    // Racha con llama (2026-12-18).
+    flameDraw: 360,
+    flameFill: 300,
+    flameIdle: 1600,
+    flameCoreIdle: 1100,
+    flameBurst: 800,
+    emberRise: 2000,
+    ripple: 650,
+    noticeWave: 2400,
+    codeRoll: 600,
   },
 } as const;
 

@@ -45,7 +45,10 @@ export function OptionBubble({
   state = 'empty',
   onPress,
   figure,
+  apagada = false,
 }: {
+  /** Tras corregir, las opciones que no cuentan se apagan (prototipo pregunta-v2). */
+  apagada?: boolean;
   letter: string;
   value: string;
   state?: OptionState;
@@ -68,12 +71,30 @@ export function OptionBubble({
   // Fallo (solo en práctica y repaso): un temblor horizontal corto, sin rebote. Con «reducir
   // movimiento», Reanimated lo salta (ReduceMotion.System).
   const shake = useSharedValue(0);
+  const pop = useSharedValue(1);
+  const apagado = useSharedValue(apagada ? 1 : 0);
+  useEffect(() => {
+    apagado.value = withTiming(apagada ? 1 : 0, {
+      duration: motion.durationBase,
+      reduceMotion: ReduceMotion.Never,
+    });
+  }, [apagada, apagado]);
   const wrongNow = state === 'wrong';
   // Solo al pasar a fallo (al confirmar), no al pintarse ya fallada en el repaso: ahí no informa.
   const antes = useRef(state);
   useEffect(() => {
     const venia = antes.current;
     antes.current = state;
+    if (state === 'correct' && venia !== 'correct') {
+      // Al confirmar, la correcta da un salto corto; en el repaso ya se pinta correcta y no salta.
+      pop.value = withSequence(
+        withTiming(motion.optionPop, {
+          duration: motion.durationFast,
+          easing: Easing.out(Easing.quad),
+        }),
+        withTiming(1, { duration: motion.durationBase, easing: Easing.out(Easing.quad) }),
+      );
+    }
     if (!wrongNow || venia === 'wrong') return;
     const t = { duration: motion.durationFast / 3, easing: Easing.linear };
     shake.value = withSequence(
@@ -81,8 +102,11 @@ export function OptionBubble({
       withTiming(-motion.shake, t),
       withTiming(0, t),
     );
-  }, [wrongNow, shake, state]);
-  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+  }, [wrongNow, shake, pop, state]);
+  const shakeStyle = useAnimatedStyle(() => ({
+    opacity: 1 - apagado.value * (1 - tokens.opacity.optionDimmed),
+    transform: [{ translateX: shake.value }, { scale: pop.value }],
+  }));
 
   const press = onPress
     ? () => {

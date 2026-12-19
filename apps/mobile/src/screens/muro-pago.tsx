@@ -1,8 +1,17 @@
 import { tokens } from '@aptiq/tokens';
-import { Button, Icon, IconButton, PaperBackground, PressScale, Text, withAlpha } from '@aptiq/ui';
-import { router } from 'expo-router';
+import {
+  Button,
+  Icon,
+  IconButton,
+  type IconName,
+  PaperBackground,
+  PressScale,
+  Text,
+} from '@aptiq/ui';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
 import { track } from '@/analytics/analytics';
 import { useStore } from '@/data/provider';
@@ -16,9 +25,11 @@ const NOMBRES: Record<Periodo, string> = {
   mensual: 'Mensual',
   'tres-meses': 'Pase 3 meses',
   'seis-meses': 'Pase 6 meses',
+  'doce-meses': 'Pase 12 meses',
 };
-const ORDEN: Periodo[] = ['anual', 'mensual', 'tres-meses', 'seis-meses'];
-const esPase = (o: Oferta) => o.periodo === 'tres-meses' || o.periodo === 'seis-meses';
+// El pase de 6 meses va primero y elegido (2026-12-19); el anual y el de 3 meses solo si la tienda aún los ofrece.
+const ORDEN: Periodo[] = ['seis-meses', 'doce-meses', 'mensual', 'tres-meses', 'anual'];
+const esPase = (o: Oferta) => o.periodo !== 'mensual' && o.periodo !== 'anual';
 
 const MENSAJES: Record<Exclude<Resultado, 'ok'>, string | null> = {
   cancelada: null, // La persona lo ha decidido: no hay nada que explicar.
@@ -28,21 +39,113 @@ const MENSAJES: Record<Exclude<Resultado, 'ok'>, string | null> = {
   error: 'No se ha podido completar la compra. No se te ha cobrado nada; vuelve a intentarlo.',
 };
 
-const VENTAJAS = [
-  'Sesión de hoy y simulacros oficiales ilimitados',
-  'Todos los tipos de pregunta y todos los niveles',
-  'Nivel por aptitud, historial completo y repaso espaciado',
+// Muro de pago v2, opción A (2026-12-19): ventajas en iconos con dos palabras.
+const VENTAJAS: [IconName, string][] = [
+  ['ilimitado', 'Sesiones sin límite'],
+  ['niveles', 'Niveles 3 a 5'],
+  ['repaso', 'Repaso de fallos'],
+  ['sinAnuncios', 'Sin anuncios'],
 ];
+
+const detalleDe = (o: Oferta) =>
+  esPase(o)
+    ? ['Pago único', o.porMes && `${o.porMes} al mes`].filter(Boolean).join(' · ')
+    : o.periodo === 'anual'
+      ? o.porMes && `${o.porMes} al mes`
+      : 'Se cancela cuando quieras';
+
+/** Un plan: el destacado como billete (precio al mes grande y matriz con el total); el resto, en tarjeta. */
+function Plan({
+  o,
+  on,
+  elegir,
+  billete = false,
+}: {
+  o: Oferta;
+  on: boolean;
+  elegir: (id: string) => void;
+  billete?: boolean;
+}) {
+  const detalle = detalleDe(o);
+  const radio = <View style={[styles.radio, on && styles.radioOn]} />;
+  const etiqueta = (o.prueba || billete) && (
+    <View style={styles.etiqueta}>
+      <Text variant="label" color="paperCard">
+        {o.prueba ? '7 días gratis' : 'Recomendado'}
+      </Text>
+    </View>
+  );
+  return (
+    <PressScale
+      onPress={() => elegir(o.id)}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={[NOMBRES[o.periodo], o.prueba && '7 días gratis', detalle, o.precio]
+        .filter(Boolean)
+        .join(', ')}
+      style={[billete ? styles.billete : styles.mini, on && styles.elegido]}
+    >
+      {billete ? (
+        <>
+          <View style={styles.billeteIzq}>
+            {etiqueta}
+            <Text variant="bodyStrong">{NOMBRES[o.periodo]}</Text>
+            <Text variant="caption" color="graphiteStrong">
+              {esPase(o) ? 'Pago único · no se renueva' : detalle}
+            </Text>
+            <View style={styles.porMes}>
+              <Text variant="bigNumber" maxFontSizeMultiplier={1.2}>
+                {o.porMes ?? o.precio}
+              </Text>
+              {o.porMes ? (
+                <Text variant="bodyStrong" color="graphiteStrong">
+                  al mes
+                </Text>
+              ) : null}
+            </View>
+          </View>
+          <View style={[styles.matriz, !on && styles.matrizApagada]}>
+            <View style={[styles.muesca, styles.muescaArriba, !on && styles.muescaApagada]} />
+            <View style={[styles.muesca, styles.muescaAbajo, !on && styles.muescaApagada]} />
+            {radio}
+            <Text variant="timer">{o.precio}</Text>
+            <Text variant="caption" color="graphiteStrong">
+              en total
+            </Text>
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={styles.miniCab}>
+            <Text variant="bodyStrong" style={styles.flex}>
+              {NOMBRES[o.periodo].replace('Pase ', '')}
+            </Text>
+            {radio}
+          </View>
+          {etiqueta}
+          <Text variant="timer">{o.precio}</Text>
+          {detalle ? (
+            <Text variant="caption" color="graphiteStrong">
+              {detalle}
+            </Text>
+          ) : null}
+        </>
+      )}
+    </PressScale>
+  );
+}
 
 /** Muro de pago (PAY-01, PAY-02, PAY-03): se cierra siempre y no bloquea nada de lo ya hecho. */
 export function MuroPago() {
   const { api } = usePlan();
   const store = useStore();
   const [ofertas, setOfertas] = useState<Oferta[] | null | 'error'>(null);
+  const { plan: planPedido } = useLocalSearchParams<{ plan?: string }>();
   const [elegida, setElegida] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAvisoState] = useState<{ texto: string; error: boolean } | null>(null);
   const [intento, setIntento] = useState(0);
+  const reduce = useReducedMotion();
 
   // accessibilityLiveRegion solo existe en Android: en iPhone se anuncia aparte.
   const setAviso = (texto: string | null, error = true) => {
@@ -62,14 +165,15 @@ export function MuroPago() {
           (a, b) => ORDEN.indexOf(a.periodo) - ORDEN.indexOf(b.periodo),
         );
         setOfertas(ordenadas);
-        setElegida(ordenadas[0]?.id ?? null);
+        // Desde la oferta de Inicio llega el pase recomendado para el examen (PAY-04).
+        setElegida((ordenadas.find((o) => o.periodo === planPedido) ?? ordenadas[0])?.id ?? null);
       })
       .catch(() => {
         setOfertas('error');
         if (Platform.OS === 'ios')
           AccessibilityInfo.announceForAccessibility('No se pueden cargar los planes ahora mismo.');
       });
-  }, [api, intento]);
+  }, [api, intento, planPedido]);
 
   const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
 
@@ -109,6 +213,11 @@ export function MuroPago() {
   };
 
   if (ofertas === null) return <Loading />;
+  // Entrada escalonada corta; con «reducir movimiento», solo fundido.
+  const entra = (n: number) =>
+    (reduce ? FadeIn : FadeInDown)
+      .duration(tokens.motion.durationSlow)
+      .delay((n * tokens.motion.durationFast) / 3);
   const actual = ofertas === 'error' ? undefined : ofertas.find((o) => o.id === elegida);
 
   return (
@@ -124,17 +233,23 @@ export function MuroPago() {
           bordered={false}
         />
       </View>
-      <Text variant="screenTitle" accessibilityRole="header">
-        Entrena sin límites hasta el examen
-      </Text>
-      <View style={styles.ventajas}>
-        {VENTAJAS.map((v) => (
-          <View key={v} style={styles.ventaja}>
-            <Icon name="check" size={tokens.size.chevron} />
-            <Text style={styles.flex}>{v}</Text>
+      <Animated.View entering={entra(0)}>
+        <Text variant="screenTitle" accessibilityRole="header">
+          Hasta el examen, sin límites
+        </Text>
+      </Animated.View>
+      <Animated.View entering={entra(1)} style={styles.ventajas}>
+        {VENTAJAS.map(([icono, texto]) => (
+          <View key={texto} style={styles.ventaja} accessible>
+            <View style={styles.ventajaIcono}>
+              <Icon name={icono} color="paperCard" />
+            </View>
+            <Text variant="caption" weight={600} style={styles.centro}>
+              {texto}
+            </Text>
           </View>
         ))}
-      </View>
+      </Animated.View>
 
       {ofertas === 'error' || ofertas.length === 0 ? (
         <>
@@ -143,7 +258,6 @@ export function MuroPago() {
           </Text>
           <Button
             label="Reintentar"
-            variant="primary"
             onPress={() => {
               setOfertas(null);
               setIntento((n) => n + 1);
@@ -151,53 +265,20 @@ export function MuroPago() {
           />
         </>
       ) : (
-        <View accessibilityRole="radiogroup" accessibilityLabel="Plan" style={styles.opciones}>
-          {ofertas.map((o) => {
-            const on = o.id === elegida;
-            const detalle = esPase(o)
-              ? 'Pago único, no se renueva'
-              : o.periodo === 'anual'
-                ? o.porMes && `${o.porMes} al mes`
-                : null;
-            return (
-              <PressScale
-                key={o.id}
-                onPress={() => setElegida(o.id)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={[
-                  NOMBRES[o.periodo],
-                  o.prueba && '7 días gratis',
-                  detalle,
-                  o.precio,
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-                style={[styles.opcion, on && styles.opcionOn]}
-              >
-                <View style={[styles.radio, on && styles.radioOn]} />
-                <View style={styles.flex}>
-                  <View style={styles.fila}>
-                    <Text variant="bodyStrong">{NOMBRES[o.periodo]}</Text>
-                    {o.prueba && (
-                      <View style={styles.etiqueta}>
-                        <Text variant="label" color="paperCard">
-                          7 días gratis
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  {detalle ? (
-                    <Text variant="caption" color="graphiteStrong">
-                      {detalle}
-                    </Text>
-                  ) : null}
-                </View>
-                <Text variant="timer">{o.precio}</Text>
-              </PressScale>
-            );
-          })}
-        </View>
+        <Animated.View
+          entering={entra(2)}
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Plan"
+          style={styles.opciones}
+        >
+          {/* Opción A (prototipo muro-pago-v2): el primero, en billete; los demás, en tarjetas. */}
+          <Plan o={ofertas[0]!} on={ofertas[0]!.id === elegida} elegir={setElegida} billete />
+          <View style={styles.dos}>
+            {ofertas.slice(1).map((o) => (
+              <Plan key={o.id} o={o} on={o.id === elegida} elegir={setElegida} />
+            ))}
+          </View>
+        </Animated.View>
       )}
 
       {aviso && (
@@ -212,45 +293,53 @@ export function MuroPago() {
       {/* Sin planes, el único protagonista es «Reintentar»: no se enseña un botón muerto. */}
       {ofertas !== 'error' && ofertas.length > 0 && (
         <Button
-          label={actual?.prueba ? 'Probar 7 días gratis' : 'Continuar'}
+          label={actual?.prueba ? 'Probar 7 días gratis' : `Continuar · ${actual?.precio ?? ''}`}
           onPress={comprar}
           disabled={!actual || ocupado}
         />
       )}
       {actual && (
-        <Text variant="caption" color="graphite">
+        <Text variant="caption" color="graphite" style={styles.centro}>
           {esPase(actual)
-            ? `Pago único de ${actual.precio}. No se renueva: al acabar vuelves al plan gratuito sin perder nada.`
-            : `${actual.prueba ? `Si no cancelas antes de que acaben los 7 días, se cobran ${actual.precio} al año.` : `${actual.precio} ${actual.periodo === 'anual' ? 'al año' : 'al mes'}.`} Se renueva automáticamente salvo que lo canceles en la tienda al menos 24 horas antes de que termine el periodo. Lo que ya has hecho sigue siendo tuyo.`}
+            ? 'Pago único. No se renueva: al acabar vuelves al plan gratis sin perder nada.'
+            : `${actual.prueba ? `Tras 7 días gratis, ${actual.precio} al año.` : `${actual.precio} ${actual.periodo === 'anual' ? 'al año' : 'al mes'}.`} Se renueva salvo que lo canceles en la tienda 24 horas antes.`}
         </Text>
       )}
-      <Button label="Restaurar compras" variant="text" onPress={restaurar} disabled={ocupado} />
-      <EnlacesLegales />
+      <EnlacesLegales restaurar={restaurar} ocupado={ocupado} />
     </PaperBackground>
   );
 }
 
 /** Términos y privacidad al pie (Apple, norma 3.1.2). Prototipo aprobado: docs/prototipos/muro-pago.html. */
-function EnlacesLegales() {
+function EnlacesLegales({ restaurar, ocupado }: { restaurar: () => void; ocupado: boolean }) {
   const enlaces = [
     { label: 'Términos de uso', url: urlDe('terminos') },
     { label: 'Privacidad', url: urlDe('privacidad') },
   ].filter((e): e is { label: string; url: string } => e.url !== null);
-  if (enlaces.length === 0) return null;
   return (
     <View style={styles.legales}>
-      {enlaces.map((e, i) => (
+      <Pressable
+        onPress={restaurar}
+        disabled={ocupado}
+        accessibilityRole="button"
+        accessibilityLabel="Restaurar compras"
+        accessibilityState={{ disabled: ocupado }}
+        style={({ pressed }) => [styles.enlace, pressed && styles.enlacePulsado]}
+      >
+        <Text variant="caption" weight={600} style={styles.subrayado}>
+          Restaurar
+        </Text>
+      </Pressable>
+      {enlaces.map((e) => (
         <View key={e.label} style={styles.legal}>
-          {i > 0 && (
-            <Text
-              variant="caption"
-              color="graphite"
-              importantForAccessibility="no"
-              accessibilityElementsHidden
-            >
-              ·
-            </Text>
-          )}
+          <Text
+            variant="caption"
+            color="graphite"
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+          >
+            ·
+          </Text>
           <Pressable
             onPress={() => abrir(e.url)}
             accessibilityRole="link"
@@ -290,26 +379,65 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: -tokens.spacing.m,
   },
-  ventajas: { gap: tokens.spacing.m },
-  ventaja: { flexDirection: 'row', gap: tokens.spacing.m, alignItems: 'flex-start' },
+  ventajas: { flexDirection: 'row', gap: tokens.spacing.xs },
+  ventaja: { flex: 1, alignItems: 'center', gap: tokens.spacing.xs },
+  ventajaIcono: {
+    width: tokens.size.buttonHeight - tokens.spacing.xs,
+    height: tokens.size.buttonHeight - tokens.spacing.xs,
+    borderRadius: tokens.radius.button,
+    backgroundColor: tokens.color.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centro: { textAlign: 'center' },
   flex: { flex: 1 },
   opciones: { gap: tokens.spacing.s },
-  opcion: {
+  dos: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.s },
+  billete: {
     flexDirection: 'row',
+    borderRadius: tokens.radius.card,
+    borderWidth: tokens.border.default,
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.paperCard,
+    overflow: 'hidden',
+  },
+  billeteIzq: { flex: 1, padding: tokens.spacing.l, gap: tokens.spacing.xs },
+  matriz: {
+    width: tokens.size.buttonHeight * 2,
     alignItems: 'center',
-    gap: tokens.spacing.m,
-    minHeight: tokens.size.optionHeight,
-    paddingHorizontal: tokens.spacing.l,
-    paddingVertical: tokens.spacing.m,
+    justifyContent: 'center',
+    gap: tokens.spacing.xs,
+    borderLeftWidth: tokens.border.default,
+    borderLeftColor: tokens.color.ink,
+    borderStyle: 'dashed',
+  },
+  matrizApagada: { borderLeftColor: tokens.color.line },
+  // Muescas del billete: dos medios círculos de papel sobre la línea de corte.
+  muesca: {
+    position: 'absolute',
+    left: -tokens.spacing.s,
+    width: tokens.spacing.l,
+    height: tokens.spacing.l,
+    borderRadius: tokens.radius.pill,
+    backgroundColor: tokens.color.paper,
+    borderWidth: tokens.border.default,
+    borderColor: tokens.color.ink,
+  },
+  muescaApagada: { borderColor: tokens.color.line },
+  muescaArriba: { top: -tokens.spacing.s - tokens.border.default },
+  muescaAbajo: { bottom: -tokens.spacing.s - tokens.border.default },
+  mini: {
+    flexGrow: 1,
+    flexBasis: '40%',
+    gap: tokens.spacing.xs,
+    padding: tokens.spacing.m,
     borderRadius: tokens.radius.option,
     borderWidth: tokens.border.default,
-    borderColor: withAlpha(tokens.color.ink, tokens.opacity.emptyBubbleBorder),
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.paperCard,
   },
-  opcionOn: {
-    borderWidth: tokens.border.selected,
-    borderColor: tokens.color.ink,
-    backgroundColor: tokens.color.white,
-  },
+  miniCab: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.s },
+  elegido: { borderWidth: tokens.border.selected, borderColor: tokens.color.ink },
   radio: {
     width: tokens.size.levelBubble,
     height: tokens.size.levelBubble,
@@ -319,7 +447,14 @@ const styles = StyleSheet.create({
   },
   radioOn: { borderWidth: tokens.size.levelBubble / 3 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.s, flexWrap: 'wrap' },
+  porMes: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: tokens.spacing.xs,
+    flexWrap: 'wrap',
+  },
   etiqueta: {
+    alignSelf: 'flex-start',
     backgroundColor: tokens.color.ink,
     borderRadius: tokens.radius.pill,
     paddingHorizontal: tokens.spacing.s,

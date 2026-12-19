@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 import { actualizarContenido, cargarContenido } from '@/content/content';
 import { createSupabaseContent } from '@/content/supabase-content';
 import { useBaseStore } from '@/data/provider';
+import { comprobarInvitacion } from '@/invitaciones/invitaciones';
 import { createSupabaseReports, enviarPendientes, type ReportRemote } from '@/reports/reports';
 import { createRetrier } from '@/sync/backoff';
 
@@ -110,6 +111,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const retrier = createRetrier({
       run: async () => {
         const ok = await auth.sync.sync();
+        // Con lo subido ya en el servidor, se comprueba si la invitación cumple (CRE-03).
+        if (ok) void comprobarInvitacion(base, auth.usarInvitacion).catch(() => {});
         const pending = (await base.pendingOps()).length;
         setStatus((prev) => ({ lastSync: ok ? Date.now() : prev.lastSync, pending }));
         return ok;

@@ -5,7 +5,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createMemoryStore } from '@/data/memory-store';
 import { diaLocal } from '@/progress/data';
 
-import { AJUSTE_CELEBRADO, haciaSiguiente, Inicio, semanaDe } from './inicio';
+import {
+  AJUSTE_CELEBRADO,
+  AJUSTE_RACHA_VISTA,
+  fechaTalon,
+  haciaSiguiente,
+  Inicio,
+  semanaDe,
+  semanaRacha,
+} from './inicio';
 
 // Fase 6 · T7 (ENT-02, PRO-03): racha, cuenta atrás y Sesión de hoy en Inicio.
 
@@ -15,6 +23,12 @@ jest.mock('expo-router', () => ({
 }));
 let mockStore = createMemoryStore();
 jest.mock('@/data/provider', () => ({ useStore: () => mockStore }));
+const mockVerAnuncio = jest.fn(async () => 'sin-anuncio');
+jest.mock('@/anuncios/anuncios', () => ({
+  ...jest.requireActual('@/anuncios/anuncios'),
+  hayAnuncios: () => true,
+  verAnuncio: () => mockVerAnuncio(),
+}));
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -52,7 +66,7 @@ test('sin fecha de examen no hay cuenta atrás', async () => {
   expect(screen.queryByText(/examen en/)).toBeNull();
 });
 
-test('plan gratuito: candados, Sesión de hoy hecha y simulacro de la semana gastado llevan al muro (fase 7)', async () => {
+test('plan gratuito: sin candados (todos los tipos), Sesión de hoy hecha y simulacro de la semana gastado llevan al muro (fase 7)', async () => {
   mockStore = createMemoryStore();
   await mockStore.setSetting('sesion_hoy', diaLocal(Date.now()));
   await mockStore.saveAttempt({
@@ -69,11 +83,30 @@ test('plan gratuito: candados, Sesión de hoy hecha y simulacro de la semana gas
   );
   expect(await screen.findByText(/Próximo gratuito el lunes/)).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Empezar' })).toBeNull();
-  expect(screen.getByText('Hecha · vuelve mañana para seguir la racha')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Sesión ilimitada con Premium' })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: 'Abstracta, incluido en Premium' }));
-  expect(router.push).toHaveBeenCalledWith('/muro-pago');
-  expect(screen.getByRole('button', { name: /^Numérica, / })).toBeOnTheScreen();
+  expect(screen.getByText('Mañana, otra')).toBeOnTheScreen();
+  expect(
+    screen.getByRole('button', { name: 'Otra sesión, sin límites, con Premium' }),
+  ).toBeOnTheScreen();
+  // Desde 2026-12-19 el plan gratuito tiene todos los tipos (hasta el nivel 2): ninguna aptitud cerrada.
+  expect(screen.queryByRole('button', { name: /incluido en Premium/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Abstracta, / })).toBeOnTheScreen();
+});
+
+// Fase 10 · ADS-01: con la Sesión de hoy hecha, otra con un anuncio.
+test('plan gratuito: un anuncio abre otra Sesión de hoy', async () => {
+  mockStore = createMemoryStore();
+  mockVerAnuncio.mockResolvedValueOnce('premio');
+  await mockStore.setSetting('sesion_hoy', diaLocal(Date.now()));
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <Inicio />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Otra sesión viendo un anuncio' }),
+  );
+  expect(router.push).toHaveBeenCalledWith('/practica');
+  expect(await mockStore.getSetting('sesion_extra')).toBe(diaLocal(Date.now()));
 });
 
 // Inicio v2 (2026-11-25): semana, nivel siguiente y recompensa del objetivo de hoy.
@@ -103,6 +136,57 @@ test('con 12 preguntas respondidas hoy, la recompensa se apunta una sola vez al 
       <Inicio />
     </SafeAreaProvider>,
   );
-  expect(await screen.findByText('Objetivo cumplido')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('Objetivo de hoy: 12 de 12 preguntas')).toBeOnTheScreen();
   expect(await mockStore.getSetting(AJUSTE_CELEBRADO)).toBe(diaLocal(Date.now()));
+});
+
+// Racha con llama y talón (2026-12-18).
+
+test('semana de la racha: racha actual, racha anterior, día sin practicar y días por venir', () => {
+  // Domingo 29: practicó L y M, falló el X y practicó de J a hoy (racha de 4).
+  const practicados = [
+    '2026-11-23',
+    '2026-11-24',
+    '2026-11-26',
+    '2026-11-27',
+    '2026-11-28',
+    '2026-11-29',
+  ];
+  expect(semanaRacha('2026-11-29', practicados, 4).map((d) => d.estado)).toEqual([
+    'antes',
+    'antes',
+    'fallo',
+    'racha',
+    'racha',
+    'racha',
+    'racha',
+  ]);
+  // Miércoles 25, primera práctica de la historia: L y M no cuentan como fallos; J–D aún vacíos.
+  expect(semanaRacha('2026-11-25', ['2026-11-25'], 1).map((d) => d.estado)).toEqual([
+    'vacio',
+    'vacio',
+    'racha',
+    'vacio',
+    'vacio',
+    'vacio',
+    'vacio',
+  ]);
+});
+
+test('fecha del talón: día de la semana, día y mes abreviados', () => {
+  expect(fechaTalon('2026-12-20')).toBe('Dom 20 dic');
+  expect(fechaTalon('2026-11-25')).toBe('Mié 25 nov');
+});
+
+test('tras la primera práctica del día sale la ventana de la racha, una sola vez', async () => {
+  mockStore = createMemoryStore();
+  await mockStore.saveSession({ id: 'hoy', creada: Date.now(), questions: [q] });
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <Inicio />
+    </SafeAreaProvider>,
+  );
+  expect(await screen.findByText('Días seguidos')).toBeOnTheScreen();
+  expect(await mockStore.getSetting(AJUSTE_RACHA_VISTA)).toBe(diaLocal(Date.now()));
+  await fireEvent.press(screen.getByRole('button', { name: 'Seguir' }));
 });

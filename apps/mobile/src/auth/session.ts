@@ -1,16 +1,17 @@
-import { isAuthApiError, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
+import {
+  isAuthApiError,
+  isAuthRetryableFetchError,
+  type SupabaseClient,
+} from '@supabase/supabase-js';
 
 import type { SavedSetting, Store } from '@/data/store';
+import { esEstado, type EstadoInvitacion } from '@/invitaciones/invitaciones';
 import type { Remote, RemoteData } from '@/sync/remote';
 import { createSync } from '@/sync/sync';
 
 /** Motivos que la pantalla de inicio de sesión sabe explicar (textos en T5). */
 export type AuthErrorReason =
-  | 'correo_no_valido'
-  | 'codigo_no_valido'
-  | 'demasiados_intentos'
-  | 'sin_red'
-  | 'desconocido';
+  'correo_no_valido' | 'codigo_no_valido' | 'demasiados_intentos' | 'sin_red' | 'desconocido';
 
 export type AuthResult<T = object> = ({ ok: true } & T) | { ok: false; error: AuthErrorReason };
 
@@ -65,8 +66,15 @@ export function createAuth({ client, store, remote, link }: AuthDeps) {
   const normalize = (email: string) => email.trim().toLowerCase();
 
   /** Tras comprobar el código: decide de quién es la cola y qué se sube (decisión 4 y regla de otra cuenta). */
-  async function vincular(email: string, token: string): Promise<AuthResult<{ firstLink: boolean }>> {
-    const { data, error } = await client.auth.verifyOtp({ email: normalize(email), token, type: 'email' });
+  async function vincular(
+    email: string,
+    token: string,
+  ): Promise<AuthResult<{ firstLink: boolean }>> {
+    const { data, error } = await client.auth.verifyOtp({
+      email: normalize(email),
+      token,
+      type: 'email',
+    });
     if (error || !data.user) return { ok: false, error: reason(error) };
 
     const userId = data.user.id;
@@ -91,7 +99,10 @@ export function createAuth({ client, store, remote, link }: AuthDeps) {
     async sendCode(email: string): Promise<AuthResult> {
       const e = normalize(email);
       if (!EMAIL.test(e)) return { ok: false, error: 'correo_no_valido' };
-      const { error } = await client.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
+      const { error } = await client.auth.signInWithOtp({
+        email: e,
+        options: { shouldCreateUser: true },
+      });
       return error ? { ok: false, error: reason(error) } : { ok: true };
     },
 
@@ -130,6 +141,30 @@ export function createAuth({ client, store, remote, link }: AuthDeps) {
       return { ok: true };
     },
 
+    /** Código de invitación propio (función `invitacion`, CRE-03); se crea la primera vez. */
+    async codigoInvitacion(): Promise<AuthResult<{ codigo: string; companeros: number | null }>> {
+      const { data, error } = await client.functions.invoke('invitacion', {
+        body: { accion: 'codigo' },
+      });
+      if (error) return { ok: false, error: reason(error) };
+      // `companeros` falta con la función anterior: null, y no se toca lo guardado.
+      const companeros = typeof data?.companeros === 'number' ? data.companeros : null;
+      return typeof data?.codigo === 'string'
+        ? { ok: true, codigo: data.codigo, companeros }
+        : { ok: false, error: 'desconocido' };
+    },
+
+    /** Usa un código de invitación, o vuelve a comprobar el ya usado; el servidor entrega los premios. */
+    async usarInvitacion(codigo: string): Promise<AuthResult<{ estado: EstadoInvitacion }>> {
+      const { data, error } = await client.functions.invoke('invitacion', {
+        body: { accion: 'usar', codigo },
+      });
+      if (error) return { ok: false, error: reason(error) };
+      return esEstado(data?.estado)
+        ? { ok: true, estado: data.estado }
+        : { ok: false, error: 'desconocido' };
+    },
+
     /**
      * Exporta lo que tiene el móvil y, si hay red, lo del servidor, sin duplicados. No incluye el
      * texto de las preguntas: solo semillas, respuestas y fechas.
@@ -153,15 +188,25 @@ export function createAuth({ client, store, remote, link }: AuthDeps) {
         const prev = ajustes.get(a.clave);
         if (!prev || a.actualizado > prev.actualizado) ajustes.set(a.clave, a);
       }
-      const porId = <T extends { id: string }>(lista: T[]) => new Map(lista.map((x) => [x.id, x] as const));
-      const sesiones = { ...Object.fromEntries(porId(server?.sesiones ?? [])), ...Object.fromEntries(porId(local.sesiones)) };
-      const intentos = { ...Object.fromEntries(porId(server?.intentos ?? [])), ...Object.fromEntries(porId(local.intentos)) };
+      const porId = <T extends { id: string }>(lista: T[]) =>
+        new Map(lista.map((x) => [x.id, x] as const));
+      const sesiones = {
+        ...Object.fromEntries(porId(server?.sesiones ?? [])),
+        ...Object.fromEntries(porId(local.sesiones)),
+      };
+      const intentos = {
+        ...Object.fromEntries(porId(server?.intentos ?? [])),
+        ...Object.fromEntries(porId(local.intentos)),
+      };
 
       const json = JSON.stringify(
         {
           exportado: new Date(ahora).toISOString(),
           incluyeServidor: server !== null,
-          ajustes: [...ajustes.values()].map((a) => ({ ...a, actualizado: new Date(a.actualizado).toISOString() })),
+          ajustes: [...ajustes.values()].map((a) => ({
+            ...a,
+            actualizado: new Date(a.actualizado).toISOString(),
+          })),
           semillasUsadas: [...new Set([...local.semillas, ...(server?.semillas ?? [])])].sort(),
           sesiones: Object.values(sesiones),
           intentos: Object.values(intentos),
