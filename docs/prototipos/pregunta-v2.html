@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Pregunta v2</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFEEE9; --card:#FBFAF6; --ink:#121316; --graphite:#5E6066; --gs:#4A4C52; --line:#D9D7CF; --hl:#DBFF3E; --seal:#E8432A; --sealText:#C2311B;
+    --ui:'Instrument Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace; --out:cubic-bezier(.23,1,.32,1); --muelle:cubic-bezier(.34,1.56,.64,1); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px 64px; background:#E4E3DD; font-family:var(--ui); color:var(--ink); }
+  h2 { font-size:22px; margin:0 auto 8px; max-width:1240px; }
+  .intro { font-size:14px; color:var(--gs); margin:0 auto 18px; max-width:1240px; line-height:1.5; }
+  .ctrl { display:flex; gap:8px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+  .ctrl button { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  .ctrl button.on { background:var(--ink); color:var(--card); }
+  .fila { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; }
+  .col { width:375px; }
+  .col h1 { font-size:17px; margin:0 0 4px; }
+  .col > p { font-size:13px; color:var(--gs); margin:0 0 12px; line-height:1.45; min-height:56px; }
+  .tel { position:relative; height:780px; border-radius:32px; overflow:hidden; display:flex; flex-direction:column; background-color:var(--paper);
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px); background-size:24px 24px; }
+  .mono { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gs); }
+  .cab { display:flex; align-items:center; gap:12px; padding:18px 16px 10px; }
+  .ib { width:44px; height:44px; border-radius:50%; border:1.5px solid var(--ink); display:grid; place-items:center; background:none; flex:none; cursor:pointer; }
+  .ib.sin { border-color:transparent; }
+  .ticks { flex:1; display:flex; gap:3px; }
+  .ticks i { flex:1; height:8px; border-radius:3px; background:rgba(18,19,22,.12); }
+  .ticks i.si { background:var(--ink); }
+  .ticks i.ya { background:var(--hl); border:1.5px solid var(--ink); }
+  .cuenta { font-family:var(--mono); font-weight:600; font-size:13px; }
+  .cuenta b { color:var(--ink); } .cuenta { color:var(--graphite); }
+  .scroll { flex:1; overflow:auto; padding:6px 16px 16px; display:flex; flex-direction:column; gap:14px; }
+  .enun { display:flex; flex-direction:column; gap:12px; }
+  .instr { font-size:19px; font-weight:600; line-height:1.3; letter-spacing:-.01em; }
+  .datos { display:flex; flex-wrap:wrap; gap:6px; }
+  .dato { font-family:var(--mono); font-weight:600; font-size:15px; letter-spacing:.06em; padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+  .ops { display:flex; flex-direction:column; gap:8px; }
+  .op { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border-radius:14px; background:var(--card); border:1.5px solid transparent; font-weight:600; font-size:18px; letter-spacing:.02em; transition:opacity .25s var(--out), transform .2s var(--out), background .2s; cursor:pointer; }
+  .op .b { width:30px; height:30px; border-radius:50%; border:1.5px solid var(--ink); display:grid; place-items:center; font-family:var(--mono); font-size:12px; flex:none; }
+  .op.marcada { border-color:var(--ink); }
+  .op.marcada .b { background:var(--ink); color:var(--card); }
+  .op.ok { background:var(--hl); border-color:var(--ink); }
+  .op.ok .b { background:var(--ink); border-color:var(--ink); }
+  .op.mal { border-color:var(--seal); }
+  .op.mal .b { background:var(--seal); border-color:var(--seal); }
+  .op.apagada { opacity:.45; }
+  .op.ok { animation:salta .4s var(--muelle); }
+  .op.mal { animation:tiembla .35s var(--out); }
+  @keyframes salta { 40% { transform:scale(1.02); } }
+  @keyframes tiembla { 25% { transform:translateX(-4px); } 50% { transform:translateX(4px); } 75% { transform:translateX(-2px); } }
+  .op svg { width:16px; height:16px; }
+  /* Veredicto compacto */
+  .veredicto { display:flex; align-items:center; gap:8px; }
+  .sello { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+  .sello.mal { color:var(--sealText); border:1.5px solid var(--seal); }
+  .sello.ok { background:var(--ink); color:var(--card); }
+  .sello svg { width:14px; height:14px; }
+  .t { margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--graphite); display:flex; align-items:center; gap:4px; }
+  /* Explicación */
+  .exp { border-radius:20px; background:var(--card); border:1px solid var(--line); overflow:hidden; animation:sube .35s var(--out) both .15s; }
+  @keyframes sube { from { opacity:0; transform:translateY(12px); } }
+  .regla { display:flex; gap:12px; padding:14px 16px; }
+  .regla .ico { width:36px; height:36px; border-radius:10px; background:var(--ink); display:grid; place-items:center; flex:none; }
+  .regla p { margin:0; font-size:15px; line-height:1.4; }
+  .regla small { display:block; margin-bottom:2px; }
+  .plegar { display:flex; align-items:center; gap:8px; width:100%; padding:12px 16px; border:0; border-top:1px solid var(--line); background:none; cursor:pointer; text-align:left; }
+  .plegar .flecha { margin-left:auto; transition:transform .25s var(--out); }
+  .abierta .plegar .flecha { transform:rotate(90deg); }
+  .pasos { display:none; padding:0 16px 14px; }
+  .abierta .pasos { display:block; animation:sube .3s var(--out); }
+  .paso { display:grid; grid-template-columns:24px 1fr; gap:10px; padding:8px 0; font-size:14.5px; line-height:1.4; }
+  .paso .n { width:24px; height:24px; border-radius:50%; border:1.5px solid var(--ink); font-family:var(--mono); font-size:11px; font-weight:600; display:grid; place-items:center; }
+  .paso.truco .n { background:var(--hl); }
+  .paso .tuya { color:var(--sealText); }
+  /* Barra inferior */
+  .barra { display:flex; gap:8px; padding:12px 16px 22px; background:linear-gradient(transparent, var(--paper) 30%); }
+  .btn { flex:1; height:54px; border-radius:14px; border:1.5px solid var(--ink); font:inherit; font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; transition:transform .15s var(--out); }
+  .btn:active, .ib:active { transform:scale(.96); }
+  .btn.pri { background:var(--hl); }
+  .btn.tinta { background:var(--ink); color:var(--card); }
+  .btn:disabled { opacity:.4; }
+  .ib.cuad { border-radius:14px; width:54px; height:54px; }
+  .ib svg { width:22px; height:22px; }
+  /* Hoja (opción B) */
+  .hoja { position:absolute; left:0; right:0; bottom:0; border-radius:26px 26px 0 0; background:var(--card); box-shadow:0 -10px 30px rgba(18,19,22,.14); padding:10px 16px 22px; display:flex; flex-direction:column; gap:12px; transform:translateY(100%); transition:transform .32s var(--out); }
+  .hoja.on { transform:none; }
+  .asa { width:36px; height:5px; border-radius:3px; background:var(--line); margin:0 auto; }
+  .hoja .exp { border:0; background:none; animation:none; }
+  .hoja .regla { padding:0; }
+  .hoja .plegar { padding:10px 0; }
+  .hoja .pasos { padding:0 0 6px; max-height:220px; overflow:auto; }
+</style>
+</head>
+<body>
+<h2>Pregunta v2</h2>
+<p class="intro">Lo común a las tres:
+  <b>1.</b> la cabecera queda en cerrar, barra de progreso y «1/12» (sobraba «Sesión de hoy» encima de la barra);
+  <b>2.</b> el enunciado se parte en instrucción y datos: las palabras van en fichas mono, como las casillas de las series;
+  <b>3.</b> al corregir, las opciones que no cuentan se apagan, la correcta da un pequeño salto y la tuya, si falla, tiembla;
+  <b>4.</b> «Incorrecta. La correcta es la C · FLECHA» pasa a un sello «Fallo» (el color ya dice cuál es la buena);
+  <b>5.</b> la regla con su icono, el paso a paso numerado y plegado, y «método» y «reportar» como iconos junto a «Siguiente».</p>
+<div class="ctrl">
+  <button data-e="antes">Antes de responder</button>
+  <button data-e="mal" class="on">Fallo</button>
+  <button data-e="ok">Acierto</button>
+</div>
+<div class="fila" id="fila"></div>
+
+<script>
+const ICO = {
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  xb: '<svg viewBox="0 0 24 24" fill="none" stroke="#FBFAF6" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="#DBFF3E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  xs: '<svg viewBox="0 0 24 24" fill="none" stroke="#C2311B" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  // Regla: bombilla con el filamento marcado.
+  regla: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBFAF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/><path d="M10.5 11.5 12 13l1.5-1.5" stroke="#DBFF3E"/></svg>',
+  // Método: libro abierto con una página marcada.
+  metodo: '<svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Z"/><path d="M12 6.5V19.5"/><path d="M14.5 9.5c1.5-.5 3-.6 4.5-.5" stroke-width="2"/></svg>',
+  // Reportar: bandera.
+  reportar: '<svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>',
+  flecha: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  chevron: '<svg class="flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  reloj: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5E6066" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 3h5"/></svg>',
+};
+const OPS = ['TABLA', 'MAREA', 'FLECHA', 'GUANTE'];
+const BUENA = 2, TUYA = 0;
+const PASOS = [
+  ['Observa', 'Compara letra a letra. Ordenadas: FLECHA, GUANTE, MAREA, TABLA.'],
+  ['Aplica', 'Puesto 1: FLECHA (F < G).'],
+  ['Las demás', '<span class="tuya">Tu respuesta, A · TABLA:</span> tomas la palabra de la lista sin ordenarla. D · GUANTE: la G va después de la F.'],
+  ['Truco', 'Mira solo la primera letra: si todas son distintas, ya tienes la respuesta.'],
+];
+
+function cabecera() {
+  return `<div class="cab"><button class="ib sin" aria-label="Cerrar práctica">${ICO.x}</button>
+    <div class="ticks">${Array.from({ length: 12 }, (_, i) => `<i class="${i === 0 ? 'ya' : ''}"></i>`).join('')}</div>
+    <span class="cuenta" aria-label="Pregunta 1 de 12"><b>1</b>/12</span></div>`;
+}
+function enunciado() {
+  return `<div class="enun"><div class="instr">¿Qué palabra va primera en orden alfabético?</div>
+    <div class="datos">${['TABLA', 'GUANTE', 'MAREA', 'FLECHA'].map((w) => `<span class="dato">${w}</span>`).join('')}</div></div>`;
+}
+function opciones(e) {
+  return `<div class="ops">${OPS.map((o, i) => {
+    let c = '', b = 'ABCD'[i];
+    if (e !== 'antes') {
+      const tuya = e === 'mal' ? TUYA : BUENA;
+      if (i === BUENA) { c = 'ok'; b = ICO.tick; }
+      else if (i === tuya) { c = 'mal'; b = ICO.xb; }
+      else c = 'apagada';
+    } else if (i === 1) c = 'marcada';
+    return `<div class="op ${c}"><span class="b">${b}</span>${o}</div>`;
+  }).join('')}</div>`;
+}
+function veredicto(e) {
+  return `<div class="veredicto">${e === 'mal'
+    ? `<span class="sello mal">${ICO.xs}Fallo</span>`
+    : `<span class="sello ok">${ICO.tick}Acierto</span>`}<span class="t">${ICO.reloj}0:21</span></div>`;
+}
+function explicacion(e, abierta) {
+  return `<div class="exp ${abierta ? 'abierta' : ''}">
+    <div class="regla"><span class="ico">${ICO.regla}</span><p><small class="mono">Regla</small>Se ordena por la primera letra distinta, con la Ñ después de la N.</p></div>
+    <button class="plegar" onclick="this.parentNode.classList.toggle('abierta')"><span class="mono" style="color:var(--ink)">Paso a paso</span><span class="mono">· ${PASOS.length}</span>${ICO.chevron}</button>
+    <div class="pasos">${PASOS.map(([t, x], i) => `<div class="paso ${i === PASOS.length - 1 ? 'truco' : ''}"><span class="n">${i + 1}</span><div><b>${t}.</b> ${x}</div></div>`).join('')}</div>
+  </div>`;
+}
+function barra(e) {
+  if (e === 'antes') return `<div class="barra"><button class="btn pri">Confirmar</button></div>`;
+  return `<div class="barra">
+    <button class="ib cuad" aria-label="Cómo se resuelve este tipo" title="Método">${ICO.metodo}</button>
+    <button class="ib cuad" aria-label="Reportar un error" title="Reportar">${ICO.reportar}</button>
+    <button class="btn tinta">Siguiente ${ICO.flecha}</button></div>`;
+}
+
+const VARIANTES = [
+  ['A · Todo en la página', 'La explicación aparece bajo las opciones, con la regla a la vista y el paso a paso plegado. Es lo más parecido a hoy, pero más ordenado y con la mitad de texto.',
+    (e) => `${cabecera()}<div class="scroll">${enunciado()}${opciones(e)}${e === 'antes' ? '' : veredicto(e) + explicacion(e, false)}</div>${barra(e)}`],
+  ['B · Hoja que sube', 'Al corregir sube una hoja desde abajo con el sello, la regla y las acciones; la pregunta queda entera detrás. El paso a paso se despliega dentro de la hoja. Más limpio y más «app».',
+    (e) => `${cabecera()}<div class="scroll">${enunciado()}${opciones(e)}</div>${e === 'antes' ? barra(e) : ''}
+      <div class="hoja ${e === 'antes' ? '' : 'on'}"><div class="asa"></div>${e === 'antes' ? '' : veredicto(e) + explicacion(e, false)}<div class="barra" style="padding:0;background:none">${e === 'antes' ? '' : barra(e).replace('<div class="barra">', '').replace(/<\/div>$/, '')}</div></div>`],
+  ['C · Paso a paso abierto', 'Como A, pero el paso a paso se ve siempre, numerado, con el truco marcado en amarillo. Más didáctica: no hay que tocar nada para entender el fallo; a cambio, más scroll.',
+    (e) => `${cabecera()}<div class="scroll">${enunciado()}${opciones(e)}${e === 'antes' ? '' : veredicto(e) + explicacion(e, true)}</div>${barra(e)}`],
+];
+
+function pintar(e) {
+  document.querySelectorAll('[data-e]').forEach((b) => b.classList.toggle('on', b.dataset.e === e));
+  document.getElementById('fila').innerHTML = VARIANTES.map(([t, d, f]) =>
+    `<div class="col"><h1>${t}</h1><p>${d}</p><div class="tel">${f(e)}</div></div>`).join('');
+}
+document.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => pintar(b.dataset.e));
+pintar('mal');
+</script>
+</body>
+</html>

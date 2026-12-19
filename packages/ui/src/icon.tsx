@@ -34,6 +34,21 @@ const icons = {
     circles: [[16.5, 12, 4.5]],
     fills: ['M12 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'],
   },
+  // Pregunta v2 (2026-12-19): método (libro con una línea marcada) y regla (bombilla).
+  metodo: {
+    paths: [
+      'M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5Z',
+      'M12 6.5v13',
+      'M14.5 9.5c1.5-.5 3-.6 4.5-.5',
+    ],
+  },
+  regla: {
+    paths: [
+      'M9 18h6M10 21h4',
+      'M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z',
+      'M10.5 11.5 12 13l1.5-1.5',
+    ],
+  },
   pencil: { paths: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'] },
   camera: { paths: ['M3 8h4l2-3h6l2 3h4v11H3z'], circles: [[12, 13, 3.5]] },
   // Galería: marco con montañas y el sol marcado.

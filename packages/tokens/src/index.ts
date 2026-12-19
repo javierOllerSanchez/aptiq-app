@@ -25,6 +25,8 @@ export const tokens = {
   opacity: {
     pressed: 0.85,
     disabled: 0.4,
+    // Pregunta v2: opciones que no cuentan tras corregir.
+    optionDimmed: 0.45,
     gridLine: 0.045,
     divider: 0.14,
     pendingTick: 0.12,
@@ -175,6 +177,8 @@ export const tokens = {
     countUp: 600,
     pulse: 900,
     shake: 4,
+    /** Salto de la opción correcta al corregir (escala). */
+    optionPop: 1.02,
     // Recompensas (guía §8): muelle con rebote suave, burbujas y aviso. Nunca en el simulacro.
     spring: 400,
     springDamping: 0.6,

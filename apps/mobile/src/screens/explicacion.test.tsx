@@ -23,7 +23,7 @@ const item = registry['ESP.CUBO'].generator.generate('muestra-4-2', 4, 4);
 test('las opciones con figura se nombran por su letra en la explicación', async () => {
   await render(<Explicacion item={item} answer={(item.answerIndex + 1) % 4} />);
   expect(
-    screen.getByText(`Incorrecta. La correcta es la ${'ABCD'[item.answerIndex]}.`),
+    screen.getByLabelText(`Incorrecta. La correcta es la ${'ABCD'[item.answerIndex]}.`),
   ).toBeOnTheScreen();
 });
 
@@ -42,7 +42,7 @@ test('reportar envía la semilla y la versión, y no deja reportar dos veces', a
   await fireEvent.press(screen.getByRole('radio', { name: 'Hay más de una respuesta correcta' }));
   await fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), 'La C también vale');
   await fireEvent.press(enviar);
-  expect(await screen.findByText('Error reportado. Gracias.')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('Error reportado. Gracias.')).toBeOnTheScreen();
   expect(mockEnviados).toEqual([
     expect.objectContaining({
       tipo: 'ESP.CUBO',
@@ -62,4 +62,11 @@ test('el operador no se separa de su número al partir la línea', () => {
   expect(pegar('Calculas mal la diferencia: + 25 en lugar de + 24. 98 + 24 = 122; 7 − 3')).toBe(
     'Calculas mal la diferencia: + 25 en lugar de + 24. 98 + 24 = 122; 7 − 3',
   );
+});
+
+test('pregunta v2: sello a la vista y paso a paso numerado al desplegarlo', async () => {
+  await render(<Explicacion item={item} answer={(item.answerIndex + 1) % 4} />);
+  expect(screen.getByText('Fallo')).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Paso a paso, 4 pasos' }));
+  expect(screen.getByText('Truco.')).toBeOnTheScreen();
 });

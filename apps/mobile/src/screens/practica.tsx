@@ -22,10 +22,17 @@ import { sonar } from '@/sound/sound';
 import { APTITUDE_LABELS, startRun, toSaved } from '@/practice/run';
 import { expoReminderApi } from '@/notifications/expo-api';
 import { syncReminders } from '@/notifications/reminder';
-import { AJUSTE_HOY, AJUSTE_SESION_EXTRA, diaLocal, loadProgress, permiso, startToday } from '@/progress/data';
+import {
+  AJUSTE_HOY,
+  AJUSTE_SESION_EXTRA,
+  diaLocal,
+  loadProgress,
+  permiso,
+  startToday,
+} from '@/progress/data';
 import { usePlan } from '@/purchases/provider';
 import { tiposDe } from '@/purchases/muro';
-import { Explicacion } from '@/screens/explicacion';
+import { AccionesExplicacion, Explicacion } from '@/screens/explicacion';
 import { Loading } from '@/screens/loading';
 import { Opciones } from '@/screens/opciones';
 import { Pregunta } from '@/screens/pregunta';
@@ -147,22 +154,24 @@ export function Practica() {
 
   return (
     <PaperBackground style={styles.pantalla}>
+      {/* Pregunta v2: cerrar, barra y «1/12» en una línea; el título solo lo oye el lector. */}
       <View style={styles.cabecera}>
         <IconButton icon="cross" label="Cerrar práctica" onPress={() => router.back()} />
+        <View style={styles.flex}>
+          <ProgressTicks
+            total={items.length}
+            current={index}
+            answered={items.map((_, i) => i < answers.length)}
+          />
+        </View>
         <Text
-          variant="label"
+          variant="timer"
           color="graphite"
-          style={styles.titulo}
           accessibilityLabel={`${titulo}, pregunta ${index + 1} de ${items.length}`}
         >
-          {titulo} · {index + 1} / {items.length}
+          <Text variant="timer">{index + 1}</Text>/{items.length}
         </Text>
       </View>
-      <ProgressTicks
-        total={items.length}
-        current={index}
-        answered={items.map((_, i) => i < answers.length)}
-      />
       <ScrollView
         ref={scroll}
         style={styles.scroll}
@@ -176,17 +185,23 @@ export function Practica() {
             stateOf={stateOf}
             {...(revealed ? {} : { onPress: (i: number) => setSelected(i) })}
           />
-          {revealed && <Explicacion item={item} answer={selected} anunciar />}
+          {revealed && <Explicacion item={item} answer={selected} anunciar acciones={false} />}
         </Animated.View>
       </ScrollView>
       <View style={[styles.barra, { paddingBottom: Math.max(insets.bottom, tokens.spacing.l) }]}>
         {revealed ? (
           // Tras corregir, el amarillo es la opción correcta: el botón pasa a secundario (un solo protagonista).
-          <Button
-            label={index + 1 < items.length ? 'Siguiente' : 'Terminar sesión'}
-            onPress={siguiente}
-            variant="secondary"
-          />
+          // Pregunta v2: método y reportar como iconos junto a «Siguiente», en tinta.
+          <View style={styles.acciones}>
+            <AccionesExplicacion item={item} answer={selected} />
+            <View style={styles.flex}>
+              <Button
+                label={index + 1 < items.length ? 'Siguiente' : 'Terminar sesión'}
+                onPress={siguiente}
+                variant="ink"
+              />
+            </View>
+          </View>
         ) : (
           <Button
             label="Confirmar"
@@ -204,7 +219,8 @@ const styles = StyleSheet.create({
   // Sin margen inferior propio: la barra de acciones ya suma el área segura.
   pantalla: { gap: tokens.spacing.m, paddingBottom: 0 },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.s },
-  titulo: { flex: 1 },
+  flex: { flex: 1 },
+  acciones: { flexDirection: 'row', gap: tokens.spacing.s },
   scroll: { flex: 1, marginHorizontal: -tokens.spacing.screenX },
   contenido: {
     paddingHorizontal: tokens.spacing.screenX,

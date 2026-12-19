@@ -13,6 +13,18 @@ export function partirSerie(texto: string): { pregunta: string; terminos: string
   return m ? { pregunta: m[1]!, terminos: m[2]!.split(', ') } : null;
 }
 
+/**
+ * «¿Qué palabra va primera…? TABLA, GUANTE, MAREA» → pregunta y palabras, para pintarlas en fichas
+ * (prototipo pregunta-v2). Solo listas de palabras en mayúsculas; si no encaja, null.
+ */
+export function partirDatos(texto: string): { pregunta: string; datos: string[] } | null {
+  const m = /^(¿[^?]*\?) ([^\n?]+)$/.exec(texto);
+  const datos = m?.[2]!.split(', ');
+  return datos && datos.length > 1 && datos.every((d) => /^[A-ZÁÉÍÓÚÜÑ]+$/.test(d))
+    ? { pregunta: m![1]!, datos }
+    : null;
+}
+
 /** Enunciado en su tarjeta de papel (guía, sección 6; nunca cristal), con sus figuras si las tiene. */
 export function Pregunta({ item }: { item: Item }) {
   // Ancho real del interior de la tarjeta: las figuras nunca se salen, esté donde esté.
@@ -22,12 +34,24 @@ export function Pregunta({ item }: { item: Item }) {
   const n = stem?.drawings.length ?? 0;
   const termino = Math.min(tokens.size.figureOption, (ancho - n * tokens.spacing.xs) / (n + 1));
   const serie = draw ? null : partirSerie(item.stem.text);
+  const lista = draw || serie ? null : partirDatos(item.stem.text);
   return (
     <View
       style={styles.card}
       onLayout={(e) => setAncho(e.nativeEvent.layout.width - 2 * tokens.spacing.xl)}
     >
-      <Enunciado texto={serie ? serie.pregunta : item.stem.text} />
+      <Enunciado texto={serie?.pregunta ?? lista?.pregunta ?? item.stem.text} />
+      {lista && (
+        <View style={styles.casillas} accessible accessibilityLabel={lista.datos.join(', ')}>
+          {lista.datos.map((d) => (
+            <View key={d} style={styles.ficha}>
+              <Text variant="timer" maxFontSizeMultiplier={1.4}>
+                {d}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
       {serie && (
         <View
           style={styles.casillas}
@@ -116,6 +140,15 @@ const styles = StyleSheet.create({
     borderWidth: tokens.border.default,
     borderColor: tokens.color.ink,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ficha: {
+    minHeight: tokens.size.touchMin,
+    paddingHorizontal: tokens.spacing.s,
+    borderRadius: tokens.radius.tile,
+    borderWidth: tokens.border.hairline,
+    borderColor: tokens.color.line,
+    backgroundColor: tokens.color.white,
     justifyContent: 'center',
   },
   hueco: {
