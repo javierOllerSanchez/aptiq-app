@@ -77,7 +77,7 @@ export function FichaPerfil({ premium }: { premium: boolean }) {
         )}
         <View style={styles.chips}>
           <Chip>Guardia Civil</Chip>
-          <Chip destacado={premium}>{premium ? 'Premium' : 'Plan gratuito'}</Chip>
+          <Chip destacado={premium}>{premium ? 'Premium' : 'Gratis'}</Chip>
         </View>
       </View>
       <EditarPerfil
