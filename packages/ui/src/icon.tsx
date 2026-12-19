@@ -17,6 +17,23 @@ const icons = {
   },
   stats: { paths: ['M5 20v-8M12 20V5M19 20v-11'] },
   profile: { paths: ['M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'], circles: [[12, 8, 4]] },
+  // Propios (2026-12-18), con una pieza marcada (`fills`) como el logotipo.
+  // Anuncio: pantalla con el play marcado y la barra de reproducción debajo.
+  anuncio: {
+    paths: [
+      'M3 4.5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z',
+      'M3 21h9',
+      'M17 21h4',
+    ],
+    circles: [[14.5, 21, 1.5]],
+    fills: ['M10 8.2v6.6l5.2-3.3z'],
+  },
+  // Premium sin límites: infinito con un bucle y una bola marcada.
+  ilimitado: {
+    paths: ['M12 12c-1.5-2.5-3-4.5-4.5-4.5a4.5 4.5 0 0 0 0 9c1.5 0 3-2 4.5-4.5'],
+    circles: [[16.5, 12, 4.5]],
+    fills: ['M12 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0'],
+  },
   invite: { paths: ['M2 21c0-4 3-7 7-7s7 3 7 7', 'M19 8v6M16 11h6'], circles: [[9, 8, 4]] },
   settings: {
     paths: [
@@ -75,7 +92,7 @@ const icons = {
       'M20 20v-4h-4',
     ],
   },
-} satisfies Record<string, { paths: string[]; circles?: number[][] }>;
+} satisfies Record<string, { paths: string[]; circles?: number[][]; fills?: string[] }>;
 
 export type IconName = keyof typeof icons;
 
@@ -84,13 +101,16 @@ export function Icon({
   color = 'ink',
   size = tokens.size.icon,
   strokeWidth = 2,
+  marca = 'highlighter',
 }: {
   name: IconName;
   color?: ColorName;
+  /** Color de la pieza marcada de los iconos propios. */
+  marca?: ColorName;
   size?: number;
   strokeWidth?: number;
 }) {
-  const icon: { paths: string[]; circles?: number[][] } = icons[name];
+  const icon: { paths: string[]; circles?: number[][]; fills?: string[] } = icons[name];
   return (
     <Svg
       width={size}
@@ -104,6 +124,9 @@ export function Icon({
       accessible={false}
       importantForAccessibility="no"
     >
+      {icon.fills?.map((d) => (
+        <Path key={d} d={d} fill={tokens.color[marca]} />
+      ))}
       {icon.paths.map((d) => (
         <Path key={d} d={d} />
       ))}

@@ -11,6 +11,7 @@ import {
   PaperBackground,
   PressScale,
   Stamp,
+  Rotulo,
   Text,
   withAlpha,
 } from '@aptiq/ui';
@@ -90,9 +91,7 @@ export function Historial() {
     <View style={styles.flex}>
       <PaperBackground scroll style={styles.content}>
         <Animated.View entering={entrada(0, reduce)}>
-          <Text variant="screenTitle" accessibilityRole="header">
-            Historial
-          </Text>
+          <Rotulo texto="historial" marcada={4} etiqueta="Historial" />
           {vacio && (
             <Text color="graphite">
               Aquí aparecerán tus simulacros y sesiones cuando termines el primero.

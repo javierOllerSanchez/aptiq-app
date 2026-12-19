@@ -10,6 +10,7 @@ import {
   type DiaRacha,
   entrada,
   GlassCard,
+  Icon,
   InvitarVentana,
   Logo,
   PaperBackground,
@@ -26,7 +27,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion, ZoomIn } from 'react-native-reanimated';
 
 import { perfil } from '@/content/content';
 import { useAuth } from '@/auth/provider';
@@ -273,9 +274,9 @@ export function Inicio() {
     : progreso.hoyHecha
       ? plan.premium
         ? 'Hecha · puedes repetirla'
-        : 'Hecha · vuelve mañana para seguir la racha'
+        : 'Mañana, otra'
       : cumplido
-        ? 'Vuelve mañana para seguir la racha'
+        ? 'Mañana, otra'
         : hechas > 0
           ? `Te quedan ${HOY_PREGUNTAS - hechas} ${HOY_PREGUNTAS - hechas === 1 ? 'pregunta' : 'preguntas'} para el objetivo`
           : plan.premium && progreso.due.length
@@ -339,21 +340,27 @@ export function Inicio() {
                   value={hechas / HOY_PREGUNTAS}
                   label={`Objetivo de hoy: ${hechas} de ${HOY_PREGUNTAS} preguntas`}
                 >
-                  <CountUp
-                    value={hechas}
-                    format={(n) => String(Math.round(n))}
-                    variant="questionTitle"
-                  />
-                  <Text variant="label" color="graphiteStrong">
-                    de {HOY_PREGUNTAS}
-                  </Text>
+                  {cumplido ? (
+                    // Cumplido: la cifra se convierte en un tick (sobraba «12 de 12»).
+                    <Animated.View entering={ZoomIn.springify().delay(tokens.motion.countUp)}>
+                      <Icon name="check" size={tokens.size.icon * 2} strokeWidth={3} />
+                    </Animated.View>
+                  ) : (
+                    <>
+                      <CountUp
+                        value={hechas}
+                        format={(n) => String(Math.round(n))}
+                        variant="questionTitle"
+                      />
+                      <Text variant="label" color="graphiteStrong">
+                        de {HOY_PREGUNTAS}
+                      </Text>
+                    </>
+                  )}
                 </ProgressRing>
                 <Burst disparo={estallido} />
               </View>
               <View style={styles.flex}>
-                <Text variant="label" color="graphiteStrong">
-                  {cumplido ? 'Objetivo cumplido' : 'Objetivo de hoy'}
-                </Text>
                 <Text variant="questionTitle">Sesión de hoy</Text>
                 <Text variant="caption" color="graphiteStrong">
                   {detalleHoy}
@@ -361,16 +368,28 @@ export function Inicio() {
               </View>
             </View>
             {sesionBloqueada ? (
-              <>
-                <Button label="Sesión ilimitada con Premium" onPress={alMuro} variant="secondary" />
+              // Iconos propios y una palabra (prototipo `inicio-sesion-hoy.html`, opción A).
+              <View style={styles.acciones}>
+                <View style={styles.flex}>
+                  <Button
+                    label="Premium"
+                    icon="ilimitado"
+                    variant="ink"
+                    accessibilityLabel="Otra sesión, sin límites, con Premium"
+                    onPress={alMuro}
+                  />
+                </View>
                 <BotonAnuncio
-                  label="Otra sesión con un anuncio"
+                  label="Anuncio"
+                  icon="anuncio"
+                  variant="secondary"
+                  accessibilityLabel="Otra sesión viendo un anuncio"
                   onPremio={async () => {
                     await store.setSetting(AJUSTE_SESION_EXTRA, progreso.hoy);
                     router.push('/practica');
                   }}
                 />
-              </>
+              </View>
             ) : (
               <Button
                 label={progreso.hoyHecha ? 'Otra sesión' : 'Empezar sesión de hoy'}
@@ -558,6 +577,7 @@ function cifrasSimulacro(): [number | null, string][] {
 }
 
 const styles = StyleSheet.create({
+  acciones: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.spacing.s },
   flex: { flex: 1 },
   content: { gap: tokens.spacing.l },
   cabecera: {

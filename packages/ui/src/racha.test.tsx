@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { InvitarVentana } from './invitar-ventana';
 import { type DiaRacha, RachaVentana } from './racha';
+import { piezas, Rotulo } from './rotulo';
 import { StreakChip } from './reward';
 import { withSafeArea } from './test-utils';
 
@@ -66,4 +67,11 @@ test('la ventana para invitar enseña el código y comparte o se cierra', async 
   await fireEvent.press(screen.getByRole('button', { name: 'Ahora no' }));
   expect(onCompartir).toHaveBeenCalledTimes(1);
   expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test('los rótulos se dibujan con las piezas del logotipo y se leen con su nombre', async () => {
+  expect(piezas('historial').puntos).toHaveLength(2); // dos «i», cada una con su punto
+  expect(() => piezas('inicio!')).toThrow('Letra sin dibujar');
+  await render(<Rotulo texto="cuenta" marcada={5} etiqueta="Cuenta" />);
+  expect(screen.getByRole('header', { name: 'Cuenta' })).toBeTruthy();
 });

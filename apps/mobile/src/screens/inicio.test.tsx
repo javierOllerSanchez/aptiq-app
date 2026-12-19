@@ -83,8 +83,8 @@ test('plan gratuito: candados, Sesión de hoy hecha y simulacro de la semana gas
   );
   expect(await screen.findByText(/Próximo gratuito el lunes/)).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Empezar' })).toBeNull();
-  expect(screen.getByText('Hecha · vuelve mañana para seguir la racha')).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Sesión ilimitada con Premium' })).toBeOnTheScreen();
+  expect(screen.getByText('Mañana, otra')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Otra sesión, sin límites, con Premium' })).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Abstracta, incluido en Premium' }));
   expect(router.push).toHaveBeenCalledWith('/muro-pago');
   expect(screen.getByRole('button', { name: /^Numérica, / })).toBeOnTheScreen();
@@ -100,7 +100,7 @@ test('plan gratuito: un anuncio abre otra Sesión de hoy', async () => {
       <Inicio />
     </SafeAreaProvider>,
   );
-  await fireEvent.press(await screen.findByRole('button', { name: 'Otra sesión con un anuncio' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Otra sesión viendo un anuncio' }));
   expect(router.push).toHaveBeenCalledWith('/practica');
   expect(await mockStore.getSetting('sesion_extra')).toBe(diaLocal(Date.now()));
 });
@@ -132,7 +132,7 @@ test('con 12 preguntas respondidas hoy, la recompensa se apunta una sola vez al 
       <Inicio />
     </SafeAreaProvider>,
   );
-  expect(await screen.findByText('Objetivo cumplido')).toBeOnTheScreen();
+  expect(await screen.findByLabelText('Objetivo de hoy: 12 de 12 preguntas')).toBeOnTheScreen();
   expect(await mockStore.getSetting(AJUSTE_CELEBRADO)).toBe(diaLocal(Date.now()));
 });
 

@@ -7,6 +7,7 @@ import {
   IconTile,
   AvisoPunto,
   PressScale,
+  Rotulo,
   ListRow,
   PaperBackground,
   SettingsGroup,
@@ -52,9 +53,7 @@ export function Cuenta() {
   return (
     <PaperBackground scroll style={styles.content}>
       <Animated.View entering={entra()} style={styles.cabecera}>
-        <Text variant="screenTitle" accessibilityRole="header">
-          Cuenta
-        </Text>
+        <Rotulo texto="cuenta" marcada={5} etiqueta="Cuenta" />
         <Acciones invitar={!!auth} />
       </Animated.View>
       <Animated.View entering={entra()}>

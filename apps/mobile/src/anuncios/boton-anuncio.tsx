@@ -1,5 +1,5 @@
 import { tokens } from '@aptiq/tokens';
-import { Button, Text } from '@aptiq/ui';
+import { Button, type ButtonVariant, type IconName, Text } from '@aptiq/ui';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
@@ -16,7 +16,20 @@ const SIN_PREMIO = 'El anuncio se cerró antes de terminar. No se ha gastado nad
  * Botón voluntario «… con un anuncio» (ADS-01): solo en el plan gratuito y si quedan anuncios
  * (uno por hora, 3 al día). Sin anuncio disponible no se pierde nada.
  */
-export function BotonAnuncio({ label, onPremio }: { label: string; onPremio: () => void }) {
+export function BotonAnuncio({
+  label,
+  onPremio,
+  icon,
+  variant = 'text',
+  accessibilityLabel,
+}: {
+  label: string;
+  onPremio: () => void;
+  icon?: IconName;
+  variant?: ButtonVariant;
+  /** Lo que dice el lector si el texto visible es corto. */
+  accessibilityLabel?: string;
+}) {
   const store = useStore();
   const { plan } = usePlan();
   const [disponible, setDisponible] = useState(false);
@@ -55,9 +68,13 @@ export function BotonAnuncio({ label, onPremio }: { label: string; onPremio: () 
   return (
     <View style={styles.caja}>
       <Button
-        label={viendo ? 'Cargando anuncio' : label}
+        label={viendo ? 'Cargando' : label}
         onPress={ver}
-        variant="text"
+        variant={variant}
+        {...(icon && { icon })}
+        {...(accessibilityLabel && {
+          accessibilityLabel: viendo ? 'Cargando anuncio' : accessibilityLabel,
+        })}
         disabled={viendo}
       />
       {aviso && (
@@ -70,6 +87,6 @@ export function BotonAnuncio({ label, onPremio }: { label: string; onPremio: () 
 }
 
 const styles = StyleSheet.create({
-  caja: { gap: tokens.spacing.xs },
+  caja: { flex: 1, gap: tokens.spacing.xs },
   centro: { textAlign: 'center' },
 });

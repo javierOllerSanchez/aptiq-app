@@ -2,6 +2,7 @@ import { tokens } from '@aptiq/tokens';
 import { StyleSheet, View } from 'react-native';
 
 import { Glass } from './glass';
+import { Icon, type IconName } from './icon';
 import { PressScale } from './press-scale';
 import { Text } from './text';
 
@@ -17,22 +18,37 @@ export function Button({
   variant = 'primary',
   disabled = false,
   accessibilityHint,
+  icon,
+  accessibilityLabel,
 }: {
   label: string;
+  /** Icono delante del texto (p. ej. los propios de Inicio). */
+  icon?: IconName;
+  /** Lo que dice el lector si el texto visible es corto («Anuncio»). */
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
   accessibilityHint?: string;
 }) {
-  const content = (
+  const tinta = variant === 'onInk' ? 'paper' : variant === 'ink' ? 'paperCard' : 'ink';
+  const texto = (
     <Text
       variant="button"
       weight={variant === 'primary' ? 700 : 600}
-      color={variant === 'onInk' ? 'paper' : variant === 'ink' ? 'paperCard' : 'ink'}
+      color={tinta}
       style={styles.label}
     >
       {label}
     </Text>
+  );
+  const content = icon ? (
+    <View style={styles.conIcono}>
+      <Icon name={icon} color={tinta} />
+      {texto}
+    </View>
+  ) : (
+    texto
   );
   return (
     <PressScale
@@ -40,6 +56,7 @@ export function Button({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
+      {...(accessibilityLabel !== undefined && { accessibilityLabel })}
       {...(accessibilityHint !== undefined && { accessibilityHint })}
       style={[styles.base, disabled && { opacity: opacity.disabled }]}
     >
@@ -80,4 +97,5 @@ const styles = StyleSheet.create({
   ink: { backgroundColor: color.ink },
   // Con texto grande o una etiqueta larga, las dos líneas van centradas.
   label: { textAlign: 'center' },
+  conIcono: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
 });

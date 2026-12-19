@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aptiq · Sesión de hoy y títulos con trazo de logotipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EFEEE9; --card:#FBFAF6; --ink:#121316; --graphite:#5E6066; --gs:#4A4C52; --line:#D9D7CF; --hl:#DBFF3E;
+    --ui:'Instrument Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+    --out:cubic-bezier(.23,1,.32,1); --muelle:cubic-bezier(.34,1.56,.64,1); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 16px 64px; background:#E4E3DD; font-family:var(--ui); color:var(--ink); }
+  h2 { font-size:22px; margin:0 auto 8px; max-width:1240px; }
+  .intro { font-size:14px; color:var(--gs); margin:0 auto 20px; max-width:1240px; line-height:1.5; }
+  .fila { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; margin-bottom:56px; }
+  .col { width:375px; }
+  .col h1 { font-size:17px; margin:0 0 4px; }
+  .col > p { font-size:13px; color:var(--gs); margin:0 0 12px; line-height:1.45; }
+  .ctrl { display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap; }
+  .ctrl button { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  .ctrl button.on { background:var(--ink); color:var(--card); }
+  .lienzo { padding:16px; border-radius:28px; background-color:var(--paper);
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px); background-size:24px 24px; }
+  .mono { font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gs); }
+  .tarjeta { position:relative; padding:20px; border-radius:24px; background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 12px 30px rgba(18,19,22,.12); display:flex; flex-direction:column; gap:16px; }
+  .cab { display:flex; align-items:center; gap:16px; }
+  .titulo { font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.1; }
+  .sub { font-size:13px; color:var(--gs); margin-top:4px; }
+  .flex { flex:1; min-width:0; }
+  button { font:inherit; color:inherit; }
+
+  /* Anillo */
+  .anillo { position:relative; width:96px; height:96px; flex:none; }
+  .anillo.peq { width:64px; height:64px; }
+  .anillo svg { position:absolute; inset:0; }
+  .anillo .arco { transition:stroke-dashoffset .6s var(--out); }
+  .anillo .relleno { transform-origin:center; transform:scale(0); transition:transform .45s var(--muelle) .45s; }
+  .anillo .cifra { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .2s, transform .25s var(--out); }
+  .anillo .cifra b { font-size:22px; line-height:1; }
+  .anillo .tick { stroke-dasharray:30; stroke-dashoffset:30; transition:stroke-dashoffset .3s var(--out) .75s; }
+  .hecho .anillo .relleno { transform:scale(1); }
+  .hecho .anillo .cifra { opacity:0; transform:scale(.8); }
+  .hecho .anillo .tick { stroke-dashoffset:0; }
+
+  /* Semana */
+  .semana { display:flex; justify-content:space-between; }
+  .dia { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .bur { width:28px; height:28px; border-radius:50%; border:2px solid rgba(18,19,22,.25); display:grid; place-items:center; }
+  .bur.si { background:var(--ink); border-color:var(--ink); }
+  .bur.hoy { border-color:var(--ink); }
+  .dia span { font-family:var(--mono); font-weight:600; font-size:11px; color:var(--graphite); }
+  .dia.hoy span { color:var(--ink); }
+  .hecho .bur.hoy { animation:marca .45s var(--muelle) 1s both; }
+  @keyframes marca { from { transform:scale(.6); } to { transform:scale(1); background:var(--ink); } }
+  .bur svg { width:16px; height:16px; }
+
+  /* Botones */
+  .btn { height:54px; border-radius:14px; border:1.5px solid var(--ink); font-weight:700; font-size:17px; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; background:none; width:100%; transition:transform .15s var(--out); }
+  .btn:active, .ib:active, .ac:active { transform:scale(.96); }
+  .btn.pri { background:var(--hl); }
+  .ib { width:54px; height:54px; border-radius:14px; border:1.5px solid var(--ink); display:grid; place-items:center; cursor:pointer; background:none; transition:transform .15s var(--out); flex:none; }
+  .ib.tinta { background:var(--ink); }
+  .ib svg, .ac svg { width:26px; height:26px; }
+  .acciones { display:flex; gap:10px; }
+  .ac { flex:1; height:54px; border-radius:14px; border:1.5px solid var(--ink); display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; background:none; transition:transform .15s var(--out); }
+  .ac.tinta { background:var(--ink); color:var(--card); }
+  .ac .mono { color:inherit; }
+  .ac.tinta .mono { color:var(--card); }
+  /* El triángulo del anuncio empuja una vez al entrar */
+  .hecho .play { animation:empuja .5s var(--muelle) 1.3s both; transform-box:fill-box; transform-origin:center; }
+  @keyframes empuja { 0% { transform:scale(.6); } 100% { transform:scale(1); } }
+  .hecho .bucle { stroke-dasharray:60; stroke-dashoffset:60; animation:traza .7s var(--out) 1.15s forwards; }
+  @keyframes traza { to { stroke-dashoffset:0; } }
+  .vacio .acciones-hecho, .hecho .accion-vacio { display:none; }
+
+  /* Iconos sueltos */
+  .iconos { display:flex; gap:28px; justify-content:center; flex-wrap:wrap; margin:0 auto 48px; max-width:900px; }
+  .iconos figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:10px; width:160px; text-align:center; }
+  .iconos .caja { width:96px; height:96px; border-radius:22px; background:var(--card); border:1px solid var(--line); display:grid; place-items:center; }
+  .iconos .caja.tinta { background:var(--ink); border-color:var(--ink); }
+  .iconos svg { width:48px; height:48px; }
+  .iconos figcaption { font-size:13px; color:var(--gs); line-height:1.35; }
+  .iconos figcaption b { color:var(--ink); display:block; }
+
+  /* Títulos */
+  .pantalla { width:375px; padding:28px 20px 24px; border-radius:28px; background-color:var(--paper);
+    background-image:linear-gradient(rgba(18,19,22,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(18,19,22,.045) 1px,transparent 1px); background-size:24px 24px; }
+  .barra { display:flex; align-items:center; justify-content:space-between; min-height:44px; }
+  .pild { display:flex; align-items:center; height:44px; border:1.5px solid var(--ink); border-radius:999px; background:var(--card); padding:0 4px; }
+  .pild i { width:44px; height:44px; display:grid; place-items:center; }
+  .pild svg { width:22px; height:22px; }
+  .pild .sep { width:1px; height:22px; background:var(--line); }
+  .fantasma { margin-top:20px; height:120px; border-radius:22px; background:var(--card); border:1px solid var(--line); opacity:.7; }
+  .dibuja path, .dibuja circle.trazo { stroke-dasharray:var(--l); stroke-dashoffset:var(--l); animation:traza .6s var(--out) forwards; animation-delay:var(--d); }
+  .dibuja .bola { transform-box:fill-box; transform-origin:center; animation:bola .4s var(--muelle) both; animation-delay:var(--d); }
+  @keyframes bola { from { transform:scale(0); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; transition-delay:0s !important; } }
+</style>
+</head>
+<body>
+
+<h2>1 · Iconos propios</h2>
+<p class="intro">Mismo trazo que los iconos de la app (2 px a 24, puntas redondeadas) y, como el logotipo, una pieza marcada en amarillo. Cada uno lleva su nombre para el lector de pantalla y, al mantenerlo pulsado, una etiqueta.</p>
+<div class="iconos" id="iconos"></div>
+
+<h2>2 · Tarjeta «Sesión de hoy»</h2>
+<p class="intro">Fuera lo repetido: el anillo ya dice cuánto llevas, así que sobran «Objetivo cumplido» y «12 de 12» a la vez; «Hecha · vuelve mañana para seguir la racha» lo cuenta la semana. Al cumplir, la cifra del anillo se convierte en un tick que se dibuja, el anillo se rellena y el día de hoy se marca. El amarillo pasa al anillo; las acciones quedan en tinta o con borde.</p>
+<div class="ctrl"><button id="bVacio" onclick="estado('vacio')">Antes de empezar</button><button id="bHecho" class="on" onclick="estado('hecho')">Cumplido (repetir animación)</button></div>
+
+<div class="fila" id="tarjetas">
+  <div class="col">
+    <h1>A · Dos botones con icono y una palabra</h1>
+    <p>La opción más clara: «Premium» en tinta y «Anuncio» con borde, cada uno con su icono y una palabra en mono. El texto largo desaparece.</p>
+    <div class="lienzo"><div class="tarjeta">
+      <div class="cab">
+        <div class="anillo" data-anillo></div>
+        <div class="flex">
+          <div class="titulo">Sesión de hoy</div>
+          <div class="sub accion-vacio">12 preguntas · empieza por lo más flojo</div>
+          <div class="sub acciones-hecho">Mañana, otra</div>
+        </div>
+      </div>
+      <button class="btn pri accion-vacio">Empezar</button>
+      <div class="acciones acciones-hecho">
+        <button class="ac tinta" aria-label="Otra sesión, sin límites, con Premium" data-i="ilimitado-claro"><span class="mono">Premium</span></button>
+        <button class="ac" aria-label="Otra sesión viendo un anuncio" data-i="anuncio"><span class="mono">Anuncio</span></button>
+      </div>
+      <div class="semana" data-semana></div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <h1>B · Solo iconos, junto al título</h1>
+    <p>Lo más limpio: las dos acciones son botones cuadrados de icono a la derecha y la tarjeta queda en dos filas. Requiere que el usuario aprenda los iconos (lo ayuda la etiqueta al mantener pulsado).</p>
+    <div class="lienzo"><div class="tarjeta">
+      <div class="cab">
+        <div class="anillo peq" data-anillo></div>
+        <div class="flex">
+          <div class="titulo">Sesión de hoy</div>
+          <div class="sub accion-vacio">12 preguntas</div>
+          <div class="sub acciones-hecho">Mañana, otra</div>
+        </div>
+        <button class="ib tinta acciones-hecho" aria-label="Otra sesión, sin límites, con Premium" data-i="ilimitado-claro"></button>
+        <button class="ib acciones-hecho" aria-label="Otra sesión viendo un anuncio" data-i="anuncio"></button>
+        <button class="ib accion-vacio" style="background:var(--hl)" aria-label="Empezar sesión de hoy" data-i="empezar"></button>
+      </div>
+      <div class="semana" data-semana></div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <h1>C · Anillo protagonista</h1>
+    <p>El anillo grande en el centro con el tick; debajo, la semana y las dos acciones de icono a los lados del día de hoy. Más vistosa al cumplir, ocupa algo más de alto.</p>
+    <div class="lienzo"><div class="tarjeta" style="align-items:center;text-align:center">
+      <div class="titulo">Sesión de hoy</div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <button class="ib tinta acciones-hecho" aria-label="Otra sesión, sin límites, con Premium" data-i="ilimitado-claro"></button>
+        <div class="anillo" data-anillo></div>
+        <button class="ib acciones-hecho" aria-label="Otra sesión viendo un anuncio" data-i="anuncio"></button>
+      </div>
+      <button class="btn pri accion-vacio">Empezar</button>
+      <div class="semana" data-semana style="align-self:stretch"></div>
+    </div></div>
+  </div>
+</div>
+
+<h2>3 · Títulos con el trazo del logotipo</h2>
+<p class="intro">«historial» y «cuenta» se dibujan con las mismas piezas que «aptiq»: círculos, palos y la t con su curva, trazo 9 sobre 120 y una sola pieza en amarillo (la «o» de historial, la «a» de cuenta, como la «p» del logotipo). Van en minúscula, al mismo tamaño que el logotipo de Inicio, y se trazan una vez al abrir la pestaña. El lector de pantalla los lee como «Historial» y «Cuenta».</p>
+<div class="ctrl"><button onclick="dibujar()">Repetir trazado</button></div>
+<div class="fila">
+  <div><div class="pantalla"><div class="barra"><span id="tInicio"></span>
+    <div class="pild"><i><svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01" stroke-linecap="round"/></svg></i></div></div>
+    <div class="fantasma"></div><p class="mono" style="margin:12px 0 0">Inicio · el logotipo de siempre</p></div></div>
+  <div><div class="pantalla"><div class="barra"><span id="tHistorial"></span></div>
+    <div class="fantasma"></div><p class="mono" style="margin:12px 0 0">Historial</p></div></div>
+  <div><div class="pantalla"><div class="barra"><span id="tCuenta"></span>
+    <div class="pild"><i><svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></i><span class="sep"></span><i><svg viewBox="0 0 24 24" fill="none" stroke="#121316" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg></i></div></div>
+    <div class="fantasma"></div><p class="mono" style="margin:12px 0 0">Cuenta</p></div></div>
+</div>
+
+<script>
+// ---------- Iconos (rejilla 24, trazo 2) ----------
+const I = {
+  anuncio: (t, m) => `<svg viewBox="0 0 24 24" fill="none" stroke="${t}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2.5" y="5" width="15" height="12" rx="3"/><path d="M7 21h6"/>
+    <path class="play" d="M8.5 8.5v5l4-2.5z" fill="${m}" stroke="${t}"/>
+    <path d="M20.5 7v5M18 9.5h5"/></svg>`,
+  'ilimitado-claro': () => I.ilimitado('#FBFAF6', '#DBFF3E'),
+  ilimitado: (t, m) => `<svg viewBox="0 0 24 24" fill="none" stroke="${t}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="16.5" cy="12" r="4.5" fill="${m}"/>
+    <path class="bucle" d="M12 12c-1.5-2.5-3-4.5-4.5-4.5a4.5 4.5 0 0 0 0 9c1.5 0 3-2 4.5-4.5"/></svg>`,
+  empezar: (t, m) => `<svg viewBox="0 0 24 24" fill="none" stroke="${t}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 4.5v15l12-7.5z"/></svg>`,
+};
+const icono = (n, t = '#121316', m = '#DBFF3E') => I[n](t, m);
+document.getElementById('iconos').innerHTML = [
+  ['anuncio', false, 'Otra sesión con anuncio', 'Pantalla con el play marcado y un «+»: ves un anuncio y ganas una sesión.'],
+  ['ilimitado', false, 'Premium · sin límites', 'Infinito hecho con un bucle y una bola marcada, como la «p» del logotipo.'],
+  ['ilimitado', true, 'Sobre tinta', 'En el botón de tinta, trazo en papel y bola en amarillo.'],
+].map(([n, tinta, t, d]) => `<figure><div class="caja ${tinta ? 'tinta' : ''}">${tinta ? icono(n, '#FBFAF6') : icono(n)}</div><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
+document.querySelectorAll('[data-i]').forEach((b) => b.insertAdjacentHTML('afterbegin', I[b.dataset.i]('#121316', '#DBFF3E')));
+
+// ---------- Anillo y semana ----------
+function anillo(el) {
+  const d = el.classList.contains('peq') ? 64 : 96, w = d === 64 ? 6 : 8, r = (d - w) / 2, c = 2 * Math.PI * r;
+  el.innerHTML = `<svg width="${d}" height="${d}">
+    <circle cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="rgba(18,19,22,.1)" stroke-width="${w}"/>
+    <circle class="relleno" cx="${d / 2}" cy="${d / 2}" r="${r - w / 2}" fill="#DBFF3E"/>
+    <circle class="arco" cx="${d / 2}" cy="${d / 2}" r="${r}" fill="none" stroke="#121316" stroke-width="${w}" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c}" transform="rotate(-90 ${d / 2} ${d / 2})" data-c="${c}"/>
+    <path class="tick" d="M${d * .34} ${d * .51}l${d * .11} ${d * .11}l${d * .21} -${d * .22}" fill="none" stroke="#121316" stroke-width="${w * .8}" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="cifra"><b>0</b>${d === 64 ? '' : '<span class="mono" style="font-size:11px">de 12</span>'}</div>`;
+}
+const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="#DBFF3E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function semana(el) {
+  el.innerHTML = 'LMXJVSD'.split('').map((l, i) => `<div class="dia ${i === 4 ? 'hoy' : ''}"><div class="bur ${i === 3 ? 'si' : ''} ${i === 4 ? 'hoy' : ''}">${i === 3 ? tick : ''}${i === 4 ? `<span class="tickhoy" style="display:none">${tick}</span>` : ''}</div><span>${l}</span></div>`).join('');
+}
+document.querySelectorAll('[data-anillo]').forEach(anillo);
+document.querySelectorAll('[data-semana]').forEach(semana);
+
+function estado(e) {
+  const t = document.getElementById('tarjetas');
+  t.classList.remove('vacio', 'hecho'); void t.offsetWidth;
+  document.querySelectorAll('[data-anillo]').forEach(anillo);
+  document.querySelectorAll('[data-semana]').forEach(semana);
+  document.getElementById('bVacio').classList.toggle('on', e === 'vacio');
+  document.getElementById('bHecho').classList.toggle('on', e === 'hecho');
+  t.classList.add(e);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.arco').forEach((a) => a.style.strokeDashoffset = e === 'hecho' ? 0 : a.dataset.c);
+    if (e === 'hecho') {
+      document.querySelectorAll('.cifra b').forEach((b) => b.textContent = '12');
+      setTimeout(() => document.querySelectorAll('.tickhoy').forEach((x) => x.style.display = 'contents'), 1000);
+    }
+  }));
+}
+estado('hecho');
+
+// ---------- Palabras con el trazo del logotipo (viewBox de alto 120, trazo 9) ----------
+// Cada letra: [ancho, trazos, bolaMarcable]. x-altura de 35 a 75 (círculos de radio 20), palos hasta 80,
+// ascendentes desde 16, como en logo-aptiq.svg.
+const G = {
+  a: [40, (x) => [`<circle class="trazo" cx="${x + 20}" cy="55" r="20" FILL/>`, `<path d="M${x + 40} 35V80"/>`], true],
+  o: [40, (x) => [`<circle class="trazo" cx="${x + 20}" cy="55" r="20" FILL/>`], true],
+  c: [38, (x) => [`<path d="M${x + 37} 44A20 20 0 1 0 ${x + 37} 66"/>`]],
+  e: [40, (x) => [`<path d="M${x + 1} 55H${x + 40}A20 20 0 1 0 ${x + 36} 67"/>`]],
+  n: [36, (x) => [`<path d="M${x} 35V80"/>`, `<path d="M${x} 55A18 18 0 0 1 ${x + 36} 55V80"/>`]],
+  u: [36, (x) => [`<path d="M${x} 35V57A18 18 0 0 0 ${x + 36} 57"/>`, `<path d="M${x + 36} 35V80"/>`]],
+  h: [36, (x) => [`<path d="M${x} 16V80"/>`, `<path d="M${x} 55A18 18 0 0 1 ${x + 36} 55V80"/>`]],
+  i: [0, (x) => [`<path d="M${x} 35V80"/>`, `<circle cx="${x}" cy="16" r="6.5" fill="#121316" stroke="none" class="bola"/>`]],
+  l: [14, (x) => [`<path d="M${x} 16V66Q${x} 80 ${x + 14} 80"/>`]],
+  t: [25, (x) => [`<path d="M${x + 11} 16V66Q${x + 11} 80 ${x + 25} 80"/>`, `<path d="M${x} 35H${x + 24}"/>`]],
+  r: [24, (x) => [`<path d="M${x} 35V80"/>`, `<path d="M${x} 57A20 20 0 0 1 ${x + 24} 37"/>`]],
+  s: [32, (x) => [`<path d="M${x + 31} 41C${x + 27} 36 ${x + 22} 35 ${x + 16} 35C${x + 8} 35 ${x + 2} 39 ${x + 2} 45.5C${x + 2} 52 ${x + 9} 54 ${x + 16} 55C${x + 24} 56 ${x + 32} 58 ${x + 32} 65C${x + 32} 71 ${x + 25} 75 ${x + 16} 75C${x + 9} 75 ${x + 3} 73 ${x} 68"/>`]],
+};
+const HUECO = 21, MARGEN = 10;
+function palabra(texto, marcada, alto) {
+  let x = MARGEN, partes = [], n = 0;
+  texto.split('').forEach((ch, k) => {
+    const [w, f] = G[ch];
+    const d = (n++) * 0.07;
+    partes.push(...f(x).map((p) => p.replace('FILL', k === marcada ? 'fill="#DBFF3E"' : '').replace(/^<(path|circle)/, `<$1 style="--d:${d}s;--l:140"`)));
+    x += w + HUECO;
+  });
+  const ancho = x - HUECO + MARGEN;
+  return `<svg class="palabra" role="img" aria-label="${texto[0].toUpperCase() + texto.slice(1)}" viewBox="0 0 ${ancho} 120" height="${alto}" width="${alto * ancho / 120}">
+    <g fill="none" stroke="#121316" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${partes.join('')}</g></svg>`;
+}
+const ALTO = 40; // el logotipo de Inicio: 80 de ancho → 40 de alto
+document.getElementById('tInicio').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" height="${ALTO}" style="display:block" role="img" aria-label="aptiq"><g fill="none" stroke="#121316" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="55" r="20"/><path d="M50 35V80"/><circle cx="92" cy="55" r="20" fill="#DBFF3E"/><path d="M72 35V110"/><path d="M132 16V66Q132 80 146 80"/><path d="M121 35H145"/><path d="M166 35V80"/><circle cx="206" cy="55" r="20"/><path d="M226 35V110"/></g><circle cx="166" cy="16" r="6.5" fill="#121316"/></svg>`;
+function dibujar() {
+  document.getElementById('tHistorial').innerHTML = palabra('historial', 4, ALTO);
+  document.getElementById('tCuenta').innerHTML = palabra('cuenta', 5, ALTO);
+  document.querySelectorAll('.palabra').forEach((s) => { s.classList.remove('dibuja'); void s.getBoundingClientRect(); s.classList.add('dibuja'); });
+}
+dibujar();
+</script>
+</body>
+</html>

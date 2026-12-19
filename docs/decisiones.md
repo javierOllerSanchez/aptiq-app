@@ -154,3 +154,9 @@
 - [ ] Precios definitivos y prueba con 5–8 opositores
 - [ ] Consulta legal: propiedad intelectual y aviso de independencia
 - [ ] Marca «Aptiq» en la OEPM y la EUIPO, y dominio
+
+## 2026-12-18 · Tarjeta «Sesión de hoy» con iconos y títulos con el trazo del logotipo
+
+- Opción A del prototipo `docs/prototipos/inicio-sesion-hoy.html`, elegida por el propietario: al cumplir, el anillo muestra un tick (fuera «Objetivo cumplido» y «12 de 12»), la línea queda en «Mañana, otra» y las acciones son dos botones con icono propio y una palabra: «Premium» (infinito con bola marcada) y «Anuncio» (pantalla con play marcado y barra de reproducción). El lector de pantalla lee la acción completa.
+- Iconos propios: mismo trazo que el resto y una pieza rellena en amarillo, como la «p» del logotipo (`fills` en `Icon`).
+- «historial» y «cuenta» se dibujan con las piezas del logotipo (`Rotulo`): círculos de radio 20, palos, trazo 9 sobre 120, al tamaño del logotipo de Inicio y una sola letra en amarillo. Se trazan una vez al abrir; con «reducir movimiento», aparecen dibujados. Sin dependencias nuevas.
