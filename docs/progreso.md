@@ -14,7 +14,7 @@ Lo actualiza Claude Code al terminar cada tarea y en `/cerrar-fase`. El propieta
 | 7 · Pago | Cerrada con T7 pendiente (pruebas en tiendas: faltan las cuentas de Apple, Google y RevenueCat) | `fase-7-pago` · PR #15 fusionado | 2026-11-15 | Sí, 2026-11-15 |
 | 8 · Contenido ampliado y panel interno | Cerrada (pendiente que el propietario vea un reporte en el panel y apruebe verbales y perfiles) | `fase-8-contenido` · PR #17 | 2026-11-19 | Sí, 2026-11-19 |
 | 9 · Beta y lanzamiento | En curso (parte A hecha; parte B empezada; parte C de experiencia hecha) | `fase-9-lanzamiento` y `fase-9-experiencia` · PR #19 | | |
-| 10 · Crecimiento y monetización | Cierre en revisión (PR abierto; revisión legal y pruebas en el móvil pendientes del propietario; PAY-04 aplazado) | `fase-10-crecimiento` | 2026-12-18 | |
+| 10 · Crecimiento y monetización | Cerrada (revisión legal y pruebas en el móvil pendientes del propietario; PAY-04 aplazado) | `fase-10-crecimiento` · PR #20 | 2026-12-19 | Sí, 2026-12-19 |
 
 ## Registro
 
