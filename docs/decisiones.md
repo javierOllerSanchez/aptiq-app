@@ -194,3 +194,10 @@ Opción A del prototipo `docs/prototipos/cuenta-perfil.html`, elegida por el pro
 
 - **Decisión:** opción A del prototipo `muro-pago-v2.html`: título «Hasta el examen, sin límites», ventajas en cuatro iconos propios con dos palabras, el plan destacado (el primero, pase de 6 meses) como billete con el precio al mes grande y el total en la matriz, el resto en tarjetas pequeñas, botón «Continuar · precio» y Restaurar, Términos y Privacidad en una línea al pie.
 - **Motivo:** menos texto y el precio al mes, que es lo que compara un opositor, a la vista.
+
+## 2026-12-19 · Foco en psicotécnicos completos
+
+- **Decisión del propietario:** Aptiq se centra ahora solo en los psicotécnicos y añade todos los tipos, el formato de examen y las funciones que faltan para ser lo más profesional y cercano al examen real posible. La oposición completa (temario, físicas, inglés…) queda para una versión posterior (`docs/planes/roadmap-oposicion-completa.md`).
+- **Plan e investigación:** `docs/planes/psicotecnicos-completo.md`, con lo confirmado por fuentes oficiales, lo que entrena el mercado y el orden de fases.
+- **Regla:** los tipos sin fuente oficial entran como «entrenamiento» con aviso visible; nunca se afirma que salgan en un examen.
+- **Aviso:** otras apps (OpoMind, Apto) ya generan ejercicios sin repetición, así que eso no es una ventaja única. La diferencia es la fidelidad al examen oficial con fuente, el solucionador y el diagnóstico del error.
